@@ -672,7 +672,7 @@ $('#vbrand').value=st.vbn;
 const fm=x=>Math.round(x).toLocaleString('fr-CA');
 const dur=m=>m>=60?String(+(m/60).toFixed(1)).replace('.',',')+' h':fm(m)+' min';
 const srcHTML=b=>b.srcs.length?b.srcs.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('<br>'):'Manuel non trouvé en ligne';
-$('#btb').innerHTML=VB.map(b=>`<tr class="${b.nf?'nf':''}"><td>${b.n}</td><td data-l="Vide à atteindre">${b.nf?'—':b.t?`≤ ${fm(b.t)} µ`:'—'}</td><td data-l="Test de remontée">${b.nf?'En bas de 500 µ (non trouvé)':[b.triple?'triple évac.':'',b.pump?`pompage ≥ ${dur(b.pump)}`:'',b.lim?`≤ ${fm(b.lim)} µ`:'',b.rise?`remontée ≤ ${b.rise} µ`:'',b.stable?'stable':'',b.norise?'aucune remontée':'',b.min?`pendant ${dur(b.min)}`:''].filter(Boolean).join(' · ')}</td><td data-l="Source">${srcHTML(b)}</td></tr>`).join('');
+$('#btb').innerHTML=VB.map(b=>`<tr class="${b.nf?'nf':''}"><td>${b.n}</td><td data-l="Vide à atteindre">${b.nf?'—':b.t?`≤ ${fm(b.t)} µ`:'—'}</td><td data-l="Test de remontée">${b.nf?'En bas de 500 µ (non trouvé)':[b.triple?'triple évac.':'',b.pump?`pompage ≥ ${dur(b.pump)}`:'',b.lim?`≤ ${fm(b.lim)} µ`:'',b.rise?`remontée ≤ ${b.rise} µ`:'',b.min?`pendant ${dur(b.min)}`:''].filter(Boolean).join(' · ')}</td><td data-l="Source">${srcHTML(b)}</td></tr>`).join('');
 function vac(){
  const b=curVB();
  $('#vpw').hidden=!b.pump;
@@ -683,7 +683,6 @@ function vac(){
  if(!isFinite(v0)||!isFinite(v1)||!isFinite(t)){r.className='vres';r.innerHTML='<p>Entre le vide atteint, la durée et la lecture de fin.</p>';return}
  const fails=[],warns=[],rise=v1-v0,pm=num($('#vap').value)*(st.du.vap==='h'?60:1);
  if(b.pump&&isFinite(pm)&&pm<b.pump)fails.push(`Pompage de ${fm(pm)} min : ce manuel exige au moins ${dur(b.pump)} de pompage avant le test.`);
- if(b.norise&&rise>50)fails.push(`La jauge a remonté de ${fm(rise)} µ : ce manuel exige qu\'elle ne remonte pas pendant le test (l\'app tolère 50 µ d\'écart de lecture).`);
 
  if(b.t&&v0>b.t)fails.push(`Vide de départ ${fm(v0)} µ : il faut descendre à ${fm(b.t)} µ ou moins avant d'isoler.`);
  if(b.lim&&v1>b.lim)fails.push(`Fin du test à ${fm(v1)} µ : la limite est ${fm(b.lim)} µ.`);
@@ -697,12 +696,9 @@ function vac(){
   else trend='steady';}
  else if(v1>5000)trend='Remontée au-dessus de 5000 µ : souvent signe de fuite, surtout si elle continue vers la pression atmosphérique.';
  else if(v1>1000)trend='Entre 1000 et 5000 µ : souvent de l\'humidité qui reste. Laisse tirer plus longtemps et refais le test.';
- const st0=b.stable&&isFinite(vm)&&rise>50&&(v1-vm)>=(vm-v0)*0.5;
- if(st0)fails.push('Le critère demande un vide stable, mais la pression monte encore.');
- if(trend==='steady'&&!fails.length)warns.push('La pression monte encore au même rythme : prolonge le test pour écarter une petite fuite.');
  const cls=fails.length?'fail':warns.length?'warn':'pass';
  if(trend==='slow')trend=fails.length?'La remontée ralentit et se stabilise : ça ressemble à de l\'humidité. Continue de tirer le vide (ou fais une triple évacuation).':'La remontée ralentit et se stabilise sous la limite : comportement normal d\'un système sec.';
- if(trend==='steady')trend=fails.length?'La remontée continue au même rythme : ça ressemble à une fuite. Refais un test d\'azote.':'';
+ if(trend==='steady')trend=fails.length?'La remontée continue au même rythme : ça ressemble à une fuite. Refais un test d\'azote.':'La pression monte encore au même rythme, mais reste sous la limite du fabricant.';
  const h=fails.length?'Test échoué':warns.length?'À confirmer':'Test réussi';
  r.className='vres '+cls;
  r.innerHTML=`<h3>${h}</h3>${b.triple?'<p><b>Rappel :</b> ce résultat ne vaut que si la triple évacuation (4000 → 1500 → 500 µ) a été faite.</p>':''}<p>Remontée : <b>${fm(rise)} µ</b> en ${dur(t)}${t>0?(t>=120?` (≈ ${fm(rise/t*60)} µ/h)`:` (≈ ${fm(rise/t)} µ/min)`):''}.</p>${fails.length||warns.length?`<ul>${[...fails,...warns].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${trend?`<p>${trend}</p>`:''}`;
