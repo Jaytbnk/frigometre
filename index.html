@@ -296,6 +296,7 @@ details a{color:var(--cu)}
 </style>
  <section class="pane" id="p-more" hidden>
   <div class="tiles">
+   <button class="tile" data-go="nt"><span class="ic" style="--k:var(--vio)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg></span><span><b>Notes de chantier</b><span class="d">Tests de pression et de vide par logement</span></span></button>
    <button class="tile" data-go="hr"><span class="ic" style="--k:#0a7f8f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><span><b>Humidité</b><span class="d">Zone typique selon l'endroit, point de rosée</span></span></button>
    <button class="tile" data-go="th"><span class="ic" style="--k:var(--hi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="11" r="4"/><path d="M8 18h8"/></svg></span><span><b>Thermostat</b><span class="d">Code de couleurs des fils selon le système</span></span></button>
    <button class="tile" data-go="tq"><span class="ic" style="--k:var(--ok)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg></span><span><b>Couple des flares</b><span class="d">Serrage en pi-lb selon le diamètre et la marque</span></span></button>
@@ -369,6 +370,58 @@ details a{color:var(--cu)}
     <li>Finir avec une clé dynamométrique et une clé de retenue sur le raccord.</li>
     <li>Trop serrer peut fendre le flare et causer une fuite.</li>
     <li>Le manuel de l'unité installée a toujours priorité.</li></ul></div></details>
+  </div>
+ </section>
+<style>
+.nform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.nform .full{grid-column:1/-1}
+@media(max-width:560px){.nform{grid-template-columns:minmax(0,1fr)}}
+.nform .lab{min-height:0!important}
+.nin{width:100%;min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:500 17px Barlow,sans-serif}
+textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
+.nbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);font-weight:700;font-size:16px}
+.btn.pri{background:var(--vio);border-color:var(--vio);color:#fff}
+.btn.dan{color:var(--hi);border-color:color-mix(in srgb,var(--hi) 40%,transparent)}
+.nlist{display:grid;gap:10px;margin-top:14px}
+.nti{padding:12px 14px;border-radius:14px;background:var(--soft);border-left:5px solid var(--line)}
+.nti.ok{border-left-color:var(--ok)}.nti.bad{border-left-color:var(--hi)}
+.nti h3{margin:0;font:700 21px "Barlow Condensed",sans-serif;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.nti h3 small{font:500 13px Barlow,sans-serif;color:var(--mute)}
+.nti .kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px;margin-top:4px}
+.nti .kv b{font-variant-numeric:tabular-nums}
+.nti p{margin:6px 0 0;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.nti .act{display:flex;gap:6px;margin-top:8px}
+.nti .act button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.nempty{text-align:center;color:var(--mute);padding:20px 0}
+.nwarn{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.nconf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--hi)}
+</style>
+ <section class="pane" id="p-nt" hidden>
+  <button class="back" data-go="more"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
+  <div class="card gcard" style="--c:var(--vio);max-width:680px">
+   <div class="ghead"><h2 id="ntt">Nouvelle note</h2><span class="side">Sur ce téléphone</span></div>
+   <form class="nform" id="nf" autocomplete="off">
+    <div><label class="lab" for="n_log">N° de logement *</label><input class="nin" id="n_log" required placeholder="ex. 204"></div>
+    <div><label class="lab" for="n_date">Date</label><input class="nin" id="n_date" type="date"></div>
+    <div><label class="lab" for="n_p">Pression d'azote (psig)</label><input class="nin" id="n_p" inputmode="decimal" placeholder="—"></div>
+    <div><label class="lab" for="n_d">Durée du test</label><input class="nin" id="n_d" placeholder="ex. 24 h"></div>
+    <div><label class="lab" for="n_r">Résultat</label><select class="nin" id="n_r"><option value="">—</option><option value="ok">Tient la pression</option><option value="bad">Baisse / fuite</option></select></div>
+    <div><label class="lab" for="n_v">Vide final (microns)</label><input class="nin" id="n_v" inputmode="decimal" placeholder="—"></div>
+    <div class="full"><label class="lab" for="n_n">Notes</label><textarea class="nin" id="n_n" placeholder="Fabricant, modèle, emplacement, remarques…"></textarea></div>
+    <div class="full nbtns"><button class="btn pri" type="submit" id="nsave">Enregistrer</button><button class="btn" type="button" id="ncancel" hidden>Annuler</button></div>
+   </form>
+  </div>
+  <div class="card" style="max-width:680px;margin-top:18px">
+   <div class="ghead"><h2>Mes notes</h2><span class="side" id="ncount" style="--c:var(--vio)">0</span></div>
+   <input class="nin" id="nsearch" placeholder="Chercher un logement ou un mot…" style="margin-top:10px">
+   <div class="nlist" id="nlist"></div>
+   <details class="more"><summary>Sauvegarde</summary><div class="in">
+    <p class="nwarn" style="margin-top:0">Les notes sont gardées dans ce navigateur, sur ce téléphone seulement. Elles peuvent être perdues si tu vides les données du navigateur. Copie-les de temps en temps (dans un texto ou un courriel à toi-même).</p>
+    <div class="nbtns"><button class="btn" type="button" id="ncopy">Copier toutes les notes</button><button class="btn" type="button" id="nimpshow">Importer</button></div>
+    <div id="nimp" hidden style="margin-top:10px"><textarea class="nin" id="nimpt" placeholder="Colle ici le texte copié (commence par FRIGONOTES)"></textarea><div class="nbtns"><button class="btn pri" type="button" id="nimpgo">Importer ces notes</button></div></div>
+    <p class="nwarn" id="nmsg"></p>
+   </div></details>
   </div>
  </section>
  <section class="pane" id="p-hr" hidden>
@@ -461,6 +514,7 @@ details a{color:var(--cu)}
      <div><label class="lab" for="va1">À la fin du test</label><div class="fld"><input id="va1" inputmode="decimal" value="310" autocomplete="off"><span class="suf">microns</span></div></div>
     </div>
     <div class="vres" id="vres"></div>
+    <div class="nbtns"><button class="btn" type="button" id="vnote">Enregistrer dans mes notes</button></div>
    </div>
    <div class="card"><h2 style="margin-bottom:6px">Où tu te situes</h2><p class="note" style="margin:0 0 6px">Échelle logarithmique, en microns de mercure.</p><div class="scale"><svg id="vsc" aria-label="Échelle de vide"></svg></div><div class="vleg" id="vleg"></div></div>
   </div>
@@ -907,6 +961,38 @@ function tq(){
  $('#tqs').innerHTML='Source : '+t.src.map(([a,u])=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--cu)">${a}</a>`).join(', ');
 }
 $('#tqb').addEventListener('change',e=>{st.tqb=+e.target.value;save();tq()});
+
+// ---------- notes de chantier ----------
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let NT=[];try{NT=JSON.parse(localStorage.getItem('frigoNotes')||'[]');if(!Array.isArray(NT))NT=[]}catch(e){NT=[]}
+const ntSave=()=>{try{localStorage.setItem('frigoNotes',JSON.stringify(NT));return true}catch(e){$('#nmsg').textContent='Impossible d\'enregistrer sur ce navigateur.';return false}};
+let ntEdit=null,ntDel=null;
+const F=['log','date','p','d','r','v','n'];
+function ntReset(){F.forEach(k=>$('#n_'+k).value='');$('#n_date').value=today();ntEdit=null;$('#ntt').textContent='Nouvelle note';$('#nsave').textContent='Enregistrer';$('#ncancel').hidden=true}
+function ntRender(){
+ const q=$('#nsearch').value.trim().toLowerCase();
+ const list=NT.filter(n=>!q||F.some(k=>String(n[k]||'').toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.t-a.t);
+ $('#ncount').textContent=NT.length;
+ $('#nlist').innerHTML=list.length?list.map(n=>`<div class="nti ${n.r||''}"><h3>Logement ${esc(n.log)} <small>${esc(n.date)}</small></h3><div class="kv">${n.p?`<span>Azote : <b>${esc(n.p)} psig</b></span>`:''}${n.d?`<span>Durée : <b>${esc(n.d)}</b></span>`:''}${n.r?`<span><b style="color:${n.r==='ok'?'var(--ok)':'var(--hi)'}">${n.r==='ok'?'Tient la pression':'Baisse / fuite'}</b></span>`:''}${n.v?`<span>Vide : <b>${esc(n.v)} µ</b></span>`:''}</div>${n.n?`<p>${esc(n.n)}</p>`:''}<div class="act">${ntDel===n.id?`<span class="nconf">Supprimer cette note ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button>`:`<button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button>`}</div></div>`).join(''):`<div class="nempty">${NT.length?'Aucune note ne correspond.':'Aucune note pour l\'instant.'}</div>`;
+}
+$('#nf').addEventListener('submit',e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$('#n_'+k).value.trim());if(!o.log){$('#n_log').focus();return}
+ if(ntEdit){const n=NT.find(x=>x.id===ntEdit);Object.assign(n,o)}else NT.push({...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now()});
+ ntSave();ntReset();ntRender();$('#nmsg').textContent=''});
+$('#ncancel').addEventListener('click',()=>{ntReset()});
+$('#nsearch').addEventListener('input',ntRender);
+$('#nlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ne){const n=NT.find(x=>x.id===b.dataset.ne);F.forEach(k=>$('#n_'+k).value=n[k]||'');ntEdit=n.id;$('#ntt').textContent='Modifier la note';$('#nsave').textContent='Mettre à jour';$('#ncancel').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+ else if(b.dataset.nd){ntDel=b.dataset.nd;ntRender()}
+ else if(b.dataset.ny){NT=NT.filter(x=>x.id!==b.dataset.ny);ntDel=null;ntSave();ntRender()}
+ else if(b.dataset.nn){ntDel=null;ntRender()}});
+$('#ncopy').addEventListener('click',async()=>{const txt='FRIGONOTES '+JSON.stringify(NT);try{await navigator.clipboard.writeText(txt);$('#nmsg').textContent=`${NT.length} notes copiées. Colle-les dans un texto ou un courriel à toi-même.`}catch(e){$('#nimp').hidden=false;$('#nimpt').value=txt;$('#nimpt').select();$('#nmsg').textContent='Copie automatique refusée : le texte est sélectionné ci-dessus, copie-le à la main.'}});
+$('#nimpshow').addEventListener('click',()=>{$('#nimp').hidden=!$('#nimp').hidden});
+$('#nimpgo').addEventListener('click',()=>{const t=$('#nimpt').value.trim().replace(/^FRIGONOTES\s*/,'');try{const a=JSON.parse(t);if(!Array.isArray(a))throw 0;let k=0;a.forEach(n=>{if(n&&n.log&&!NT.some(x=>x.id===n.id)){NT.push({id:String(n.id||Date.now().toString(36)+k),t:+n.t||Date.now(),...Object.fromEntries(F.map(f=>[f,String(n[f]??'')]))});k++}});ntSave();ntRender();$('#nmsg').textContent=`${k} notes importées.`;$('#nimpt').value=''}catch(e){$('#nmsg').textContent='Ce texte ne contient pas de notes valides.'}});
+ntReset();ntRender();
+$('#vnote').addEventListener('click',()=>vacToNote());
+// raccourci depuis l'onglet Vide
+function vacToNote(){const b=curVB();ntReset();$('#n_v').value=$('#va1').value;$('#n_d').value=$('#vat').value?`${$('#vat').value} ${st.du.vat==='h'?'h':'min'}`:'';$('#n_n').value=`Test de vide — ${b.n}`;st.tab='nt';all();window.scrollTo(0,0);$('#n_log').focus()}
 // ---------- état / unités ----------
 function reunit(kind,nv){
  if(kind==='T'&&nv!==st.T){const old=st.T;['st','lt','qt','ra','sa','ea','oa','hrt'].filter(id=>$('#'+id)).forEach(id=>{const v=num($('#'+id).value);if(isFinite(v)){const c=toC(v);st.T=nv;$('#'+id).value=fmt(fromC(c),1).replace(/,0$/,'');st.T=old}});st.T=nv}
@@ -917,9 +1003,9 @@ function labels(){
  $$('#uT button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.T));
  $$('#uP button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.P));
  $$('.chip').forEach(b=>b.setAttribute('aria-checked',b.dataset.r===st.ref));
- const MORE=['more','hr','th','cv','tq'];$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===st.tab||(b.dataset.t==='more'&&MORE.includes(st.tab))));
+ const MORE=['more','hr','th','cv','tq','nt'];$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===st.tab||(b.dataset.t==='more'&&MORE.includes(st.tab))));
  $$('.pane').forEach(p=>p.hidden=p.id!=='p-'+st.tab);
- const cv=['cv','vac','more','th','tq'].includes(st.tab);$('#hctl').hidden=cv;$('#refBtn').hidden=st.tab==='hr';if(cv)closeSheets();
+ const cv=['cv','vac','more','th','tq','nt'].includes(st.tab);$('#hctl').hidden=cv;$('#refBtn').hidden=st.tab==='hr';if(cv)closeSheets();
  $('#refLab').textContent=LBL(st.ref);$('#unitLab').textContent=tu()+' · '+PL[st.P];
 }
 function all(){labels();sevUI();calcSH();calcPT();tdCalc();vac();hr();th();relay();tq();save()}
