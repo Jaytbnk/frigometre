@@ -106,7 +106,7 @@ nav{display:flex;gap:4px}
    <button class="tab" role="tab" data-t="td"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 14V5a2 2 0 1 1 4 0v9a3.5 3.5 0 1 1-4 0zM15 7h6M15 11h4M15 15h6"/></svg>TD</button>
    <button class="tab" role="tab" data-t="pt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V4M4 20h16M6 17c5 0 9-4 12-12"/></svg>P-T</button>
    <button class="tab" role="tab" data-t="vac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M5 12H3M21 12h-2"/><circle cx="12" cy="12" r="5"/><path d="M12 12l2-2"/></svg>Vide</button>
-   <button class="tab" role="tab" data-t="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Unités</button>
+   <button class="tab" role="tab" data-t="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Plus</button>
   </nav>
  </div>
 </header>
@@ -267,6 +267,69 @@ tbody tr:nth-child(even){background:var(--soft)}
 tr.z td{background:color-mix(in srgb,var(--cu) 18%,var(--card));font-weight:700}
 details a{color:var(--cu)}
 </style>
+<style>
+.hrsel{width:100%;min-height:50px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:600 17px Barlow,sans-serif;margin-bottom:6px}
+.hrz{font-size:14px;color:var(--mute);margin:4px 0 0}
+.hrz a{color:var(--cu)}
+</style>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.tile{display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:20px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh);min-height:84px}
+.tile .ic{width:48px;height:48px;border-radius:14px}
+.tile .ic svg{width:26px;height:26px}
+.tile b{display:block;font:700 21px "Barlow Condensed",sans-serif}
+.tile span.d{display:block;font-size:14px;color:var(--mute)}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--cu);font-weight:600;font-size:16px;padding:4px 0 12px;min-height:40px}
+.tstat{max-width:640px}
+.wires{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.wire{display:grid;grid-template-columns:auto 52px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--soft);border:1.5px solid transparent;transition:border-color .2s,background .2s}
+.wire.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.wire .sw{width:42px;height:12px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.wire .tm{font:700 22px "Barlow Condensed",sans-serif;text-align:center;border-radius:8px;background:var(--card);border:1px solid var(--line);padding:2px 0}
+.wire .fn b{display:block;font-size:15px}
+.wire .fn span{font-size:13.5px;color:var(--mute)}
+.wire .v24{font-size:12px;font-weight:700;color:var(--ok);margin-left:6px;white-space:nowrap}
+.thsel{width:100%;min-height:50px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:600 17px Barlow,sans-serif}
+.modes{margin:14px 0 4px}
+.tnote{font-size:14px;color:var(--mute);margin:12px 0 0}
+.warnb{margin-top:12px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--hi) 9%,var(--card));border:1px solid color-mix(in srgb,var(--hi) 30%,transparent);font-size:14.5px}
+</style>
+ <section class="pane" id="p-more" hidden>
+  <div class="tiles">
+   <button class="tile" data-go="hr"><span class="ic" style="--k:#0a7f8f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><span><b>Humidité</b><span class="d">Zone typique selon l'endroit, point de rosée</span></span></button>
+   <button class="tile" data-go="th"><span class="ic" style="--k:var(--hi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="11" r="4"/><path d="M8 18h8"/></svg></span><span><b>Thermostat</b><span class="d">Code de couleurs des fils selon le système</span></span></button>
+   <button class="tile" data-go="cv"><span class="ic" style="--k:var(--lo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span><span><b>Unités</b><span class="d">Températures, pressions, puissance, charge…</span></span></button>
+  </div>
+ </section>
+ <section class="pane" id="p-th" hidden>
+  <button class="back" data-go="more"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
+  <div class="card gcard tstat" style="--c:var(--hi)">
+   <div class="ghead"><h2>Thermostat</h2><span class="side">24 V</span></div>
+   <label class="lab" for="thsys" style="min-height:0;margin-top:10px">Type de système</label>
+   <select class="thsel" id="thsys"></select>
+   <div class="seg modes" id="thm"></div>
+   <div class="wires" id="thw"></div>
+   <p class="tnote" id="thn"></p>
+   <div class="warnb">Les couleurs sont une convention, pas une obligation : l'installateur précédent a pu utiliser n'importe quel fil. <b>Vérifie toujours aux deux bouts</b> (thermostat et carte de l'appareil). Attention : un fil <b>bleu</b> peut être le <b>C</b> (commun) ou le <b>B</b> (valve d'inversion Rheem/Ruud).</div>
+  </div>
+ </section>
+ <section class="pane" id="p-hr" hidden>
+  <button class="back" data-go="more"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
+  <div class="card gcard" style="--c:var(--cu);max-width:560px">
+   <div class="ghead"><h2>Humidité relative</h2><span class="side" id="hrside">Maison</span></div>
+   <label class="lab" for="hrapp" style="min-height:0;margin-top:10px">Type d'endroit</label>
+   <select class="hrsel" id="hrapp"></select>
+   <p class="hrz" id="hrz"></p>
+   <svg class="dial" id="g3" viewBox="0 0 240 240" aria-hidden="true"></svg>
+   <div class="verdict" id="v3"></div>
+   <div class="inp">
+    <div><label class="lab" for="hrv">Humidité mesurée</label><div class="fld"><input id="hrv" inputmode="decimal" value="40" autocomplete="off"><span class="suf">%</span><button data-s="hrv" data-d="-1" aria-label="Moins">−</button><button data-s="hrv" data-d="1" aria-label="Plus">+</button></div></div>
+    <div><label class="lab" for="hrt">Température de l'air (optionnel)</label><div class="fld"><input id="hrt" inputmode="decimal" placeholder="—" autocomplete="off"><span class="suf tu"></span><button data-s="hrt" data-d="-1" aria-label="Moins">−</button><button data-s="hrt" data-d="1" aria-label="Plus">+</button></div></div>
+   </div>
+   <div class="sat" id="hrdp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span></span></div>
+   <details class="tips" id="t3" hidden></details>
+  </div>
+ </section>
  <section class="pane" id="p-pt" hidden>
   <div class="look">
    <div class="card"><h2>Température → pression</h2><label class="lab" for="qt" style="min-height:0">Température saturée</label><div class="fld"><input id="qt" inputmode="decimal" value="40" autocomplete="off"><span class="suf tu"></span><button data-s="qt" data-d="-1" aria-label="Moins">−</button><button data-s="qt" data-d="1" aria-label="Plus">+</button></div><div class="out" id="qto"></div></div>
@@ -364,6 +427,7 @@ details a{color:var(--cu)}
   </div>
  </section>
  <section class="pane" id="p-cv" hidden>
+  <button class="back" data-go="more"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Plus</button>
   <div class="seg" id="cvm" style="margin:0 0 14px"></div>
   <div class="cvg" id="cvg"></div>
   <p class="note">Tape dans n'importe quelle case : les autres se mettent à jour. Les virgules sont acceptées (6,5).</p>
@@ -402,8 +466,8 @@ const CX=120,CY=120;
 const ang=(v,max)=>(225-270*Math.max(0,Math.min(v,max))/max)*Math.PI/180;
 const P=(v,max,r)=>[CX+r*Math.cos(ang(v,max)),CY-r*Math.sin(ang(v,max))];
 function arc(a,b,max,r){const[x1,y1]=P(a,max,r),[x2,y2]=P(b,max,r),large=270*(b-a)/max>180?1:0;return`M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`}
-function dial(el,id,col,max,major,lo,hi){
- let t='';for(let v=0;v<=max+1e-9;v++){const mj=v%major===0,[a,b]=P(v,max,88),[c,d]=P(v,max,mj?76:82);t+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#dbe4ec" stroke-width="${mj?2.2:1.1}" stroke-linecap="round"/>`;if(mj){const[x,y]=P(v,max,64);t+=`<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="14" font-weight="600" fill="#e8eef4" text-anchor="middle" font-family="Barlow Condensed,sans-serif">${v}</text>`}}
+function dial(el,id,col,max,major,lo,hi,step=1,lab=null,ncol=null){
+ let t='';for(let v=0;v<=max+1e-9;v+=step){const mj=v%major===0,[a,b]=P(v,max,88),[c,d]=P(v,max,mj?76:82);t+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#dbe4ec" stroke-width="${mj?2.2:1.1}" stroke-linecap="round"/>`;if(mj){const[x,y]=P(v,max,64);t+=`<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="14" font-weight="600" fill="#e8eef4" text-anchor="middle" font-family="Barlow Condensed,sans-serif">${v}</text>`}}
  el.innerHTML=`<defs>
   <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".5" stop-color="#aab6c2"/><stop offset="1" stop-color="#e3e9ef"/></linearGradient>
   <radialGradient id="${id}f" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#2a3541"/><stop offset="1" stop-color="#0f151c"/></radialGradient>
@@ -414,12 +478,12 @@ function dial(el,id,col,max,major,lo,hi){
  <path d="${arc(0,max,max,94)}" fill="none" stroke="#33404d" stroke-width="7"/>
  <path d="${arc(lo,hi,max,94)}" fill="none" stroke="#2fd07e" stroke-width="7"/>
  ${t}
- <text x="${CX}" y="${CY-34}" font-size="12" fill="#93a4b5" text-anchor="middle" font-family="Barlow,sans-serif">${tu()}</text>
- <g class="needle" id="${id}n" filter="url(#${id}s)"><path d="M${CX-3.2} ${CY+14}L${CX} ${CY-90}L${CX+3.2} ${CY+14}Z" fill="${col==='#1560d4'?'#5ea8ff':'#ff5b4c'}"/></g>
+ <text x="${CX}" y="${CY-34}" font-size="12" fill="#93a4b5" text-anchor="middle" font-family="Barlow,sans-serif">${lab??tu()}</text>
+ <g class="needle" id="${id}n" filter="url(#${id}s)"><path d="M${CX-3.2} ${CY+14}L${CX} ${CY-90}L${CX+3.2} ${CY+14}Z" fill="${ncol??(col==='#1560d4'?'#5ea8ff':'#ff5b4c')}"/></g>
  <circle cx="${CX}" cy="${CY}" r="9" fill="#c9d3dc"/><circle cx="${CX}" cy="${CY}" r="3.5" fill="#1a222b"/>
  <text id="${id}v" x="${CX}" y="211" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="700" font-size="38" fill="#ffffff">–</text>`;
 }
-function needle(id,v,max){const n=$('#'+id+'n');if(!n)return;const tx=$('#'+id+'v');if(tx)tx.innerHTML=isFinite(v)?`${fmt(v,1)}<tspan font-size="20" fill="#9fb0c0" font-weight="600"> ${tu()}</tspan>`:'–';const vv=isFinite(v)?Math.max(-max*0.04,Math.min(v,max*1.04)):0;n.style.transform=`rotate(${-135+270*vv/max}deg)`;n.style.opacity=isFinite(v)?1:.25}
+function needle(id,v,max,unit=null){const n=$('#'+id+'n');if(!n)return;const tx=$('#'+id+'v');if(tx)tx.innerHTML=isFinite(v)?`${fmt(v,1)}<tspan font-size="20" fill="#9fb0c0" font-weight="600"> ${unit??tu()}</tspan>`:'–';const vv=isFinite(v)?Math.max(-max*0.04,Math.min(v,max*1.04)):0;n.style.transform=`rotate(${-135+270*vv/max}deg)`;n.style.opacity=isFinite(v)?1:.25}
 const SEV={tight:{sh:[8,12],sc:[9,12],d:'Serré : pour une mise en service soignée ou un appareil haut de gamme.'},normal:{sh:[6,14],sc:[8,14],d:'Normal : repères généraux pour un système à détendeur (TXV).'},wide:{sh:[4,20],sc:[5,18],d:'Large : pour un diagnostic rapide ; ne signale que les écarts marqués.'}};
 st.sev=st.sev||'normal';st.cz=st.cz||{sh:[6,14],sc:[8,14]};
 const zoneF=()=>st.sev==='custom'?st.cz:SEV[st.sev];
@@ -666,9 +730,67 @@ duUI();
 const vro=new ResizeObserver(()=>vac());vro.observe($('#vsc'));
 $('#vbrand').addEventListener('change',e=>{st.vbn=e.target.value;save();vac()});
 ['va0','va1','vam','vat','vap'].forEach(id=>$('#'+id).addEventListener('input',vac));
+
+// ---------- humidité ----------
+const HRA=[
+ {n:'Maison — hiver',z:[30,40],src:[['CAA-Québec','https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/guide-pour-une-maison-en-sante/les-variations-de-tempertures-et-dhumidite'],['Santé Canada','https://www.canada.ca/fr/sante-canada/services/produits-menagers/humidificateurs-vapeur-froid.html']],note:'Par grand froid (sous −10 °C), viser 30 % ou moins pour éviter la condensation aux fenêtres.',hi:['Ventilation : échangeur d\'air (VRC/VRE) en marche et bien réglé','Hottes de cuisine et de salle de bain utilisées et évacuées dehors','Sécheuse ventilée à l\'extérieur','Humidificateur réglé trop haut ou à arrêter','Infiltration d\'eau, sous-sol humide, vide sanitaire'],lo:['Humidificateur : en marche, propre, bien réglé','Infiltrations d\'air froid (portes, fenêtres, entretoit)','Échangeur d\'air réglé trop haut en hiver']},
+ {n:'Maison — été',z:[30,55],src:[['CAA-Québec','https://www.caaquebec.com/fr/conseils/entretenir-une-residence/guides/guide-pour-une-maison-en-sante/les-variations-de-tempertures-et-dhumidite'],['Santé Canada','https://www.canada.ca/fr/sante-canada/services/produits-menagers/humidificateurs-vapeur-froid.html']],note:'Santé Canada vise environ 50 % en été.',hi:['Climatiseur surdimensionné qui fait des cycles courts (déshumidifie mal)','Débit d\'air trop fort sur l\'évaporateur (Δt bas : regarde l\'onglet TD)','Déshumidificateur au sous-sol','Ventilation et hottes évacuées dehors','Infiltration d\'eau, sous-sol humide'],lo:['Rarement un problème en été : vérifie la calibration de l\'hygromètre']},
+ {n:'Bureaux et écoles',z:[30,60],src:[['Guide Minnesota (repères ASHRAE)','https://www.lrl.mn.gov/docs/2005/other/050659.pdf']],note:'ASHRAE 62.1 : ne pas dépasser 65 %.',hi:['Apport d\'air extérieur trop humide non traité','Unités surdimensionnées en cycles courts','Infiltration d\'eau'],lo:['Humidification hivernale absente ou en panne','Apport d\'air extérieur très sec en hiver']},
+ {n:'Piscine intérieure',z:[50,60],src:[['Athletic Business (ASHRAE)','https://www.athleticbusiness.com/aquatic/aquatic.html'],['CSE Magazine','https://www.csemag.com/?p=16745']],note:'Air de 2 à 4 °F plus chaud que l\'eau, pour limiter l\'évaporation.',hi:['Déshumidificateur de piscine : fonctionnement, filtres, serpentins','Air trop froid par rapport à l\'eau (plus d\'évaporation)','Couverture de piscine absente la nuit','Ventilation insuffisante'],lo:['Trop d\'air extérieur sec : inconfort des baigneurs, plus d\'évaporation (coûts)']},
+ {n:'Chambre froide — fruits (pommes, poires…)',z:[90,95],src:[['FAO — groupes de compatibilité','https://www.fao.org/4/ae075e/ae075e16.htm']],note:'0 à 2 °C pour ce groupe.',hi:['Givrage de l\'évaporateur : cycles de dégivrage','Porte souvent ouverte, rideaux d\'air'],lo:['TD évaporateur trop grand : il assèche l\'air (vise un petit TD)','Débit d\'air excessif sur les produits','Évaporateur sous-dimensionné']},
+ {n:'Chambre froide — légumes feuilles',z:[95,100],src:[['FAO — groupes de compatibilité','https://www.fao.org/4/ae075e/ae075e16.htm']],note:'0 à 2 °C pour ce groupe.',hi:['Givrage de l\'évaporateur : cycles de dégivrage'],lo:['TD évaporateur trop grand : il assèche l\'air (vise un petit TD)','Débit d\'air excessif sur les produits','Évaporateur sous-dimensionné']},
+ {n:'Entreposage — oignons et ail',z:[65,75],src:[['FAO — groupes de compatibilité','https://www.fao.org/4/ae075e/ae075e16.htm']],note:'L\'humidité abîme ces produits.',hi:['Ventilation de la chambre','Séparer des produits qui demandent une haute humidité','Dégivrage et drain de l\'évaporateur'],lo:['Produits qui se dessèchent : réduire le débit d\'air']},
+];
+st.hra=st.hra??0;
+$('#hrapp').innerHTML=HRA.map((a,i)=>`<option value="${i}">${a.n}</option>`).join('');$('#hrapp').value=st.hra;
+let hrKey='';
+function hr(){
+ const a=HRA[st.hra]||HRA[0],v=num($('#hrv').value);
+ $('#hrside').textContent=a.n.split(' — ')[0];
+ $('#hrz').innerHTML=`Zone typique : <b>${a.z[0]} à ${a.z[1]} %</b>. ${a.note} Source : ${a.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(', ')}`;
+ const k=st.hra+'';if(k!==hrKey){hrKey=k;dial($('#g3'),'g3','#0a7f8f',100,20,a.z[0],a.z[1],5,'% HR','#35c9db')}
+ needle('g3',v,100,'%');
+ let cls='',txt='',c=null,key='';
+ if(isFinite(v)){if(v<0||v>100){cls='v-lo';txt='Valeur impossible'}else if(v<a.z[0]){cls='v-lo';txt='Trop sec';c={why:`Sous ${a.z[0]} % pour cet endroit.`,items:a.lo,base:false};key='lo'+st.hra}else if(v>a.z[1]){cls='v-hi';txt='Trop humide';c={why:`Au-dessus de ${a.z[1]} % pour cet endroit.`,items:a.hi,base:false};key='hi'+st.hra}else{cls='v-ok';txt='Dans la zone typique'}}
+ $('#v3').innerHTML=txt?`<span class="${cls}">${txt}</span>`:'';
+ checklist($('#t3'),c,key);
+ const T=num($('#hrt').value),el=$('#hrdp');
+ if(isFinite(T)&&isFinite(v)&&v>0&&v<=100){const tc=toC(T),g=Math.log(v/100)+17.62*tc/(243.12+tc),dp=243.12*g/(17.62-g);el.hidden=false;
+  el.querySelector('span').innerHTML=`Point de rosée : <b>${fmt(fromC(dp),1)} ${tu()}</b> — toute surface plus froide (conduit, fenêtre, ligne d\'aspiration non isolée) va condenser.`}else el.hidden=true;
+}
+$('#hrapp').addEventListener('change',e=>{st.hra=+e.target.value;save();hr()});
+['hrv','hrt'].forEach(id=>$('#'+id).addEventListener('input',hr));
+
+// ---------- thermostat ----------
+const WC={R:['#d62828','R','24 V (chaud)','Alimentation 24 V du transformateur'],Rc:['#d62828','Rc','24 V climatisation','Si 2 transformateurs ; sinon pontée avec Rh'],Rh:['#d62828','Rh','24 V chauffage','Si 2 transformateurs ; sinon pontée avec Rc'],C:['#1d4ed8','C','Commun 24 V','Retour du transformateur ; alimente le thermostat (souvent bleu, parfois noir)'],
+ W:['#f4f4f4','W','Chauffage','Fournaise ou chauffage électrique (1er stade)'],W2:['#8b5a2b','W2 / AUX','Chauffage d\'appoint','2e stade de chauffage ; sur thermopompe : éléments ou fournaise d\'appoint (souvent brun)'],E:['#8b5a2b','E','Chauffage d\'urgence','Appoint seul, compresseur arrêté (souvent pontée avec AUX)'],
+ Y:['#f5c518','Y','Compresseur','Démarre le compresseur (clim, ou chauffage sur thermopompe)'],Y2:['#7cc6f2','Y2','Compresseur 2e stade','Compresseur 2 stades ou vitesse haute'],G:['#2e9e44','G','Ventilateur','Ventilateur intérieur'],
+ O:['#f08c1a','O','Valve d\'inversion (O)','Énergisée en CLIMATISATION (Carrier, Trane, Lennox, Goodman, Daikin, la plupart)'],B:['#1e3a8a','B','Valve d\'inversion (B)','Énergisée en CHAUFFAGE (Rheem, Ruud)'],
+ L:['#9ca3af','L','Témoin de défaut','Signal de problème de la thermopompe (certains modèles)']};
+const TS=[
+ {n:'Fournaise + climatiseur',t:['R','C','W','Y','G'],m:{'Chauffage':['R','W'],'Climatisation':['R','Y','G'],'Ventilation':['R','G']},note:'En chauffage, c\'est la fournaise qui démarre son ventilateur ; sur un chauffage électrique, le thermostat doit aussi énergiser G (réglage « électrique » du thermostat).'},
+ {n:'Thermopompe — valve O',t:['R','C','Y','O','G','W2','E'],m:{'Chauffage':['R','Y','G'],'Climatisation':['R','Y','G','O'],'Appoint':['R','Y','G','W2'],'Urgence':['R','E','G'],'Ventilation':['R','G']},note:'Avec O, la valve d\'inversion est énergisée en climatisation : en chauffage, seul le compresseur (Y) et le ventilateur (G) sont énergisés. Règle le thermostat sur « O ».'},
+ {n:'Thermopompe — valve B (Rheem/Ruud)',t:['R','C','Y','B','G','W2','E'],m:{'Chauffage':['R','Y','G','B'],'Climatisation':['R','Y','G'],'Appoint':['R','Y','G','B','W2'],'Urgence':['R','E','G'],'Ventilation':['R','G']},note:'Avec B, la valve d\'inversion est énergisée en chauffage. Règle le thermostat sur « B », sinon chauffage et climatisation seront inversés.'},
+ {n:'Thermopompe + fournaise (biénergie)',t:['R','C','Y','O','G','W2'],m:{'Chauffage (thermopompe)':['R','Y','G'],'Chauffage (fournaise)':['R','W2'],'Climatisation':['R','Y','G','O'],'Ventilation':['R','G']},note:'Sous le point d\'équilibre (ou en panne de compresseur), le thermostat coupe Y et passe à la fournaise sur W2/AUX. Ne jamais faire fonctionner compresseur et fournaise en même temps si la thermopompe est en amont du serpentin.'},
+ {n:'Chauffage seulement',t:['R','W','C','G'],m:{'Chauffage':['R','W'],'Ventilation':['R','G']},note:'Certains thermostats 2 fils n\'ont que R et W : le C est alors nécessaire pour un thermostat électronique avec Wi-Fi.'},
+ {n:'Climatisation seulement',t:['R','C','Y','G'],m:{'Climatisation':['R','Y','G'],'Ventilation':['R','G']},note:'Le ventilateur (G) doit être énergisé avec le compresseur (Y), sinon l\'évaporateur va geler.'},
+ {n:'Compresseur 2 stades',t:['R','C','Y','Y2','G','W'],m:{'Clim stade 1':['R','Y','G'],'Clim stade 2':['R','Y','Y2','G'],'Chauffage':['R','W'],'Ventilation':['R','G']},note:'Y2 s\'ajoute à Y pour le 2e stade ; il ne remplace pas Y.'},
+];
+st.ths=st.ths??0;st.thm=st.thm||'';
+$('#thsys').innerHTML=TS.map((t,i)=>`<option value="${i}">${t.n}</option>`).join('');$('#thsys').value=st.ths;
+function th(){
+ const t=TS[st.ths]||TS[0],modes=Object.keys(t.m);if(!modes.includes(st.thm))st.thm=modes[0];
+ $('#thm').innerHTML=modes.map(m=>`<button data-m="${m}" aria-pressed="${m===st.thm}">${m}</button>`).join('');
+ const on=t.m[st.thm];
+ $('#thw').innerHTML=t.t.map(k=>{const[c,lab,f,d]=WC[k];const o=on.includes(k);return`<div class="wire${o?' on':''}"><span class="sw" style="background:${c}"></span><span class="tm"${lab.length>3?' style="font-size:15px"':''}>${lab}</span><span class="fn"><b>${f}${o?'<span class="v24">24 V</span>':''}</b><span>${d}</span></span></div>`}).join('');
+ $('#thn').textContent=t.note;
+}
+$('#thsys').addEventListener('change',e=>{st.ths=+e.target.value;st.thm='';save();th()});
+$('#thm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.thm=b.dataset.m;save();th()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){st.tab=b.dataset.go;all();window.scrollTo(0,0)}});
 // ---------- état / unités ----------
 function reunit(kind,nv){
- if(kind==='T'&&nv!==st.T){const old=st.T;['st','lt','qt','ra','sa','ea','oa'].filter(id=>$('#'+id)).forEach(id=>{const v=num($('#'+id).value);if(isFinite(v)){const c=toC(v);st.T=nv;$('#'+id).value=fmt(fromC(c),1).replace(/,0$/,'');st.T=old}});st.T=nv}
+ if(kind==='T'&&nv!==st.T){const old=st.T;['st','lt','qt','ra','sa','ea','oa','hrt'].filter(id=>$('#'+id)).forEach(id=>{const v=num($('#'+id).value);if(isFinite(v)){const c=toC(v);st.T=nv;$('#'+id).value=fmt(fromC(c),1).replace(/,0$/,'');st.T=old}});st.T=nv}
  if(kind==='P'&&nv!==st.P){const old=st.P;['sp','lp','qp'].forEach(id=>{const v=num($('#'+id).value);if(isFinite(v)){const a=toAbs(v);st.P=nv;$('#'+id).value=fmt(fromAbs(a),PD[nv]).replace(/,0+$/,'');st.P=old}});st.P=nv}
 }
 function labels(){
@@ -676,12 +798,12 @@ function labels(){
  $$('#uT button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.T));
  $$('#uP button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.P));
  $$('.chip').forEach(b=>b.setAttribute('aria-checked',b.dataset.r===st.ref));
- $$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===st.tab));
+ const MORE=['more','hr','th','cv'];$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===st.tab||(b.dataset.t==='more'&&MORE.includes(st.tab))));
  $$('.pane').forEach(p=>p.hidden=p.id!=='p-'+st.tab);
- const cv=st.tab==='cv'||st.tab==='vac';$('#hctl').hidden=cv;if(cv)closeSheets();
+ const cv=['cv','vac','more','th'].includes(st.tab);$('#hctl').hidden=cv;$('#refBtn').hidden=st.tab==='hr';if(cv)closeSheets();
  $('#refLab').textContent=LBL(st.ref);$('#unitLab').textContent=tu()+' · '+PL[st.P];
 }
-function all(){labels();sevUI();calcSH();calcPT();tdCalc();vac();save()}
+function all(){labels();sevUI();calcSH();calcPT();tdCalc();vac();hr();th();save()}
 $('#chips').innerHTML=Object.keys(D).map(k=>{const s=SAFE[k]||'A1';return`<button class="chip" role="radio" data-r="${k}">${LBL(k)}<small class="${s.toLowerCase()}">${s}</small></button>`}).join('');
 if(st.T!=='F'){const s=st.T;st.T='F';reunit('T',s)}
 if(st.P!=='psi'){const s=st.P;st.P='psi';reunit('P',s)}
