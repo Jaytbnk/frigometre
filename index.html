@@ -310,7 +310,36 @@ details a{color:var(--cu)}
    <div class="seg modes" id="thm"></div>
    <div class="wires" id="thw"></div>
    <p class="tnote" id="thn"></p>
-   <div class="warnb">Les couleurs sont une convention, pas une obligation : l'installateur précédent a pu utiliser n'importe quel fil. <b>Vérifie toujours aux deux bouts</b> (thermostat et carte de l'appareil). Attention : un fil <b>bleu</b> peut être le <b>C</b> (commun) ou le <b>B</b> (valve d'inversion Rheem/Ruud).</div>
+   <div class="warnb">Les couleurs sont une convention, pas une obligation : l'installateur précédent a pu utiliser n'importe quel fil. <b>Vérifie toujours aux deux bouts</b> (thermostat et carte de l'appareil). Ici, le commun est en <b>noir</b> et la valve d'inversion en <b>orange</b>. Sur un ancien câblage, un fil bleu peut être le C ou le B (Rheem/Ruud).</div>
+  </div>
+  <style>
+  .rly{max-width:640px;margin-top:18px}
+  .rly svg{display:block;width:100%;height:auto;margin-top:10px}
+  .rly .wire-dead{opacity:.28}
+  .flow{stroke-dasharray:6 8;animation:flow .9s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-14}}
+  .rstat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+  .rstat div{padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14.5px}
+  .rstat b{display:block;font:700 18px "Barlow Condensed",sans-serif}
+  .rstat .on b{color:var(--ok)}.rstat .off b{color:var(--mute)}
+  .ralert{margin-top:10px;padding:11px 13px;border-radius:12px;font-weight:600;font-size:15px}
+  .ralert.bad{background:color-mix(in srgb,var(--hi) 12%,var(--card));color:var(--hi)}
+  .ralert.good{background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok)}
+  </style>
+  <div class="card gcard rly" style="--c:var(--cu)">
+   <div class="ghead"><h2>Relais d'interverrouillage</h2><span class="side">W coupe la clim</span></div>
+   <p class="tnote" style="margin-top:6px">Quand le thermostat demande du chauffage (W), la bobine du relais est énergisée et son contact <b>NC</b> s'ouvre : le Y ne peut plus se rendre à l'unité extérieure. La clim ne peut donc jamais partir en même temps que le chauffage.</p>
+   <div class="seg" id="rmode" style="margin:12px 0 6px"><button data-m="heat">Chauffage</button><button data-m="cool">Climatisation</button><button data-m="both">Défaut : W + Y</button></div>
+   <div class="seg" id="rrel" style="margin:0"><button data-r="1">Avec relais</button><button data-r="0">Sans relais</button></div>
+   <svg id="rsvg" viewBox="0 0 360 360" aria-label="Schéma du relais d'interverrouillage"></svg>
+   <div class="rstat"><div id="rs1"></div><div id="rs2"></div></div>
+   <div class="ralert" id="ral"></div>
+   <details class="more"><summary>Matériel et branchement</summary><div class="in"><ul style="margin:0;padding-left:18px">
+    <li>Relais à bobine 24 V c.a. avec un contact <b>NC</b> (normalement fermé), par exemple un relais d'isolation de type RIB.</li>
+    <li><b>Bobine</b> : une borne au <b>W</b> du thermostat, l'autre au <b>C</b> (commun).</li>
+    <li><b>Contact</b> : le <b>Y</b> du thermostat sur la borne <b>COM</b>, et la borne <b>NC</b> vers le <b>Y</b> de l'unité extérieure.</li>
+    <li>Le W continue aussi vers la fournaise ou le contrôle de chauffage, en parallèle de la bobine.</li>
+    <li>Vérifie le schéma du fabricant de l'équipement ; certains contrôles ont déjà un interverrouillage intégré.</li></ul></div></details>
   </div>
  </section>
  <section class="pane" id="p-hr" hidden>
@@ -758,7 +787,7 @@ $('#hrapp').addEventListener('change',e=>{st.hra=+e.target.value;save();hr()});
 ['hrv','hrt'].forEach(id=>$('#'+id).addEventListener('input',hr));
 
 // ---------- thermostat ----------
-const WC={R:['#d62828','R','24 V (chaud)','Alimentation 24 V du transformateur'],Rc:['#d62828','Rc','24 V climatisation','Si 2 transformateurs ; sinon pontée avec Rh'],Rh:['#d62828','Rh','24 V chauffage','Si 2 transformateurs ; sinon pontée avec Rc'],C:['#1d4ed8','C','Commun 24 V','Retour du transformateur ; alimente le thermostat (souvent bleu, parfois noir)'],
+const WC={R:['#d62828','R','24 V (chaud)','Alimentation 24 V du transformateur'],Rc:['#d62828','Rc','24 V climatisation','Si 2 transformateurs ; sinon pontée avec Rh'],Rh:['#d62828','Rh','24 V chauffage','Si 2 transformateurs ; sinon pontée avec Rc'],C:['#111111','C','Commun 24 V','Retour du transformateur ; alimente le thermostat (noir chez nous, parfois bleu ailleurs)'],
  W:['#f4f4f4','W','Chauffage','Fournaise ou chauffage électrique (1er stade)'],W2:['#8b5a2b','W2 / AUX','Chauffage d\'appoint','2e stade de chauffage ; sur thermopompe : éléments ou fournaise d\'appoint (souvent brun)'],E:['#8b5a2b','E','Chauffage d\'urgence','Appoint seul, compresseur arrêté (souvent pontée avec AUX)'],
  Y:['#f5c518','Y','Compresseur','Démarre le compresseur (clim, ou chauffage sur thermopompe)'],Y2:['#7cc6f2','Y2','Compresseur 2e stade','Compresseur 2 stades ou vitesse haute'],G:['#2e9e44','G','Ventilateur','Ventilateur intérieur'],
  O:['#f08c1a','O','Valve d\'inversion (O)','Énergisée en CLIMATISATION (Carrier, Trane, Lennox, Goodman, Daikin, la plupart)'],B:['#1e3a8a','B','Valve d\'inversion (B)','Énergisée en CHAUFFAGE (Rheem, Ruud)'],
@@ -784,6 +813,51 @@ function th(){
 $('#thsys').addEventListener('change',e=>{st.ths=+e.target.value;st.thm='';save();th()});
 $('#thm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.thm=b.dataset.m;save();th()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){st.tab=b.dataset.go;all();window.scrollTo(0,0)}});
+
+// ---------- relais d'interverrouillage ----------
+st.rm=st.rm||'heat';st.rr=st.rr??1;
+function relay(){
+ $$('#rmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.rm));
+ $$('#rrel button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===st.rr));
+ const W=st.rm!=='cool',Y=st.rm!=='heat',G=Y,rel=!!st.rr,coil=rel&&W,nc=!coil,yOut=Y&&nc;
+ const col={R:'#d62828',C:'#111111',W:'#f4f4f4',Y:'#f5c518',G:'#2e9e44'};
+ const wire=(d,c,on)=>`<path d="${d}" fill="none" stroke="var(--mute)" stroke-width="${on?8:6}" stroke-linecap="round" stroke-linejoin="round" class="${on||on===null?'':'wire-dead'}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${on?5:on===null?4:3}" stroke-linecap="round" stroke-linejoin="round" class="${on||on===null?'':'wire-dead'}"/>${on?`<path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" class="flow" opacity=".75"/>`:''}`;
+ const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--ink)"/>`;
+ const term=(x,y,l,anch)=>`<circle cx="${x}" cy="${y}" r="6" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="${anch==='end'?x-12:x+12}" y="${y+5}" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="${anch}">${l}</text>`;
+ const box=(x,y,w,h,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--soft)" stroke="var(--line)" stroke-width="1.5"/><text x="${x+w/2}" y="${y+16}" font-size="11" font-weight="700" fill="var(--mute)" text-anchor="middle">${t}</text>`;
+ let g='';
+ g+=box(4,24,76,206,'Thermostat')+box(280,24,76,166,'Fournaise')+box(280,288,76,64,'Unité ext.');
+ g+=`<rect x="132" y="186" width="96" height="118" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4" opacity="${rel?1:.4}"/><text x="180" y="319" font-size="12" font-weight="700" fill="var(--mute)" text-anchor="middle">Relais 24 V</text>`;
+ // wires
+ g+=wire('M80 50 H280',col.R,true);
+ g+=wire('M80 90 H250 M250 90 V340 H280 M80 90 H280',col.C,null);
+ g+=wire('M80 130 H280',col.G,G);
+ g+=wire('M80 170 H280',col.W,W);
+ if(rel){g+=wire('M175 170 V200',col.W,W);g+=wire('M205 215 H250',col.C,null);}
+ g+=wire('M80 210 H120 V280 H150',col.Y,Y);
+ g+=wire('M210 280 H235 V315 H280',col.Y,yOut);
+ // coil
+ g+=`<rect x="160" y="200" width="45" height="30" rx="5" fill="${coil?'color-mix(in srgb,var(--ok) 25%,var(--card))':'var(--card)'}" stroke="${coil?'var(--ok)':'var(--ink)'}" stroke-width="2" opacity="${rel?1:.4}"/><text x="182.5" y="220" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="middle" opacity="${rel?1:.4}">bobine</text>`;
+ // contact
+ const arm=nc?'M150 280 L210 280':'M150 280 L203 258';
+ g+=`<path d="${arm}" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>`+dot(150,280)+dot(210,280);
+ g+=`<text x="150" y="298" font-size="11" fill="var(--mute)" text-anchor="middle">COM</text><text x="210" y="298" font-size="11" fill="var(--mute)" text-anchor="middle">NC</text>`;
+ g+=`<text x="180" y="250" font-size="11" font-weight="700" fill="${nc?'var(--ok)':'var(--hi)'}" text-anchor="middle">${nc?'fermé':'ouvert'}</text>`;
+ g+=dot(250,90)+dot(250,340)+(rel?dot(175,170)+dot(250,215):'');
+ // terminals
+ [['R',50],['C',90],['G',130],['W',170],['Y',210]].forEach(([l,y])=>g+=term(80,y,l,'end'));
+ [['R',50],['C',90],['G',130],['W',170]].forEach(([l,y])=>g+=term(280,y,l,'start'));
+ [['Y',315],['C',340]].forEach(([l,y])=>g+=term(280,y,l,'start'));
+ $('#rsvg').innerHTML=g;
+ $('#rs1').className=W?'on':'off';$('#rs1').innerHTML=`Chauffage<b>${W?'En marche':'Arrêt'}</b>`;
+ $('#rs2').className=yOut?'on':'off';$('#rs2').innerHTML=`Compresseur (clim)<b>${yOut?'En marche':(Y?'Bloqué par le relais':'Arrêt')}</b>`;
+ const a=$('#ral');
+ if(W&&yOut){a.className='ralert bad';a.textContent='Chauffage et climatisation en même temps ! Sans interverrouillage, le thermostat peut faire partir les deux.'}
+ else if(W&&Y){a.className='ralert good';a.textContent='Le relais a coupé le Y : la clim reste arrêtée pendant le chauffage.'}
+ else{a.className='ralert';a.textContent=''}
+}
+$('#rmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.rm=b.dataset.m;save();relay()}});
+$('#rrel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.rr=+b.dataset.r;save();relay()}});
 // ---------- état / unités ----------
 function reunit(kind,nv){
  if(kind==='T'&&nv!==st.T){const old=st.T;['st','lt','qt','ra','sa','ea','oa','hrt'].filter(id=>$('#'+id)).forEach(id=>{const v=num($('#'+id).value);if(isFinite(v)){const c=toC(v);st.T=nv;$('#'+id).value=fmt(fromC(c),1).replace(/,0$/,'');st.T=old}});st.T=nv}
@@ -799,7 +873,7 @@ function labels(){
  const cv=['cv','vac','more','th'].includes(st.tab);$('#hctl').hidden=cv;$('#refBtn').hidden=st.tab==='hr';if(cv)closeSheets();
  $('#refLab').textContent=LBL(st.ref);$('#unitLab').textContent=tu()+' · '+PL[st.P];
 }
-function all(){labels();sevUI();calcSH();calcPT();tdCalc();vac();hr();th();save()}
+function all(){labels();sevUI();calcSH();calcPT();tdCalc();vac();hr();th();relay();save()}
 $('#chips').innerHTML=Object.keys(D).map(k=>{const s=SAFE[k]||'A1';return`<button class="chip" role="radio" data-r="${k}">${LBL(k)}<small class="${s.toLowerCase()}">${s}</small></button>`}).join('');
 if(st.T!=='F'){const s=st.T;st.T='F';reunit('T',s)}
 if(st.P!=='psi'){const s=st.P;st.P='psi';reunit('P',s)}
