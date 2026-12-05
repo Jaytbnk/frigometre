@@ -301,6 +301,8 @@ details a{color:var(--cu)}
 .vin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 @media(max-width:560px){.vin{grid-template-columns:minmax(0,1fr)}}
 .vin .lab{min-height:0!important}
+.fld .sufb{flex:none;width:auto;min-width:64px;padding:0 10px;border:0;border-left:1px solid var(--line);background:color-mix(in srgb,var(--vio) 12%,transparent);color:var(--vio);font:700 15px Barlow,sans-serif}
+.fld .sufb:active{background:color-mix(in srgb,var(--vio) 25%,transparent)}
 .vres{margin-top:14px;padding:14px 16px;border-radius:16px;border-left:6px solid var(--line);background:var(--soft)}
 .vres h3{margin:0;font:700 24px/1.1 "Barlow Condensed",sans-serif}
 .vres p{margin:6px 0 0;font-size:14.5px}
@@ -330,9 +332,9 @@ details a{color:var(--cu)}
     <div class="vspec" id="vspec"></div>
     <div class="vin">
      <div><label class="lab" for="va0">Vide atteint (pompe isolée)</label><div class="fld"><input id="va0" inputmode="decimal" value="280" autocomplete="off"><span class="suf">microns</span></div></div>
-     <div id="vpw" hidden><label class="lab" for="vap">Durée du pompage avant d'isoler</label><div class="fld"><input id="vap" inputmode="decimal" value="120" autocomplete="off"><span class="suf">min</span></div></div>
-     <div><label class="lab" for="vat">Durée du test</label><div class="fld"><input id="vat" inputmode="decimal" value="60" autocomplete="off"><span class="suf">min</span></div></div>
-     <div><label class="lab" for="vam">À mi-temps (optionnel)</label><div class="fld"><input id="vam" inputmode="decimal" value="295" autocomplete="off"><span class="suf">microns</span></div></div>
+     <div id="vpw" hidden><label class="lab" for="vap">Durée du pompage avant d'isoler (optionnel)</label><div class="fld"><input id="vap" inputmode="decimal" placeholder="—" autocomplete="off"><button class="sufb" data-du="vap">min</button></div></div>
+     <div><label class="lab" for="vat">Durée du test</label><div class="fld"><input id="vat" inputmode="decimal" value="60" autocomplete="off"><button class="sufb" data-du="vat">min</button></div></div>
+     <div><label class="lab" for="vam">À mi-temps (optionnel)</label><div class="fld"><input id="vam" inputmode="decimal" placeholder="—" autocomplete="off"><span class="suf">microns</span></div></div>
      <div><label class="lab" for="va1">À la fin du test</label><div class="fld"><input id="va1" inputmode="decimal" value="310" autocomplete="off"><span class="suf">microns</span></div></div>
     </div>
     <div class="vres" id="vres"></div>
@@ -601,7 +603,7 @@ const curVB=()=>VB.find(b=>b.n===st.vbn)||VB[0];
 $('#vbrand').innerHTML=`<optgroup label="Fabricants">${VB.filter(b=>!b.nf).map(b=>`<option>${b.n}</option>`).join('')}</optgroup><optgroup label="Spécification non trouvée">${VB.filter(b=>b.nf).map(b=>`<option>${b.n}</option>`).join('')}</optgroup>`;
 $('#vbrand').value=st.vbn;
 const fm=x=>Math.round(x).toLocaleString('fr-CA');
-const dur=m=>m>=60?(m%60?fm(m/60*10)/10:m/60)+' h':m+' min';
+const dur=m=>m>=60?String(+(m/60).toFixed(1)).replace('.',',')+' h':fm(m)+' min';
 const srcHTML=b=>b.srcs.length?b.srcs.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('<br>'):'Manuel non trouvé en ligne';
 $('#btb').innerHTML=VB.map(b=>`<tr class="${b.nf?'nf':''}"><td>${b.n}</td><td data-l="Vide à atteindre">${b.nf?'—':b.t?`≤ ${fm(b.t)} µ`:'—'}</td><td data-l="Test de remontée">${b.nf?'En bas de 500 µ (non trouvé)':[b.triple?'triple évac.':'',b.pump?`pompage ≥ ${dur(b.pump)}`:'',b.lim?`≤ ${fm(b.lim)} µ`:'',b.rise?`remontée ≤ ${b.rise} µ`:'',b.stable?'stable':'',b.norise?'aucune remontée':'',b.min?`pendant ${dur(b.min)}`:''].filter(Boolean).join(' · ')}</td><td data-l="Source">${srcHTML(b)}</td></tr>`).join('');
 function vac(){
@@ -609,10 +611,10 @@ function vac(){
  $('#vpw').hidden=!b.pump;
  $('#vspec').className='vspec'+(b.nf?' nf':'');
  $('#vspec').innerHTML=`<b>${b.n}</b><br>${b.d}${b.alt?`<br><small style="color:var(--mute)">${b.alt}</small>`:''}${b.nf?'':`<span class="src">Source : ${srcHTML(b)}</span>`}`;
- const v0=num($('#va0').value),v1=num($('#va1').value),vm=num($('#vam').value),t=num($('#vat').value);
+ const v0=num($('#va0').value),v1=num($('#va1').value),vm=num($('#vam').value),t=num($('#vat').value)*(st.du.vat==='h'?60:1);
  const r=$('#vres');vscale(v0,vm,v1,b);
  if(!isFinite(v0)||!isFinite(v1)||!isFinite(t)){r.className='vres';r.innerHTML='<p>Entre le vide atteint, la durée et la lecture de fin.</p>';return}
- const fails=[],warns=[],rise=v1-v0,pm=num($('#vap').value);
+ const fails=[],warns=[],rise=v1-v0,pm=num($('#vap').value)*(st.du.vap==='h'?60:1);
  if(b.pump&&isFinite(pm)&&pm<b.pump)fails.push(`Pompage de ${fm(pm)} min : ce manuel exige au moins ${dur(b.pump)} de pompage avant le test.`);
  if(b.norise&&rise>50)fails.push(`La jauge a remonté de ${fm(rise)} µ : ce manuel exige qu\'elle ne remonte pas pendant le test (l\'app tolère 50 µ d\'écart de lecture).`);
 
@@ -636,7 +638,7 @@ function vac(){
  if(trend==='steady')trend=fails.length?'La remontée continue au même rythme : ça ressemble à une fuite. Refais un test d\'azote.':'';
  const h=fails.length?'Test échoué':warns.length?'À confirmer':'Test réussi';
  r.className='vres '+cls;
- r.innerHTML=`<h3>${h}</h3>${b.triple?'<p><b>Rappel :</b> ce résultat ne vaut que si la triple évacuation (4000 → 1500 → 500 µ) a été faite.</p>':''}<p>Remontée : <b>${fm(rise)} µ</b> en ${fm(t)} min${t>0?` (≈ ${fm(rise/t)} µ/min)`:''}.</p>${fails.length||warns.length?`<ul>${[...fails,...warns].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${trend?`<p>${trend}</p>`:''}`;
+ r.innerHTML=`<h3>${h}</h3>${b.triple?'<p><b>Rappel :</b> ce résultat ne vaut que si la triple évacuation (4000 → 1500 → 500 µ) a été faite.</p>':''}<p>Remontée : <b>${fm(rise)} µ</b> en ${dur(t)}${t>0?(t>=120?` (≈ ${fm(rise/t*60)} µ/h)`:` (≈ ${fm(rise/t)} µ/min)`):''}.</p>${fails.length||warns.length?`<ul>${[...fails,...warns].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${trend?`<p>${trend}</p>`:''}`;
 }
 function vscale(v0,vm,v1,b){
  const s=$('#vsc'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -653,6 +655,11 @@ function vscale(v0,vm,v1,b){
  $('#vleg').innerHTML=[[v0,'Départ',0],[vm,'Mi-temps',1],[v1,'Fin',2]].filter(p=>isFinite(p[0])).map(([v,l,i])=>`<span><i style="background:${PC[i]}"></i>${l} : <b>${fm(v)} µ</b></span>`).join('');
  s.innerHTML=g;
 }
+st.du=st.du||{vat:'min',vap:'min'};
+function duUI(){$$('.sufb').forEach(b=>b.textContent=st.du[b.dataset.du]==='h'?'h ⇄':'min ⇄')}
+document.addEventListener('click',e=>{const b=e.target.closest('.sufb');if(!b)return;const id=b.dataset.du,inp=$('#'+id),v=num(inp.value),toH=st.du[id]!=='h';
+ st.du[id]=toH?'h':'min';if(isFinite(v))inp.value=String(+(toH?v/60:v*60).toFixed(2)).replace('.',',');duUI();save();vac()});
+duUI();
 const vro=new ResizeObserver(()=>vac());vro.observe($('#vsc'));
 $('#vbrand').addEventListener('change',e=>{st.vbn=e.target.value;save();vac()});
 ['va0','va1','vam','vat','vap'].forEach(id=>$('#'+id).addEventListener('input',vac));
