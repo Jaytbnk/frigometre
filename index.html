@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141a21">
+<title>FrigoMètre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de chantier soigné, lisible au soleil comme au sous-sol
+   IDEA: un manifold — cadran bleu basse pression, cadran rouge haute pression, raccords cuivre
+   PICTURE: deux vrais manomètres ronds avec lunette chromée, aiguille animée et zone verte
+   COLOUR+TYPE: nuit marine givrée, bleu BP, rouge HP, cuivre; Barlow + Barlow Condensed
+   LAYOUT: bandeau givré + puces réfrigérant, onglets, deux cadrans côte à côte (empilés sur cell) */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0d1116);--card:light-dark(#fff,#161c23);--ink:light-dark(#0b1a2b,#e8eff6);--mute:light-dark(#5b6c7d,#8fa3b6);--line:light-dark(#dde2e7,#262e38);--soft:light-dark(#f4f6f8,#11161c);--lo:light-dark(#1560d4,#5ea4ff);--hi:light-dark(#cc2f22,#ff6f62);--cu:light-dark(#0a7f8f,#35c9db);--ok:light-dark(#178a50,#4fd193);--face:light-dark(#fbfdff,#eef3f8);--sh:0 1px 2px rgba(11,26,43,.06),0 8px 24px -12px rgba(11,26,43,.25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.tab,.chip,.u button,.out{font-family:"Barlow Condensed",Barlow,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,14px)}
+input,select,button{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+details.more{margin-top:14px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+details.more.box{background:var(--card);border-radius:20px;box-shadow:var(--sh)}
+details.more>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;font-weight:600;cursor:pointer}
+details.more.box>summary{font:700 21px "Barlow Condensed",sans-serif;min-height:56px}
+details>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;flex:none}
+details.more[open]>summary::after{transform:rotate(-135deg)}
+details.more>.in{padding:0 16px 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;color:#e8eff6;background:linear-gradient(180deg,#1b232c 0%,#141a21 100%)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#1fa9bb}
+header .wrap{position:relative}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0}
+.ttl{flex:1;min-width:0}
+.hctl{display:flex;gap:8px;flex:none}
+.pill{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;border:0;background:#35c9db;color:#042a30;font:700 19px "Barlow Condensed",sans-serif;white-space:nowrap}
+.pill.ghost{background:rgba(255,255,255,.08);color:#dbe3ea;border:1px solid rgba(255,255,255,.16);font-size:17px}
+.pill .car{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.pill[aria-expanded=true] .car{transform:rotate(-135deg)}
+.hctl[hidden]{display:none}
+.sheet{padding:2px 0 14px}
+.sheet[hidden]{display:none!important}
+.logo{width:36px;height:36px;flex:none}
+h1{margin:0;font-size:30px;line-height:1;font-weight:700;letter-spacing:.2px}
+h1 span{color:#35c9db}
+.tag{margin:2px 0 0;font-size:14px;color:#a3adb8}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:720px){.chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.chip{font-size:16px!important;padding:4px 4px!important;min-height:42px!important;gap:4px!important;letter-spacing:-.2px}.chip small{font-size:9.5px!important;padding:1px 4px!important}}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#dbe6f0;font-size:19px;font-weight:600;transition:background .2s,border-color .2s}
+.chip small{font:600 11px Barlow,sans-serif;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.12);color:#c6d5e3}
+.chip small.a2l{background:#f2d64b;color:#3a2f00}.chip small.a3{background:#ff7a59;color:#3b0d00}
+.chip[aria-checked=true]{background:#35c9db;border-color:#35c9db;color:#042a30}
+.chip[aria-checked=true] small{background:rgba(0,0,0,.14);color:#042a30}
+.units{display:flex;flex-wrap:wrap;gap:10px}
+.u{display:flex;border-radius:12px;padding:3px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12)}
+.u button{min-height:40px;min-width:54px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#b9cadb;font-size:18px;font-weight:600}
+.u button[aria-pressed=true]{background:#fff;color:#0b1a2b;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+nav{display:flex;gap:4px}
+.tab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;color:#a3adb8;font-size:18px;font-weight:600;padding:10px 8px;min-height:50px;border-radius:14px 14px 0 0}
+.tab svg{width:20px;height:20px;flex:none}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink);position:relative;z-index:1}
+@media(max-width:720px){
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#141a21;border-top:1px solid #2b343e;padding:4px 4px 6px;gap:0;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+ .tab{flex-direction:column;gap:3px;font-size:12.5px;min-height:58px;border-radius:12px;padding:6px 2px}
+ .tab svg{width:22px;height:22px}
+ .tab[aria-selected=true]{background:rgba(53,201,219,.12);color:#35c9db}
+ body{padding-bottom:84px}
+ header .wrap{padding-bottom:12px}
+ .tag{display:none}
+ h1{font-size:25px}
+ .logo{width:30px;height:30px}
+ .top{gap:9px;padding:10px 0}
+ header .wrap{padding-bottom:0!important}
+ .pill{min-height:40px;padding:0 12px;font-size:18px}
+ .pill.ghost{font-size:15px;padding:0 10px}
+}
+@media(max-width:430px){.logo{display:none}h1{font-size:23px!important}}
+.ttl h1{white-space:nowrap}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#d9e2ea"/><circle cx="24" cy="24" r="18.5" fill="#1560d4"/><circle cx="24" cy="24" r="15.5" fill="#fbfdff"/><path d="M13 31a13 13 0 1 1 22 0" fill="none" stroke="#178a50" stroke-width="3" stroke-dasharray="6 40" stroke-dashoffset="-19"/><path d="M24 24l7-8" stroke="#cc2f22" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="24" r="2.8" fill="#0b1a2b"/></svg>
+   <div class="ttl"><h1>Frigo<span>Mètre</span></h1><p class="tag">La boîte à outils du frigoriste · par Taillon</p></div>
+   <div class="hctl" id="hctl"><button class="pill" id="refBtn" aria-expanded="false"><span id="refLab">R-410A</span><i class="car"></i></button><button class="pill ghost" id="unitBtn" aria-expanded="false" aria-label="Unités"><span id="unitLab">°F · psig</span><i class="car"></i></button></div>
+  </div>
+  <div class="sheet" id="refSheet" hidden><div class="chips" id="chips" role="radiogroup" aria-label="Réfrigérant"></div></div>
+  <div class="sheet units" id="unitSheet" hidden>
+   <div class="u" id="uT" aria-label="Unité de température"><button data-v="F">°F</button><button data-v="C">°C</button></div>
+   <div class="u" id="uP" aria-label="Unité de pression"><button data-v="psi">psig</button><button data-v="kpa">kPa</button><button data-v="bar">bar</button></div>
+  </div>
+  <nav role="tablist">
+   <button class="tab" role="tab" data-t="sh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M9 3h6"/></svg>Manifold</button>
+   <button class="tab" role="tab" data-t="td"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 14V5a2 2 0 1 1 4 0v9a3.5 3.5 0 1 1-4 0zM15 7h6M15 11h4M15 15h6"/></svg>TD</button>
+   <button class="tab" role="tab" data-t="pt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V4M4 20h16M6 17c5 0 9-4 12-12"/></svg>P-T</button>
+   <button class="tab" role="tab" data-t="vac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M5 12H3M21 12h-2"/><circle cx="12" cy="12" r="5"/><path d="M12 12l2-2"/></svg>Vide</button>
+   <button class="tab" role="tab" data-t="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Unités</button>
+  </nav>
+ </div>
+</header>
+
+<style>
+main.wrap{padding-top:22px;padding-bottom:44px}
+.pane[hidden]{display:none}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:740px){.duo{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--sh)}
+.gcard{position:relative;overflow:hidden}
+.gcard::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.ghead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card h2{margin:0;font-size:25px;line-height:1.1;color:var(--c,var(--ink))}
+.side{font-size:13px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.dial{display:block;width:min(100%,290px);margin:6px auto 0}
+.needle{transition:transform .7s cubic-bezier(.3,1.5,.5,1);transform-box:view-box;transform-origin:120px 120px}
+.verdict{display:flex;justify-content:center;margin:2px 0 14px;min-height:30px}
+.verdict span{font-weight:700;font-size:15px;padding:4px 12px;border-radius:999px}
+.v-ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.v-lo,.v-hi{background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.inp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.inp{grid-template-columns:minmax(0,1fr)}.lab{min-height:0!important}}
+.lab{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:0 0 5px;min-height:2.6em;display:flex;align-items:flex-end;line-height:1.25}
+.fld{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);overflow:hidden;transition:border-color .2s}
+.fld:focus-within{border-color:var(--c,var(--cu))}
+.fld input{flex:1;width:100%;min-height:50px;border:0;background:transparent;padding:0 4px 0 12px;font:600 20px Barlow,sans-serif;font-variant-numeric:tabular-nums;outline:none}
+.fld .suf{align-self:center;padding:0 8px 0 2px;font-size:14px;color:var(--mute);white-space:nowrap}
+.fld button{flex:none;width:40px;border:0;border-left:1px solid var(--line);background:transparent;font-size:22px;font-weight:600;color:var(--mute)}
+.fld button:active{background:var(--line)}
+.sat{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:11px 13px;border-radius:12px;background:var(--soft);font-size:15px}
+.sat svg{flex:none;width:22px;height:22px;color:var(--c)}
+.sat b{white-space:nowrap}
+.tips{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 7%,var(--card));border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.tips[hidden]{display:none}
+.tips>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:30px}
+.tips>summary::after{content:"";margin-left:8px;width:8px;height:8px;border-right:2px solid var(--c);border-bottom:2px solid var(--c);transform:rotate(45deg);transition:transform .2s}
+.tips[open]>summary::after{transform:rotate(-135deg)}
+.tips .cnt{margin-left:auto;font-size:13px;font-weight:600;color:var(--c)}
+.tips[open]>summary{margin-bottom:6px}
+.tips h3{display:flex;align-items:center;gap:8px;margin:0;font:700 17px "Barlow Condensed",sans-serif;color:var(--c)}
+.tips h3 svg{width:19px;height:19px;flex:none}
+.tips p{margin:0 0 8px;font-size:14.5px}
+.tips ul{list-style:none;margin:0;padding:0}
+.tips li label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--c) 15%,transparent);font-size:15px;cursor:pointer}
+.tips li input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--c)}
+.tips li input:checked+span{text-decoration:line-through;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:20px 0 0;max-width:72ch}
+</style>
+<main class="wrap">
+ <section class="pane" id="p-sh">
+  <style>
+  .sevbox{margin:0 0 16px!important}.sev{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+  .sev>span{font-weight:600;font-size:15px}
+  .sev .seg{margin:0;flex:1 1 100%}
+  .sevc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+  .sevc[hidden]{display:none}
+  .sevc .lab{min-height:0!important}
+  .sevc .fld input{font-size:17px;min-height:44px}
+  .sevd{font-size:13.5px;color:var(--mute);width:100%;margin:0}
+  </style>
+  <details class="more box sevbox" id="sevbox"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Zones cibles : <span id="sevlab" style="color:var(--cu)">Normal</span></summary><div class="in sev">
+   <div class="seg" id="sevm"><button data-v="tight">Serré</button><button data-v="normal">Normal</button><button data-v="wide">Large</button><button data-v="custom">Perso</button></div>
+   <div class="sevc" id="sevc" hidden>
+    <div><span class="lab">Surchauffe min – max</span><div class="fld" style="--c:var(--lo)"><input id="cs1" inputmode="decimal"><span class="suf">à</span><input id="cs2" inputmode="decimal"><span class="suf tu"></span></div></div>
+    <div><span class="lab">Sous-refroid. min – max</span><div class="fld" style="--c:var(--hi)"><input id="cc1" inputmode="decimal"><span class="suf">à</span><input id="cc2" inputmode="decimal"><span class="suf tu"></span></div></div>
+   </div>
+   <p class="sevd" id="sevd"></p>
+  </div></details>
+  <div class="duo">
+   <div class="card gcard" style="--c:var(--lo)">
+    <div class="ghead"><h2>Surchauffe</h2><span class="side">Basse pression</span></div>
+    <svg class="dial" id="g1" viewBox="0 0 240 240" aria-hidden="true"></svg>
+    <div class="verdict" id="v1"></div>
+    <div class="inp">
+     <div><label class="lab" for="sp">Pression d'aspiration</label><div class="fld"><input id="sp" inputmode="decimal" value="118" autocomplete="off"><span class="suf pu"></span><button data-s="sp" data-d="-1" aria-label="Moins">−</button><button data-s="sp" data-d="1" aria-label="Plus">+</button></div></div>
+     <div><label class="lab" for="st">Temp. ligne d'aspiration</label><div class="fld"><input id="st" inputmode="decimal" value="50" autocomplete="off"><span class="suf tu"></span><button data-s="st" data-d="-1" aria-label="Moins">−</button><button data-s="st" data-d="1" aria-label="Plus">+</button></div></div>
+    </div>
+    <div class="sat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/></svg><span id="s1"></span></div>
+    <details class="tips" id="t1" hidden></details>
+   </div>
+   <div class="card gcard" style="--c:var(--hi)">
+    <div class="ghead"><h2>Sous-refroidissement</h2><span class="side">Haute pression</span></div>
+    <svg class="dial" id="g2" viewBox="0 0 240 240" aria-hidden="true"></svg>
+    <div class="verdict" id="v2"></div>
+    <div class="inp">
+     <div><label class="lab" for="lp">Pression ligne liquide</label><div class="fld"><input id="lp" inputmode="decimal" value="335" autocomplete="off"><span class="suf pu"></span><button data-s="lp" data-d="-1" aria-label="Moins">−</button><button data-s="lp" data-d="1" aria-label="Plus">+</button></div></div>
+     <div><label class="lab" for="lt">Temp. ligne liquide</label><div class="fld"><input id="lt" inputmode="decimal" value="95" autocomplete="off"><span class="suf tu"></span><button data-s="lt" data-d="-1" aria-label="Moins">−</button><button data-s="lt" data-d="1" aria-label="Plus">+</button></div></div>
+    </div>
+    <div class="sat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/></svg><span id="s2"></span></div>
+    <details class="tips" id="t2" hidden></details>
+   </div>
+  </div>
+  <style>
+  .combo{display:flex;gap:16px;align-items:center;margin-top:18px;padding:16px 18px;border-radius:20px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--cu);box-shadow:var(--sh)}
+  .combo.ok{border-left-color:var(--ok)}
+  .combo[hidden]{display:none}
+  .combo h3{margin:0;font:700 22px/1.15 "Barlow Condensed",sans-serif}
+  .combo p{margin:4px 0 0;font-size:14.5px;color:var(--mute)}
+  .combo .ck{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--cu)}
+  .combo.ok .ck{color:var(--ok)}
+  .cgrid{flex:none;display:grid;grid-template-columns:repeat(3,14px);gap:4px;padding:6px;border-radius:10px;background:var(--soft)}
+  .cgrid i{width:14px;height:14px;border-radius:4px;background:var(--line)}
+  .cgrid i.on{background:var(--cu)}
+  .combo.ok .cgrid i.on{background:var(--ok)}
+  .tdc{margin-top:18px;--c:var(--cu)}
+  .tdg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+  @media(max-width:740px){.tdg{grid-template-columns:minmax(0,1fr)}}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
+  .seg button{flex:1 1 auto;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);font-weight:600;font-size:15px;color:var(--mute)}
+  .seg button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+  .tdi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  @media(max-width:560px){.tdi{grid-template-columns:minmax(0,1fr)}}
+  .ro{min-height:50px;display:flex;align-items:center;padding:0 12px;border-radius:12px;background:var(--soft);border:1.5px dashed var(--line);font:600 20px Barlow,sans-serif;font-variant-numeric:tabular-nums}
+  .ro small{font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
+  .tdout{text-align:center}
+  .tdbig{font:700 clamp(54px,12vw,76px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+  .tdbig small{font-size:.38em;color:var(--mute)}
+  .meter{position:relative;height:14px;border-radius:99px;background:var(--line);margin:16px 4px 6px}
+  .meter i{position:absolute;top:0;bottom:0;border-radius:99px;background:color-mix(in srgb,var(--ok) 70%,transparent)}
+  .meter b{position:absolute;top:-5px;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:var(--ink);transition:left .5s}
+  .mscale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:0 4px}
+  .tdhint{font-size:14.5px;color:var(--mute);margin:12px 0 0;text-align:left}
+  </style>
+  <div class="combo" id="combo" hidden></div>
+  <details class="more box" style="margin-top:18px"><summary>Comment lire les zones</summary><div class="in"><p style="margin:0">La zone verte est un repère général pour un système à détendeur thermostatique (TXV). Sur un système à orifice fixe, la surchauffe cible dépend des températures intérieure et extérieure : suis la charte du fabricant. Le sous-refroidissement cible est souvent indiqué sur la plaque de l'unité extérieure. Pour les mélanges à glissement (R-454B, R-407C…), la surchauffe se calcule avec le point de rosée et le sous-refroidissement avec le point de bulle — c'est fait automatiquement.</p></div></details>
+ </section>
+ <section class="pane" id="p-td" hidden>
+  <div class="card gcard tdc" style="margin-top:0">
+   <div class="ghead"><h2>TD — différentiel de température</h2></div>
+   <div class="seg" id="tdm"><button data-m="air">Δt air au serpentin</button><button data-m="evap">TD évaporateur</button><button data-m="cond">TD condenseur</button></div>
+   <div class="tdg">
+    <div class="tdi" id="tdin"></div>
+    <div class="tdout"><div class="tdbig" id="tdv">–</div><div class="verdict" id="tdver" style="margin:8px 0 0"></div><div class="meter" id="tdmet"><i></i><b></b></div><div class="mscale" id="tdsc"></div></div>
+   </div>
+   <details class="more"><summary>Repères et explications</summary><div class="in"><p class="tdhint" id="tdh" style="margin:0"></p></div></details>
+   <details class="tips" id="tdk" hidden style="--c:var(--cu)"></details>
+  </div>
+ </section>
+
+<style>
+.look{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
+@media(max-width:740px){.look{grid-template-columns:minmax(0,1fr)}}
+.look .card{--c:var(--cu)}
+.look h2{margin-bottom:10px!important}
+.out{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:32px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.out div{white-space:nowrap}
+.out small{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);margin-top:2px}
+.out .l{color:var(--hi)}.out .v{color:var(--lo)}
+.fig{position:relative;min-height:240px;margin:0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tw{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 16px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font-size:13px;color:var(--mute);font-weight:600;z-index:1}
+th:first-child,td:first-child{text-align:left}
+tbody tr:nth-child(even){background:var(--soft)}
+tr.z td{background:color-mix(in srgb,var(--cu) 18%,var(--card));font-weight:700}
+details a{color:var(--cu)}
+</style>
+ <section class="pane" id="p-pt" hidden>
+  <div class="look">
+   <div class="card"><h2>Température → pression</h2><label class="lab" for="qt" style="min-height:0">Température saturée</label><div class="fld"><input id="qt" inputmode="decimal" value="40" autocomplete="off"><span class="suf tu"></span><button data-s="qt" data-d="-1" aria-label="Moins">−</button><button data-s="qt" data-d="1" aria-label="Plus">+</button></div><div class="out" id="qto"></div></div>
+   <div class="card"><h2>Pression → température</h2><label class="lab" for="qp" style="min-height:0">Pression au manomètre</label><div class="fld"><input id="qp" inputmode="decimal" value="118" autocomplete="off"><span class="suf pu"></span><button data-s="qp" data-d="-1" aria-label="Moins">−</button><button data-s="qp" data-d="1" aria-label="Plus">+</button></div><div class="out" id="qpo"></div></div>
+  </div>
+  <div class="card fig" id="fig"><svg id="curve" aria-label="Courbe pression-température"></svg></div>
+  <details class="more box"><summary>Table complète</summary><div class="in"><div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></div></details>
+  <details class="more box"><summary>D'où viennent les chiffres ?</summary><div class="in">
+   <p style="margin:0">Les pressions sont relatives (manomètre), au niveau de la mer. Elles ont été vérifiées point par point contre les chartes P-T publiées par les fabricants : Arkema Forane (R-22, R-32, R-134a, R-404A, R-407C, R-410A, R-454B, R-507A) et Chemours Opteon XL41 (R-454B). Écart maximal : 0,15 psi. R-290 et R-1234yf : vérifiés contre des tables basées sur NIST. Les données du R-454B proviennent directement de la table de propriétés Chemours. En altitude, la pression lue au manomètre sera un peu plus élevée.</p></div>
+  </details>
+ </section>
+
+<style>
+.cvg{max-width:560px}.cvg>.card[hidden]{display:none}
+.cvg h2{display:flex;align-items:center;gap:10px;margin-bottom:12px!important}
+.ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k);flex:none}
+.ic svg{width:21px;height:21px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) 7.2em;gap:10px;align-items:center;margin-bottom:8px}
+.cr .fld input{font-size:18px;min-height:46px}
+.cr label{font-size:15px;font-weight:500}
+</style>
+
+<style>
+.vgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+@media(max-width:800px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+.vac{--c:#6b4fd8}
+:root{--vio:light-dark(#6b4fd8,#a993ff)}
+.vac select{width:100%;min-height:50px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:600 17px Barlow,sans-serif}
+.vspec{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px}
+.vspec b{font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.vspec .src{display:block;margin-top:6px;font-size:13px}
+.vspec .src a{color:var(--vio)}
+.vspec.nf{border:1.5px dashed var(--line)}
+.vin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:560px){.vin{grid-template-columns:minmax(0,1fr)}}
+.vin .lab{min-height:0!important}
+.vres{margin-top:14px;padding:14px 16px;border-radius:16px;border-left:6px solid var(--line);background:var(--soft)}
+.vres h3{margin:0;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.vres p{margin:6px 0 0;font-size:14.5px}
+.vres ul{margin:8px 0 0;padding-left:18px;font-size:14.5px}
+.vres.pass{border-left-color:var(--ok)}.vres.pass h3{color:var(--ok)}
+.vres.fail{border-left-color:var(--hi)}.vres.fail h3{color:var(--hi)}
+.vres.warn{border-left-color:var(--cu)}.vres.warn h3{color:var(--cu)}
+.scale{position:relative;min-height:330px}
+.scale>svg{position:absolute;inset:0;width:100%;height:100%}
+.btab{width:100%;border-collapse:collapse;font-size:14.5px}
+.btab th,.btab td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:normal;vertical-align:top}
+.btab td:first-child{font-weight:700;white-space:nowrap}
+.btab a{color:var(--vio)}
+.btab tr.nf td{color:var(--mute)}
+.scroll{overflow-x:auto}
+@media(max-width:640px){.btab thead{display:none}.btab tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.btab td{display:flex;gap:10px;border:0;padding:2px 0}.btab td:first-child{font-size:17px;padding-bottom:4px}.btab td[data-l]::before{content:attr(data-l);flex:none;width:7.5em;color:var(--mute);font-weight:500}}
+.vleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px}.vleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px;align-items:start}
+.bp ul{margin:8px 0 0;padding-left:18px}.bp li{margin:4px 0}
+</style>
+ <section class="pane" id="p-vac" hidden>
+  <div class="vgrid">
+   <div class="card vac">
+    <h2 style="margin-bottom:10px">Test de remontée</h2>
+    <label class="lab" for="vbrand" style="min-height:0">Fabricant / critère</label>
+    <select id="vbrand"></select>
+    <div class="vspec" id="vspec"></div>
+    <div class="vin">
+     <div><label class="lab" for="va0">Vide atteint (pompe isolée)</label><div class="fld"><input id="va0" inputmode="decimal" value="280" autocomplete="off"><span class="suf">microns</span></div></div>
+     <div id="vpw" hidden><label class="lab" for="vap">Durée du pompage avant d'isoler</label><div class="fld"><input id="vap" inputmode="decimal" value="120" autocomplete="off"><span class="suf">min</span></div></div>
+     <div><label class="lab" for="vat">Durée du test</label><div class="fld"><input id="vat" inputmode="decimal" value="60" autocomplete="off"><span class="suf">min</span></div></div>
+     <div><label class="lab" for="vam">À mi-temps (optionnel)</label><div class="fld"><input id="vam" inputmode="decimal" value="295" autocomplete="off"><span class="suf">microns</span></div></div>
+     <div><label class="lab" for="va1">À la fin du test</label><div class="fld"><input id="va1" inputmode="decimal" value="310" autocomplete="off"><span class="suf">microns</span></div></div>
+    </div>
+    <div class="vres" id="vres"></div>
+   </div>
+   <div class="card"><h2 style="margin-bottom:6px">Où tu te situes</h2><p class="note" style="margin:0 0 6px">Échelle logarithmique, en microns de mercure.</p><div class="scale"><svg id="vsc" aria-label="Échelle de vide"></svg></div><div class="vleg" id="vleg"></div></div>
+  </div>
+  <details class="more box" style="margin-top:18px"><summary>Specs de tous les fabricants</summary><div class="in">
+   <div class="scroll"><table class="btab"><thead><tr><th>Fabricant</th><th>Vide à atteindre</th><th>Test de remontée</th><th>Source</th></tr></thead><tbody id="btb"></tbody></table></div>
+   <p class="note">Le manuel de l'unité installée a toujours priorité.</p>
+  </div></details>
+  <div class="bp">
+   <details class="more box" style="margin:0"><summary>Pour un vide rapide et fiable</summary><div class="in"><ul style="margin:0">
+    <li>Enlève les obus Schrader avec un outil d'extraction</li>
+    <li>Boyaux courts et de gros diamètre (3/8 po ou plus), pas à travers le manifold</li>
+    <li>Raccorde la haute et la basse pression</li>
+    <li>Jauge à microns sur le système, le plus loin possible de la pompe</li>
+    <li>Huile de pompe propre : change-la souvent</li>
+    <li>Test d'azote sous pression avant le vide</li></ul></div></details>
+   <details class="more box" style="margin:0"><summary>Ça ne descend pas sous 500&nbsp;?</summary><div class="in"><ul style="margin:0">
+    <li>Isole la pompe et la jauge seules : la pompe descend-elle sous 100 microns ?</li>
+    <li>Joints de boyaux et raccords qui fuient (remplace les joints)</li>
+    <li>Humidité dans le système : laisse tirer plus longtemps ou fais une triple évacuation</li>
+    <li>Réfrigérant dissous dans l'huile du compresseur (sur un système déjà en service)</li>
+    <li>Fuite réelle : refais le test d'azote</li></ul></div></details>
+  </div>
+ </section>
+ <section class="pane" id="p-cv" hidden>
+  <div class="seg" id="cvm" style="margin:0 0 14px"></div>
+  <div class="cvg" id="cvg"></div>
+  <p class="note">Tape dans n'importe quelle case : les autres se mettent à jour. Les virgules sont acceptées (6,5).</p>
+ </section>
+</main>
+<style>
+footer{border-top:1px solid var(--line);padding:22px 0 30px;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center}
+footer b{color:var(--ink);font-family:"Barlow Condensed",sans-serif;font-size:18px}
+footer b span{color:var(--cu)}
+</style>
+<footer><div class="wrap"><div><b>Frigo<span>Mètre</span></b> · conçu par <strong style="color:var(--ink)">Taillon</strong></div><div>Développé avec Claude (Anthropic) · données P-T : Arkema, Chemours</div></div></footer>
+
+<script>
+{
+const D={"R-410A":[[-45,139.13,138.6],[-44,145.88,145.33],[-43,152.88,152.31],[-42,160.15,159.55],[-41,167.69,167.06],[-40,175.5,174.85],[-39,183.59,182.92],[-38,191.98,191.27],[-37,200.65,199.92],[-36,209.64,208.88],[-35,218.93,218.14],[-34,228.54,227.72],[-33,238.48,237.62],[-32,248.75,247.86],[-31,259.35,258.43],[-30,270.31,269.35],[-29,281.62,280.62],[-28,293.29,292.26],[-27,305.34,304.26],[-26,317.76,316.65],[-25,330.57,329.41],[-24,343.77,342.57],[-23,357.38,356.13],[-22,371.39,370.1],[-21,385.82,384.49],[-20,400.69,399.3],[-19,415.98,414.55],[-18,431.72,430.24],[-17,447.91,446.38],[-16,464.56,462.98],[-15,481.68,480.04],[-14,499.27,497.58],[-13,517.35,515.61],[-12,535.93,534.12],[-11,555.01,553.14],[-10,574.6,572.68],[-9,594.72,592.73],[-8,615.36,613.31],[-7,636.54,634.42],[-6,658.28,656.09],[-5,680.57,678.31],[-4,703.42,701.1],[-3,726.86,724.46],[-2,750.87,748.4],[-1,775.49,772.94],[0,800.71,798.08],[1,826.54,823.84],[2,852.99,850.21],[3,880.08,877.22],[4,907.82,904.87],[5,936.21,933.18],[6,965.26,962.14],[7,994.98,991.78],[8,1025.39,1022.09],[9,1056.49,1053.11],[10,1088.3,1084.82],[11,1120.82,1117.24],[12,1154.07,1150.39],[13,1188.05,1184.28],[14,1222.78,1218.91],[15,1258.27,1254.29],[16,1294.52,1290.44],[17,1331.56,1327.37],[18,1369.38,1365.08],[19,1408.01,1403.6],[20,1447.45,1442.93],[21,1487.71,1483.08],[22,1528.82,1524.06],[23,1570.76,1565.89],[24,1613.57,1608.58],[25,1657.25,1652.14],[26,1701.81,1696.58],[27,1747.27,1741.91],[28,1793.64,1788.15],[29,1840.92,1835.31],[30,1889.15,1883.41],[31,1938.31,1932.45],[32,1988.44,1982.45],[33,2039.54,2033.42],[34,2091.63,2085.37],[35,2144.71,2138.33],[36,2198.81,2192.3],[37,2253.94,2247.3],[38,2310.11,2303.34],[39,2367.34,2360.44],[40,2425.64,2418.61],[41,2485.03,2477.87],[42,2545.52,2538.24],[43,2607.12,2599.72],[44,2669.87,2662.35],[45,2733.76,2726.13],[46,2798.82,2791.08],[47,2865.06,2857.23],[48,2932.5,2924.58],[49,3001.17,2993.16],[50,3071.07,3062.99],[51,3142.23,3134.09],[52,3214.67,3206.48],[53,3288.4,3280.18],[54,3363.45,3355.21],[55,3439.84,3431.6],[56,3517.59,3509.37],[57,3596.72,3588.56],[58,3677.26,3669.17],[59,3759.22,3751.25],[60,3842.65,3834.83],[61,3927.56,3919.93],[62,4013.98,4006.59],[63,4101.94,4094.86],[64,4191.48,4184.76],[65,4282.62,4276.35]],"R-454B":[[-40,167.06,159.2],[-39,174.74,166.5],[-38,182.69,174.14],[-37,190.92,182.02],[-36,199.44,190.2],[-35,208.23,198.65],[-34,217.33,207.38],[-33,226.77,216.42],[-32,236.53,225.76],[-31,246.58,235.43],[-30,256.97,245.38],[-29,267.74,255.66],[-28,278.79,266.27],[-27,290.22,277.22],[-26,302.0,288.55],[-25,314.15,300.2],[-24,326.67,312.21],[-23,339.56,324.62],[-22,352.88,337.39],[-21,366.54,350.56],[-20,380.66,364.11],[-19,395.15,378.04],[-18,410.09,392.37],[-17,425.42,407.13],[-16,441.23,422.3],[-15,457.48,437.9],[-14,474.15,453.95],[-13,491.28,470.44],[-12,508.91,487.4],[-11,526.99,504.85],[-10,545.58,522.76],[-9,564.66,541.09],[-8,584.24,559.93],[-7,604.32,579.27],[-6,624.91,599.15],[-5,646.03,619.53],[-4,667.69,640.41],[-3,689.9,661.85],[-2,712.69,683.83],[-1,736.01,706.33],[0,759.94,729.4],[1,784.41,753.06],[2,809.49,777.28],[3,835.14,802.06],[4,861.39,827.45],[5,888.3,853.45],[6,915.84,880.06],[7,944.01,907.32],[8,972.81,935.23],[9,1002.28,963.76],[10,1032.42,992.91],[11,1063.21,1022.77],[12,1094.67,1053.25],[13,1126.85,1084.44],[14,1159.72,1116.32],[15,1193.33,1148.9],[16,1227.67,1182.21],[17,1262.71,1216.25],[18,1298.49,1251.03],[19,1335.05,1286.53],[20,1372.4,1322.83],[21,1410.51,1359.88],[22,1449.34,1397.66],[23,1489.0,1436.26],[24,1529.45,1475.66],[25,1570.76,1515.89],[26,1612.92,1556.95],[27,1655.88,1598.85],[28,1699.68,1641.6],[29,1744.33,1685.19],[30,1789.88,1729.69],[31,1836.29,1774.98],[32,1883.6,1821.23],[33,1931.8,1868.38],[34,1980.94,1916.46],[35,2031.0,1965.5],[36,2082.01,2015.49],[37,2133.99,2066.44],[38,2186.9,2118.35],[39,2240.82,2171.28],[40,2295.75,2225.21],[41,2351.64,2280.12],[42,2408.55,2336.08],[43,2466.46,2393.11],[44,2525.42,2451.21],[45,2585.45,2510.4],[46,2646.57,2570.69],[47,2708.8,2632.08],[48,2772.1,2694.64],[49,2836.52,2758.33],[50,2902.0,2823.2],[51,2968.69,2889.26],[52,3036.49,2956.5],[53,3105.47,3024.96],[54,3175.62,3094.7],[55,3246.98,3165.72],[56,3319.6,3238.03],[57,3393.47,3311.65],[58,3468.55,3386.62],[59,3544.92,3462.95],[60,3622.57,3540.73],[61,3701.53,3619.88],[62,3781.84,3700.47],[63,3863.44,3782.62],[64,3946.45,3866.25],[65,4030.85,3951.48]],"R-32":[[-45,140.62,140.62],[-44,147.45,147.45],[-43,154.53,154.53],[-42,161.88,161.88],[-41,169.51,169.51],[-40,177.41,177.41],[-39,185.6,185.6],[-38,194.09,194.09],[-37,202.87,202.87],[-36,211.97,211.97],[-35,221.38,221.38],[-34,231.11,231.11],[-33,241.18,241.18],[-32,251.59,251.59],[-31,262.34,262.34],[-30,273.44,273.44],[-29,284.91,284.91],[-28,296.75,296.75],[-27,308.96,308.96],[-26,321.57,321.57],[-25,334.56,334.56],[-24,347.96,347.96],[-23,361.77,361.77],[-22,376.0,376.0],[-21,390.66,390.66],[-20,405.75,405.75],[-19,421.29,421.29],[-18,437.28,437.28],[-17,453.74,453.74],[-16,470.67,470.67],[-15,488.07,488.07],[-14,505.97,505.97],[-13,524.37,524.37],[-12,543.27,543.27],[-11,562.69,562.69],[-10,582.63,582.63],[-9,603.11,603.11],[-8,624.14,624.14],[-7,645.72,645.72],[-6,667.86,667.86],[-5,690.58,690.58],[-4,713.88,713.88],[-3,737.77,737.77],[-2,762.26,762.26],[-1,787.37,787.37],[0,813.1,813.1],[1,839.46,839.46],[2,866.47,866.47],[3,894.13,894.13],[4,922.45,922.45],[5,951.45,951.45],[6,981.13,981.13],[7,1011.5,1011.5],[8,1042.58,1042.58],[9,1074.38,1074.38],[10,1106.91,1106.91],[11,1140.17,1140.17],[12,1174.18,1174.18],[13,1208.95,1208.95],[14,1244.49,1244.49],[15,1280.81,1280.81],[16,1317.93,1317.93],[17,1355.85,1355.85],[18,1394.59,1394.59],[19,1434.16,1434.16],[20,1474.57,1474.57],[21,1515.82,1515.82],[22,1557.95,1557.95],[23,1600.95,1600.95],[24,1644.83,1644.83],[25,1689.62,1689.62],[26,1735.32,1735.32],[27,1781.95,1781.95],[28,1829.51,1829.51],[29,1878.03,1878.03],[30,1927.51,1927.51],[31,1977.96,1977.96],[32,2029.41,2029.41],[33,2081.86,2081.86],[34,2135.33,2135.33],[35,2189.83,2189.83],[36,2245.38,2245.38],[37,2301.99,2301.99],[38,2359.67,2359.67],[39,2418.44,2418.44],[40,2478.31,2478.31],[41,2539.31,2539.31],[42,2601.43,2601.43],[43,2664.71,2664.71],[44,2729.16,2729.16],[45,2794.78,2794.78],[46,2861.61,2861.61],[47,2929.65,2929.65],[48,2998.92,2998.92],[49,3069.44,3069.44],[50,3141.23,3141.23],[51,3214.31,3214.31],[52,3288.7,3288.7],[53,3364.4,3364.4],[54,3441.46,3441.46],[55,3519.88,3519.88],[56,3599.68,3599.68],[57,3680.9,3680.9],[58,3763.55,3763.55],[59,3847.65,3847.65],[60,3933.23,3933.23],[61,4020.32,4020.32],[62,4108.94,4108.94],[63,4199.11,4199.11],[64,4290.88,4290.88],[65,4384.27,4384.27]],"R-22":[[-45,82.92,82.92],[-44,87.05,87.05],[-43,91.34,91.34],[-42,95.8,95.8],[-41,100.43,100.43],[-40,105.23,105.23],[-39,110.21,110.21],[-38,115.38,115.38],[-37,120.73,120.73],[-36,126.28,126.28],[-35,132.03,132.03],[-34,137.97,137.97],[-33,144.13,144.13],[-32,150.5,150.5],[-31,157.08,157.08],[-30,163.89,163.89],[-29,170.92,170.92],[-28,178.19,178.19],[-27,185.69,185.69],[-26,193.44,193.44],[-25,201.43,201.43],[-24,209.68,209.68],[-23,218.19,218.19],[-22,226.96,226.96],[-21,236.0,236.0],[-20,245.31,245.31],[-19,254.91,254.91],[-18,264.79,264.79],[-17,274.96,274.96],[-16,285.43,285.43],[-15,296.2,296.2],[-14,307.28,307.28],[-13,318.67,318.67],[-12,330.38,330.38],[-11,342.42,342.42],[-10,354.79,354.79],[-9,367.49,367.49],[-8,380.54,380.54],[-7,393.94,393.94],[-6,407.69,407.69],[-5,421.8,421.8],[-4,436.28,436.28],[-3,451.13,451.13],[-2,466.36,466.36],[-1,481.98,481.98],[0,497.99,497.99],[1,514.39,514.39],[2,531.2,531.2],[3,548.42,548.42],[4,566.05,566.05],[5,584.11,584.11],[6,602.59,602.59],[7,621.51,621.51],[8,640.88,640.88],[9,660.68,660.68],[10,680.95,680.95],[11,701.67,701.67],[12,722.86,722.86],[13,744.53,744.53],[14,766.68,766.68],[15,789.31,789.31],[16,812.44,812.44],[17,836.07,836.07],[18,860.2,860.2],[19,884.85,884.85],[20,910.02,910.02],[21,935.72,935.72],[22,961.95,961.95],[23,988.72,988.72],[24,1016.04,1016.04],[25,1043.92,1043.92],[26,1072.36,1072.36],[27,1101.36,1101.36],[28,1130.95,1130.95],[29,1161.12,1161.12],[30,1191.88,1191.88],[31,1223.23,1223.23],[32,1255.2,1255.2],[33,1287.77,1287.77],[34,1320.97,1320.97],[35,1354.79,1354.79],[36,1389.25,1389.25],[37,1424.35,1424.35],[38,1460.1,1460.1],[39,1496.51,1496.51],[40,1533.58,1533.58],[41,1571.33,1571.33],[42,1609.76,1609.76],[43,1648.87,1648.87],[44,1688.69,1688.69],[45,1729.21,1729.21],[46,1770.45,1770.45],[47,1812.4,1812.4],[48,1855.09,1855.09],[49,1898.52,1898.52],[50,1942.69,1942.69],[51,1987.62,1987.62],[52,2033.31,2033.31],[53,2079.78,2079.78],[54,2127.03,2127.03],[55,2175.07,2175.07],[56,2223.91,2223.91],[57,2273.57,2273.57],[58,2324.04,2324.04],[59,2375.34,2375.34],[60,2427.49,2427.49],[61,2480.48,2480.48],[62,2534.33,2534.33],[63,2589.05,2589.05],[64,2644.66,2644.66],[65,2701.15,2701.15]],"R-134a":[[-45,39.12,39.12],[-44,41.33,41.33],[-43,43.64,43.64],[-42,46.06,46.06],[-41,48.58,48.58],[-40,51.21,51.21],[-39,53.95,53.95],[-38,56.82,56.82],[-37,59.8,59.8],[-36,62.91,62.91],[-35,66.14,66.14],[-34,69.51,69.51],[-33,73.02,73.02],[-32,76.66,76.66],[-31,80.44,80.44],[-30,84.38,84.38],[-29,88.46,88.46],[-28,92.7,92.7],[-27,97.1,97.1],[-26,101.67,101.67],[-25,106.4,106.4],[-24,111.3,111.3],[-23,116.39,116.39],[-22,121.65,121.65],[-21,127.1,127.1],[-20,132.73,132.73],[-19,138.57,138.57],[-18,144.6,144.6],[-17,150.84,150.84],[-16,157.28,157.28],[-15,163.94,163.94],[-14,170.82,170.82],[-13,177.92,177.92],[-12,185.24,185.24],[-11,192.8,192.8],[-10,200.6,200.6],[-9,208.64,208.64],[-8,216.93,216.93],[-7,225.48,225.48],[-6,234.28,234.28],[-5,243.34,243.34],[-4,252.68,252.68],[-3,262.28,262.28],[-2,272.17,272.17],[-1,282.34,282.34],[0,292.8,292.8],[1,303.56,303.56],[2,314.62,314.62],[3,325.98,325.98],[4,337.66,337.66],[5,349.66,349.66],[6,361.98,361.98],[7,374.63,374.63],[8,387.61,387.61],[9,400.94,400.94],[10,414.61,414.61],[11,428.63,428.63],[12,443.01,443.01],[13,457.76,457.76],[14,472.88,472.88],[15,488.37,488.37],[16,504.25,504.25],[17,520.52,520.52],[18,537.18,537.18],[19,554.24,554.24],[20,571.71,571.71],[21,589.59,589.59],[22,607.89,607.89],[23,626.62,626.62],[24,645.78,645.78],[25,665.38,665.38],[26,685.43,685.43],[27,705.92,705.92],[28,726.88,726.88],[29,748.3,748.3],[30,770.2,770.2],[31,792.57,792.57],[32,815.43,815.43],[33,838.78,838.78],[34,862.63,862.63],[35,886.98,886.98],[36,911.85,911.85],[37,937.24,937.24],[38,963.15,963.15],[39,989.6,989.6],[40,1016.59,1016.59],[41,1044.13,1044.13],[42,1072.23,1072.23],[43,1100.89,1100.89],[44,1130.12,1130.12],[45,1159.92,1159.92],[46,1190.32,1190.32],[47,1221.31,1221.31],[48,1252.89,1252.89],[49,1285.09,1285.09],[50,1317.91,1317.91],[51,1351.34,1351.34],[52,1385.42,1385.42],[53,1420.13,1420.13],[54,1455.49,1455.49],[55,1491.51,1491.51],[56,1528.2,1528.2],[57,1565.56,1565.56],[58,1603.61,1603.61],[59,1642.35,1642.35],[60,1681.78,1681.78],[61,1721.93,1721.93],[62,1762.8,1762.8],[63,1804.4,1804.4],[64,1846.74,1846.74],[65,1889.82,1889.82]],"R-404A":[[-45,107.4,103.65],[-44,112.58,108.72],[-43,117.95,113.99],[-42,123.53,119.45],[-41,129.3,125.11],[-40,135.29,130.98],[-39,141.49,137.06],[-38,147.91,143.36],[-37,154.55,149.89],[-36,161.42,156.64],[-35,168.53,163.62],[-34,175.88,170.84],[-33,183.47,178.31],[-32,191.32,186.03],[-31,199.42,194.0],[-30,207.78,202.23],[-29,216.41,210.73],[-28,225.32,219.51],[-27,234.5,228.56],[-26,243.97,237.89],[-25,253.73,247.51],[-24,263.79,257.43],[-23,274.15,267.65],[-22,284.82,278.18],[-21,295.8,289.02],[-20,307.1,300.18],[-19,318.73,311.67],[-18,330.7,323.48],[-17,343.0,335.64],[-16,355.64,348.14],[-15,368.64,360.99],[-14,382.0,374.2],[-13,395.72,387.77],[-12,409.81,401.71],[-11,424.27,416.03],[-10,439.12,430.73],[-9,454.36,445.82],[-8,470.0,461.31],[-7,486.04,477.2],[-6,502.49,493.49],[-5,519.36,510.21],[-4,536.65,527.35],[-3,554.37,544.92],[-2,572.53,562.92],[-1,591.13,581.37],[0,610.18,600.27],[1,629.69,619.63],[2,649.67,639.46],[3,670.11,659.75],[4,691.04,680.53],[5,712.45,701.8],[6,734.36,723.56],[7,756.77,745.82],[8,779.69,768.59],[9,803.12,791.88],[10,827.08,815.69],[11,851.57,840.03],[12,876.59,864.92],[13,902.17,890.35],[14,928.29,916.34],[15,954.98,942.89],[16,982.24,970.02],[17,1010.08,997.72],[18,1038.51,1026.02],[19,1067.53,1054.9],[20,1097.15,1084.4],[21,1127.38,1114.5],[22,1158.23,1145.23],[23,1189.71,1176.59],[24,1221.82,1208.59],[25,1254.58,1241.23],[26,1287.99,1274.54],[27,1322.07,1308.5],[28,1356.81,1343.15],[29,1392.24,1378.47],[30,1428.36,1414.49],[31,1465.17,1451.21],[32,1502.69,1488.65],[33,1540.93,1526.8],[34,1579.9,1565.69],[35,1619.61,1605.32],[36,1660.06,1645.7],[37,1701.27,1686.84],[38,1743.24,1728.76],[39,1786.0,1771.46],[40,1829.54,1814.95],[41,1873.89,1859.25],[42,1919.04,1904.36],[43,1965.02,1950.31],[44,2011.82,1997.09],[45,2059.48,2044.73],[46,2107.99,2093.23],[47,2157.37,2142.61],[48,2207.64,2192.88],[49,2258.8,2244.05],[50,2310.87,2296.15],[51,2363.86,2349.17],[52,2417.8,2403.15],[53,2472.68,2458.09],[54,2528.54,2514.01],[55,2585.38,2570.93],[56,2643.22,2628.87],[57,2702.08,2687.85],[58,2761.99,2747.88],[59,2822.95,2809.0],[60,2885.0,2871.22],[61,2948.16,2934.57],[62,3012.44,2999.09],[63,3077.89,3064.81],[64,3144.54,3131.77],[65,3212.42,3200.01]],"R-407C":[[-45,94.8,66.06],[-44,99.51,69.66],[-43,104.41,73.42],[-42,109.5,77.34],[-41,114.77,81.42],[-40,120.25,85.67],[-39,125.93,90.1],[-38,131.82,94.71],[-37,137.93,99.51],[-36,144.25,104.49],[-35,150.8,109.67],[-34,157.59,115.05],[-33,164.6,120.64],[-32,171.86,126.44],[-31,179.37,132.46],[-30,187.13,138.7],[-29,195.15,145.17],[-28,203.43,151.88],[-27,211.98,158.83],[-26,220.81,166.02],[-25,229.93,173.47],[-24,239.33,181.18],[-23,249.02,189.15],[-22,259.02,197.39],[-21,269.32,205.91],[-20,279.94,214.71],[-19,290.87,223.81],[-18,302.13,233.2],[-17,313.72,242.89],[-16,325.65,252.9],[-15,337.93,263.22],[-14,350.55,273.86],[-13,363.54,284.83],[-12,376.88,296.14],[-11,390.6,307.8],[-10,404.7,319.8],[-9,419.18,332.16],[-8,434.05,344.89],[-7,449.31,357.99],[-6,464.98,371.47],[-5,481.07,385.34],[-4,497.57,399.6],[-3,514.49,414.26],[-2,531.85,429.33],[-1,549.65,444.81],[0,567.89,460.72],[1,586.59,477.07],[2,605.74,493.85],[3,625.36,511.08],[4,645.46,528.76],[5,666.04,546.91],[6,687.11,565.52],[7,708.67,584.62],[8,730.74,604.21],[9,753.32,624.28],[10,776.41,644.87],[11,800.04,665.96],[12,824.19,687.58],[13,848.89,709.73],[14,874.13,732.41],[15,899.93,755.64],[16,926.3,779.42],[17,953.24,803.77],[18,980.75,828.69],[19,1008.85,854.2],[20,1037.55,880.29],[21,1066.85,906.98],[22,1096.76,934.29],[23,1127.29,962.21],[24,1158.45,990.76],[25,1190.24,1019.95],[26,1222.67,1049.78],[27,1255.75,1080.28],[28,1289.49,1111.44],[29,1323.9,1143.28],[30,1358.99,1175.8],[31,1394.76,1209.02],[32,1431.22,1242.95],[33,1468.38,1277.6],[34,1506.25,1312.98],[35,1544.84,1349.1],[36,1584.16,1385.97],[37,1624.21,1423.6],[38,1665.01,1462.01],[39,1706.55,1501.2],[40,1748.86,1541.19],[41,1791.95,1581.98],[42,1835.81,1623.6],[43,1880.46,1666.05],[44,1925.9,1709.35],[45,1972.16,1753.5],[46,2019.23,1798.53],[47,2067.13,1844.44],[48,2115.86,1891.25],[49,2165.44,1938.97],[50,2215.88,1987.62],[51,2267.18,2037.21],[52,2319.35,2087.76],[53,2372.41,2139.28],[54,2426.37,2191.79],[55,2481.22,2245.31],[56,2537.0,2299.84],[57,2593.7,2355.42],[58,2651.33,2412.06],[59,2709.91,2469.77],[60,2769.45,2528.58],[61,2829.95,2588.5],[62,2891.43,2649.57],[63,2953.9,2711.8],[64,3017.37,2775.22],[65,3081.84,2839.84]],"R-507A":[[-45,110.11,110.1],[-44,115.42,115.4],[-43,120.92,120.91],[-42,126.63,126.61],[-41,132.55,132.53],[-40,138.68,138.66],[-39,145.02,145.0],[-38,151.6,151.57],[-37,158.4,158.37],[-36,165.44,165.4],[-35,172.71,172.68],[-34,180.23,180.19],[-33,188.01,187.96],[-32,196.04,195.99],[-31,204.33,204.28],[-30,212.89,212.83],[-29,221.73,221.66],[-28,230.84,230.77],[-27,240.24,240.16],[-26,249.93,249.84],[-25,259.92,259.82],[-24,270.21,270.1],[-23,280.8,280.69],[-22,291.72,291.6],[-21,302.95,302.83],[-20,314.52,314.38],[-19,326.41,326.27],[-18,338.65,338.49],[-17,351.23,351.06],[-16,364.17,363.99],[-15,377.46,377.27],[-14,391.12,390.91],[-13,405.15,404.93],[-12,419.56,419.33],[-11,434.35,434.11],[-10,449.54,449.28],[-9,465.12,464.85],[-8,481.11,480.82],[-7,497.5,497.2],[-6,514.32,514.0],[-5,531.56,531.23],[-4,549.24,548.89],[-3,567.35,566.98],[-2,585.91,585.52],[-1,604.92,604.52],[0,624.39,623.97],[1,644.33,643.89],[2,664.75,664.28],[3,685.64,685.16],[4,707.02,706.52],[5,728.9,728.38],[6,751.29,750.74],[7,774.18,773.61],[8,797.59,797.0],[9,821.53,820.91],[10,846.01,845.36],[11,871.02,870.35],[12,896.58,895.89],[13,922.71,921.99],[14,949.39,948.64],[15,976.65,975.88],[16,1004.49,1003.69],[17,1032.92,1032.09],[18,1061.94,1061.08],[19,1091.57,1090.69],[20,1121.82,1120.9],[21,1152.69,1151.74],[22,1184.19,1183.2],[23,1216.33,1215.31],[24,1249.11,1248.07],[25,1282.56,1281.48],[26,1316.67,1315.55],[27,1351.45,1350.3],[28,1386.92,1385.74],[29,1423.09,1421.87],[30,1459.95,1458.7],[31,1497.53,1496.24],[32,1535.84,1534.51],[33,1574.87,1573.51],[34,1614.65,1613.25],[35,1655.18,1653.74],[36,1696.47,1695.0],[37,1738.54,1737.03],[38,1781.4,1779.84],[39,1825.05,1823.45],[40,1869.5,1867.87],[41,1914.78,1913.11],[42,1960.89,1959.18],[43,2007.84,2006.09],[44,2055.64,2053.86],[45,2104.32,2102.5],[46,2153.87,2152.02],[47,2204.32,2202.44],[48,2255.68,2253.77],[49,2307.97,2306.03],[50,2361.19,2359.22],[51,2415.37,2413.37],[52,2470.51,2468.5],[53,2526.65,2524.62],[54,2583.79,2581.75],[55,2641.96,2639.91],[56,2701.17,2699.12],[57,2761.44,2759.4],[58,2822.81,2820.78],[59,2885.28,2883.27],[60,2948.89,2946.92],[61,3013.67,3011.74],[62,3079.64,3077.77],[63,3146.84,3145.05],[64,3215.3,3213.62],[65,3285.08,3283.52]],"R-290 (propane)":[[-45,89.05,89.05],[-44,93.16,93.16],[-43,97.42,97.42],[-42,101.83,101.83],[-41,106.4,106.4],[-40,111.12,111.12],[-39,116.0,116.0],[-38,121.05,121.05],[-37,126.27,126.27],[-36,131.66,131.66],[-35,137.23,137.23],[-34,142.97,142.97],[-33,148.9,148.9],[-32,155.02,155.02],[-31,161.33,161.33],[-30,167.83,167.83],[-29,174.54,174.54],[-28,181.44,181.44],[-27,188.56,188.56],[-26,195.89,195.89],[-25,203.43,203.43],[-24,211.19,211.19],[-23,219.18,219.18],[-22,227.39,227.39],[-21,235.84,235.84],[-20,244.52,244.52],[-19,253.44,253.44],[-18,262.61,262.61],[-17,272.03,272.03],[-16,281.7,281.7],[-15,291.62,291.62],[-14,301.81,301.81],[-13,312.27,312.27],[-12,323.0,323.0],[-11,334.0,334.0],[-10,345.28,345.28],[-9,356.85,356.85],[-8,368.7,368.7],[-7,380.85,380.85],[-6,393.29,393.29],[-5,406.04,406.04],[-4,419.09,419.09],[-3,432.45,432.45],[-2,446.13,446.13],[-1,460.13,460.13],[0,474.46,474.46],[1,489.11,489.11],[2,504.1,504.1],[3,519.43,519.43],[4,535.1,535.1],[5,551.12,551.12],[6,567.49,567.49],[7,584.22,584.22],[8,601.31,601.31],[9,618.77,618.77],[10,636.6,636.6],[11,654.81,654.81],[12,673.4,673.4],[13,692.38,692.38],[14,711.75,711.75],[15,731.51,731.51],[16,751.68,751.68],[17,772.25,772.25],[18,793.24,793.24],[19,814.64,814.64],[20,836.46,836.46],[21,858.71,858.71],[22,881.39,881.39],[23,904.51,904.51],[24,928.07,928.07],[25,952.07,952.07],[26,976.53,976.53],[27,1001.45,1001.45],[28,1026.83,1026.83],[29,1052.68,1052.68],[30,1079.0,1079.0],[31,1105.79,1105.79],[32,1133.08,1133.08],[33,1160.85,1160.85],[34,1189.12,1189.12],[35,1217.88,1217.88],[36,1247.16,1247.16],[37,1276.94,1276.94],[38,1307.24,1307.24],[39,1338.07,1338.07],[40,1369.42,1369.42],[41,1401.31,1401.31],[42,1433.73,1433.73],[43,1466.71,1466.71],[44,1500.23,1500.23],[45,1534.31,1534.31],[46,1568.96,1568.96],[47,1604.18,1604.18],[48,1639.97,1639.97],[49,1676.34,1676.34],[50,1713.3,1713.3],[51,1750.86,1750.86],[52,1789.02,1789.02],[53,1827.79,1827.79],[54,1867.17,1867.17],[55,1907.17,1907.17],[56,1947.8,1947.8],[57,1989.07,1989.07],[58,2030.98,2030.98],[59,2073.54,2073.54],[60,2116.75,2116.75],[61,2160.63,2160.63],[62,2205.18,2205.18],[63,2250.42,2250.42],[64,2296.34,2296.34],[65,2342.95,2342.95]],"R-1234yf":[[-45,48.44,48.44],[-44,50.98,50.98],[-43,53.62,53.62],[-42,56.36,56.36],[-41,59.22,59.22],[-40,62.2,62.2],[-39,65.29,65.29],[-38,68.5,68.5],[-37,71.83,71.83],[-36,75.3,75.3],[-35,78.89,78.89],[-34,82.62,82.62],[-33,86.48,86.48],[-32,90.49,90.49],[-31,94.64,94.64],[-30,98.93,98.93],[-29,103.38,103.38],[-28,107.99,107.99],[-27,112.75,112.75],[-26,117.67,117.67],[-25,122.77,122.77],[-24,128.03,128.03],[-23,133.47,133.47],[-22,139.08,139.08],[-21,144.88,144.88],[-20,150.86,150.86],[-19,157.03,157.03],[-18,163.39,163.39],[-17,169.96,169.96],[-16,176.72,176.72],[-15,183.69,183.69],[-14,190.88,190.88],[-13,198.27,198.27],[-12,205.88,205.88],[-11,213.72,213.72],[-10,221.79,221.79],[-9,230.08,230.08],[-8,238.61,238.61],[-7,247.38,247.38],[-6,256.4,256.4],[-5,265.66,265.66],[-4,275.18,275.18],[-3,284.96,284.96],[-2,295.0,295.0],[-1,305.3,305.3],[0,315.88,315.88],[1,326.73,326.73],[2,337.87,337.87],[3,349.29,349.29],[4,361.0,361.0],[5,373.01,373.01],[6,385.31,385.31],[7,397.92,397.92],[8,410.84,410.84],[9,424.08,424.08],[10,437.63,437.63],[11,451.51,451.51],[12,465.72,465.72],[13,480.26,480.26],[14,495.14,495.14],[15,510.36,510.36],[16,525.94,525.94],[17,541.87,541.87],[18,558.16,558.16],[19,574.81,574.81],[20,591.84,591.84],[21,609.24,609.24],[22,627.02,627.02],[23,645.18,645.18],[24,663.74,663.74],[25,682.7,682.7],[26,702.05,702.05],[27,721.82,721.82],[28,742.0,742.0],[29,762.6,762.6],[30,783.62,783.62],[31,805.07,805.07],[32,826.96,826.96],[33,849.29,849.29],[34,872.07,872.07],[35,895.3,895.3],[36,918.99,918.99],[37,943.15,943.15],[38,967.78,967.78],[39,992.88,992.88],[40,1018.47,1018.47],[41,1044.55,1044.55],[42,1071.13,1071.13],[43,1098.2,1098.2],[44,1125.79,1125.79],[45,1153.89,1153.89],[46,1182.51,1182.51],[47,1211.66,1211.66],[48,1241.35,1241.35],[49,1271.57,1271.57],[50,1302.35,1302.35],[51,1333.68,1333.68],[52,1365.57,1365.57],[53,1398.03,1398.03],[54,1431.07,1431.07],[55,1464.7,1464.7],[56,1498.91,1498.91],[57,1533.72,1533.72],[58,1569.14,1569.14],[59,1605.18,1605.18],[60,1641.83,1641.83],[61,1679.12,1679.12],[62,1717.04,1717.04],[63,1755.61,1755.61],[64,1794.84,1794.84],[65,1834.73,1834.73]]};
+const SAFE={'R-454B':'A2L','R-32':'A2L','R-1234yf':'A2L','R-290 (propane)':'A3'};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ATM=101.325;
+let st={ref:'R-410A',T:'F',P:'psi',tab:'sh'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('frigo2')||'{}'))}catch(e){}
+if(!D[st.ref])st.ref='R-410A';
+const save=()=>{try{localStorage.setItem('frigo2',JSON.stringify(st))}catch(e){}};
+const num=v=>{v=String(v).trim().replace(',','.');return v===''||isNaN(+v)?NaN:+v};
+const fmt=(x,d)=>isFinite(x)?x.toFixed(d).replace('.',','):'–';
+const toC=t=>st.T==='F'?(t-32)/1.8:t, fromC=c=>st.T==='F'?c*1.8+32:c, dT=k=>st.T==='F'?k*1.8:k;
+const PF={psi:6.894757,kpa:1,bar:100},PD={psi:1,kpa:0,bar:2},PL={psi:'psig',kpa:'kPa',bar:'bar'},PS={psi:1,kpa:5,bar:0.1};
+const toAbs=p=>p*PF[st.P]+ATM, fromAbs=a=>(a-ATM)/PF[st.P], tu=()=>st.T==='F'?'°F':'°C';
+function pAt(c,col){const r=D[st.ref];if(c<r[0][0]||c>r[r.length-1][0])return NaN;const i=Math.min(Math.floor(c-r[0][0]),r.length-2),a=r[i],b=r[i+1],f=(c-a[0])/(b[0]-a[0]);return Math.exp(Math.log(a[col])+(Math.log(b[col])-Math.log(a[col]))*f)}
+function tAt(p,col){const r=D[st.ref];if(!(p>=r[0][col]&&p<=r[r.length-1][col]))return NaN;for(let i=0;i<r.length-1;i++){const a=r[i],b=r[i+1];if(p<=b[col]){const f=Math.log(p/a[col])/Math.log(b[col]/a[col]);return a[0]+(b[0]-a[0])*f}}return NaN}
+const glide=()=>{const r=D[st.ref],m=r[Math.floor(r.length/2)];return Math.abs(m[1]-m[2])/m[1]>0.01};
+
+// ---------- cadran ----------
+const CX=120,CY=120;
+const ang=(v,max)=>(225-270*Math.max(0,Math.min(v,max))/max)*Math.PI/180;
+const P=(v,max,r)=>[CX+r*Math.cos(ang(v,max)),CY-r*Math.sin(ang(v,max))];
+function arc(a,b,max,r){const[x1,y1]=P(a,max,r),[x2,y2]=P(b,max,r),large=270*(b-a)/max>180?1:0;return`M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`}
+function dial(el,id,col,max,major,lo,hi){
+ let t='';for(let v=0;v<=max+1e-9;v++){const mj=v%major===0,[a,b]=P(v,max,88),[c,d]=P(v,max,mj?76:82);t+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#2a3a4a" stroke-width="${mj?2.2:1.1}" stroke-linecap="round"/>`;if(mj){const[x,y]=P(v,max,64);t+=`<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="14" font-weight="600" fill="#2a3a4a" text-anchor="middle" font-family="Barlow Condensed,sans-serif">${v}</text>`}}
+ el.innerHTML=`<defs>
+  <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".5" stop-color="#aab6c2"/><stop offset="1" stop-color="#e3e9ef"/></linearGradient>
+  <radialGradient id="${id}f" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6edf3"/></radialGradient>
+  <filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".35"/></filter></defs>
+ <circle cx="${CX}" cy="${CY}" r="114" fill="url(#${id}b)"/>
+ <circle cx="${CX}" cy="${CY}" r="107" fill="${col}"/>
+ <circle cx="${CX}" cy="${CY}" r="100" fill="url(#${id}f)"/>
+ <path d="${arc(0,max,max,94)}" fill="none" stroke="#dfe6ec" stroke-width="7"/>
+ <path d="${arc(lo,hi,max,94)}" fill="none" stroke="#1f9d5c" stroke-width="7"/>
+ ${t}
+ <text x="${CX}" y="${CY-34}" font-size="12" fill="#6a7b8c" text-anchor="middle" font-family="Barlow,sans-serif">${tu()}</text>
+ <g class="needle" id="${id}n" filter="url(#${id}s)"><path d="M${CX-3.2} ${CY+14}L${CX} ${CY-90}L${CX+3.2} ${CY+14}Z" fill="${col}"/></g>
+ <circle cx="${CX}" cy="${CY}" r="9" fill="#24313e"/><circle cx="${CX}" cy="${CY}" r="3.5" fill="#c9d3dc"/>
+ <text id="${id}v" x="${CX}" y="211" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="700" font-size="38" fill="#0b1a2b">–</text>`;
+}
+function needle(id,v,max){const n=$('#'+id+'n');if(!n)return;const tx=$('#'+id+'v');if(tx)tx.innerHTML=isFinite(v)?`${fmt(v,1)}<tspan font-size="20" fill="#5b6c7d" font-weight="600"> ${tu()}</tspan>`:'–';const vv=isFinite(v)?Math.max(-max*0.04,Math.min(v,max*1.04)):0;n.style.transform=`rotate(${-135+270*vv/max}deg)`;n.style.opacity=isFinite(v)?1:.25}
+const SEV={tight:{sh:[8,12],sc:[9,12],d:'Serré : pour une mise en service soignée ou un appareil haut de gamme.'},normal:{sh:[6,14],sc:[8,14],d:'Normal : repères généraux pour un système à détendeur (TXV).'},wide:{sh:[4,20],sc:[5,18],d:'Large : pour un diagnostic rapide ; ne signale que les écarts marqués.'}};
+st.sev=st.sev||'normal';st.cz=st.cz||{sh:[6,14],sc:[8,14]};
+const zoneF=()=>st.sev==='custom'?st.cz:SEV[st.sev];
+const RNG=()=>{const z=zoneF(),c=st.T!=='F';const cv=v=>c?Math.round(v/1.8*10)/10:v;return{max:c?16:30,maj:c?4:5,sh:z.sh.map(cv),sc:z.sc.map(cv)}};
+let dialKey='';
+function buildDials(){const z=zoneF(),k=st.T+JSON.stringify(z);if(k===dialKey)return;dialKey=k;const r=RNG();
+ dial($('#g1'),'g1','#1560d4',r.max,r.maj,r.sh[0],r.sh[1]);
+ dial($('#g2'),'g2','#cc2f22',r.max,r.maj,r.sc[0],r.sc[1]);}
+
+const CHK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
+const BASE=['Le système tourne depuis au moins 10 à 15 minutes, conditions stables','Sonde de température à pince bien serrée sur le tuyau propre, et isolée de l\'air ambiant'];
+function checklist(el,c,key){
+ if(!c){el.hidden=true;el.innerHTML='';el.dataset.k='';return}
+ if(el.dataset.k===key&&!el.hidden)return;
+ el.dataset.k=key;el.hidden=false;el.open=false;
+ const all_=[...c.items,...(c.base===false?[]:BASE)];
+ el.innerHTML=`<summary><h3>${CHK_ICON}Que vérifier ?</h3><span class="cnt">${all_.length} points</span></summary><p>${c.why}</p><ul>${[...c.items,...(c.base===false?[]:BASE)].map(t=>`<li><label><input type="checkbox"><span>${t}</span></label></li>`).join('')}</ul>`;
+}
+const CK={
+ shLo:{why:'Trop de liquide arrive à l\'évaporateur : risque de retour de liquide au compresseur.',items:['Filtre à air propre','Ventilateur intérieur : bonne vitesse, roue propre, courroie OK','Serpentin d\'évaporateur propre et non givré','Bulbe du détendeur bien fixé sur la ligne d\'aspiration et isolé','Sous-refroidissement élevé aussi ? Possible surcharge','Détendeur qui suralimente (bloqué ouvert ou mal réglé)']},
+ shHi:{why:'L\'évaporateur manque de réfrigérant : il est « affamé ».',items:['Sous-refroidissement bas aussi ? Charge basse : cherche la fuite','Filtre déshydrateur : écart de température entrée/sortie (restriction)','Détendeur : tamis bouché, bulbe qui a perdu sa charge, réglage trop fermé','Ligne liquide pincée, écrasée ou trop longue','Charge thermique très élevée (bâtiment chaud au démarrage)']},
+ scLo:{why:'Peu de liquide s\'accumule dans le condenseur.',items:['Recherche de fuite (raccords flare, vannes de service, serpentins)','Charge pesée comparée à la plaque, en tenant compte de la longueur des lignes','Lecture prise sur la ligne liquide près de la vanne de service de l\'unité extérieure','Pression haute stable avant de lire']},
+ scHi:{why:'Trop de liquide reste dans le condenseur.',items:['Surcharge : compare la charge avec la plaque','Restriction côté liquide : filtre déshydrateur, détendeur ou tamis','Surchauffe élevée aussi ? Ça pointe vers une restriction plutôt qu\'une surcharge']},
+ airLo:{why:'L\'air ne se refroidit pas assez en passant sur le serpentin.',items:['Débit d\'air trop fort (vitesse du ventilateur trop haute)','Humidité élevée dans le bâtiment (normal au démarrage)','Charge en réfrigérant basse : regarde la surchauffe et le sous-refroidissement','Fuite d\'air dans le retour qui aspire de l\'air chaud (grenier, garage)'],base:false},
+ airHi:{why:'Pas assez d\'air passe sur le serpentin.',items:['Filtre à air sale','Ventilateur à basse vitesse, roue sale, condensateur faible','Registres fermés ou conduits restreints','Serpentin d\'évaporateur sale ou en train de givrer'],base:false},
+ cdHi:{why:'Le condenseur ne rejette pas bien sa chaleur.',items:['Serpentin du condenseur sale : nettoyage','Ventilateur du condenseur : vitesse, pales, condensateur','Dégagement autour de l\'unité, recirculation d\'air chaud','Surcharge de réfrigérant ou non-condensables dans le système'],base:false},
+ cdLo:{why:'Pression de condensation basse pour la température extérieure.',items:['Charge basse : regarde la surchauffe et le sous-refroidissement','Compresseur peu efficace (valves) : écart haute/basse faible','Température extérieure prise à l\'ombre, à l\'entrée d\'air du condenseur'],base:false},
+ evap:{why:'Il n\'y a pas de zone unique pour ce TD : compare avec la fiche de l\'évaporateur.',items:['TD trop élevé : débit d\'air faible, serpentin sale ou givré, charge basse, restriction','TD trop bas : débit d\'air trop fort, surcharge, compresseur peu efficace','Air entrant mesuré juste avant le serpentin, pas au thermostat'],base:false},
+};
+function verdict(el,v,a,b,txtLo,txtHi,tipLo,tipHi,tip,neg){
+ let cls='',txt='',t='';
+ if(isFinite(v)){if(v<0){cls='v-lo';txt=neg}else if(v<a){cls='v-lo';txt=txtLo;t=tipLo}else if(v>b){cls='v-hi';txt=txtHi;t=tipHi}else{cls='v-ok';txt='Dans la zone typique'}}
+ el.innerHTML=txt?`<span class="${cls}">${txt}</span>`:'';
+ checklist(tip,t||null,t===tipLo?'lo':'hi');
+}
+function calcSH(){
+ buildDials();const u=tu(),pu=PL[st.P],r=RNG();
+ const p1=num($('#sp').value),t1=num($('#st').value),sat1=tAt(toAbs(p1),2),sh=isFinite(sat1)&&isFinite(t1)?dT(toC(t1)-sat1):NaN;
+ needle('g1',sh,r.max);
+  $('#s1').innerHTML=isFinite(sat1)?`Saturation${glide()?' (rosée)':''} : <b>${fmt(fromC(sat1),1)} ${u}</b>`:(isFinite(p1)?'Pression hors plage pour ce réfrigérant':'Entre une pression');
+ verdict($('#v1'),sh,r.sh[0],r.sh[1],'Surchauffe basse','Surchauffe haute',
+  CK.shLo,CK.shHi,$('#t1'),'Négative : vérifie tes lectures');
+ const p2=num($('#lp').value),t2=num($('#lt').value),sat2=tAt(toAbs(p2),1),sc=isFinite(sat2)&&isFinite(t2)?dT(sat2-toC(t2)):NaN;
+ needle('g2',sc,r.max);
+ $('#s2').innerHTML=isFinite(sat2)?`Saturation${glide()?' (bulle)':''} : <b>${fmt(fromC(sat2),1)} ${u}</b>`:(isFinite(p2)?'Pression hors plage pour ce réfrigérant':'Entre une pression');
+ verdict($('#v2'),sc,r.sc[0],r.sc[1],'Sous-refroidissement bas','Sous-refroidissement haut',
+  CK.scLo,CK.scHi,$('#t2'),'Négatif : vérifie tes lectures');
+ combo(sh,sc,r);
+}
+function combo(sh,sc,r){
+ const el=$('#combo');if(!el)return;
+ if(!isFinite(sh)||!isFinite(sc)||sh<0||sc<0){el.hidden=true;return}
+ const a=sh<r.sh[0]?0:sh>r.sh[1]?2:1,b=sc<r.sc[0]?0:sc>r.sc[1]?2:1;
+ const M=[[['Compresseur peu efficace ou détendeur qui suralimente','Vérifie aussi le débit d\'air à l\'évaporateur. Un compresseur aux valves usées montre un faible écart entre haute et basse pression.'],['Débit d\'air faible à l\'évaporateur ou détendeur trop ouvert','Commence par le filtre, le ventilateur et le serpentin intérieur.'],['Surcharge probable','Récupère du réfrigérant graduellement et laisse stabiliser entre chaque ajustement.']],
+  [['Légère sous-charge possible','Fais une recherche de fuite avant d\'ajouter du réfrigérant.'],['Tout semble correct','Surchauffe et sous-refroidissement dans les zones typiques.'],['Légère surcharge ou restriction partielle','Compare la charge avec la plaque et vérifie le filtre déshydrateur.']],
+  [['Manque de réfrigérant probable (fuite)','Trouve et répare la fuite, fais le vide, puis recharge à la balance.'],['Détendeur qui sous-alimente','Tamis bouché, bulbe qui a perdu sa charge ou réglage trop fermé.'],['Restriction probable côté liquide','Filtre déshydrateur, détendeur ou ligne liquide pincée. Cherche un écart de température.']]];
+ const[t,d]=M[a][b],ok=a===1&&b===1;
+ el.hidden=false;el.className='combo'+(ok?' ok':'');
+ const lab=['basse','normale','haute'],labf=['bas','normal','haut'];
+ el.innerHTML=`<div class="cgrid" aria-hidden="true">${[2,1,0].map(i=>[0,1,2].map(j=>`<i class="${i===a&&j===b?'on':''}"></i>`).join('')).join('')}</div><div><p class="ck">Diagnostic combiné · surchauffe ${lab[a]}, S-R ${labf[b]}</p><h3>${t}</h3><p>${d}</p></div>`;
+}
+
+// ---------- P-T ----------
+function curve(){
+ const s=$('#curve'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const r=D[st.ref],g=glide(),d=PD[st.P],u=tu(),pu=PL[st.P];
+ const L=W<520?44:56,R=14,T=16,B=34,iw=W-L-R,ih=H-T-B;
+ const t0=fromC(r[0][0]),t1=fromC(r[r.length-1][0]);
+ const pmax=fromAbs(r[r.length-1][1]),pmin=Math.min(0,fromAbs(r[0][2]));
+ const X=t=>L+(t-t0)/(t1-t0)*iw,Y=p=>T+ih-(p-pmin)/(pmax-pmin)*ih;
+ const line=col=>r.map((q,i)=>`${i?'L':'M'}${X(fromC(q[0])).toFixed(1)} ${Y(fromAbs(q[col])).toFixed(1)}`).join('');
+ const nice=(span,n)=>{const raw=span/n,m=Math.pow(10,Math.floor(Math.log10(raw))),k=raw/m;return(k<1.5?1:k<3?2:k<7?5:10)*m};
+ const ps=nice(pmax-pmin,W<520?4:6),ts=nice(t1-t0,W<520?4:8);
+ let grid='';
+ for(let p=Math.ceil(pmin/ps)*ps;p<=pmax;p+=ps)grid+=`<line x1="${L}" x2="${W-R}" y1="${Y(p).toFixed(1)}" y2="${Y(p).toFixed(1)}" stroke="var(--line)"/><text x="${L-6}" y="${(Y(p)+4).toFixed(1)}" font-size="12" fill="var(--mute)" text-anchor="end">${+p.toFixed(2)}</text>`;
+ for(let t=Math.ceil(t0/ts)*ts;t<=t1;t+=ts)grid+=`<text x="${X(t).toFixed(1)}" y="${H-12}" font-size="12" fill="var(--mute)" text-anchor="middle">${t}</text>`;
+ const qt=num($('#qt').value),qc=toC(qt),qp=fromAbs(pAt(qc,1));
+ const dot=isFinite(qp)?`<line x1="${X(qt).toFixed(1)}" x2="${X(qt).toFixed(1)}" y1="${Y(qp).toFixed(1)}" y2="${T+ih}" stroke="var(--cu)" stroke-dasharray="4 4"/><line x1="${L}" x2="${X(qt).toFixed(1)}" y1="${Y(qp).toFixed(1)}" y2="${Y(qp).toFixed(1)}" stroke="var(--cu)" stroke-dasharray="4 4"/><circle cx="${X(qt).toFixed(1)}" cy="${Y(qp).toFixed(1)}" r="6" fill="var(--cu)" stroke="var(--card)" stroke-width="2.5"/>`:'';
+ s.innerHTML=`${grid}<text x="${L}" y="11" font-size="12" fill="var(--mute)">${pu}</text><text x="${W-R}" y="${H-12}" font-size="12" fill="var(--mute)" text-anchor="end">${u}</text>
+ ${g?`<path d="${line(2)}" fill="none" stroke="var(--lo)" stroke-width="2.5"/>`:''}<path d="${line(1)}" fill="none" stroke="${g?'var(--hi)':'var(--ink)'}" stroke-width="2.5"/>${dot}
+ ${g?`<text x="${L+10}" y="${T+14}" font-size="13" font-weight="600" fill="var(--hi)">liquide (bulle)</text><text x="${L+10}" y="${T+32}" font-size="13" font-weight="600" fill="var(--lo)">vapeur (rosée)</text>`:''}`;
+}
+const ro=new ResizeObserver(curve);ro.observe($('#curve'));
+function calcPT(){
+ const u=tu(),pu=PL[st.P],d=PD[st.P],g=glide();
+ const c=toC(num($('#qt').value)),pb=fromAbs(pAt(c,1)),pd=fromAbs(pAt(c,2));
+ $('#qto').innerHTML=!isFinite(pb)?'<div><small>Hors plage</small></div>':g?`<div class="l">${fmt(pb,d)} <span style="font-size:.6em">${pu}</span><small>liquide (bulle)</small></div><div class="v">${fmt(pd,d)} <span style="font-size:.6em">${pu}</span><small>vapeur (rosée)</small></div>`:`<div>${fmt(pb,d)} <span style="font-size:.6em">${pu}</span><small>pression saturée</small></div>`;
+ const a=toAbs(num($('#qp').value)),tb=tAt(a,1),td=tAt(a,2);
+ $('#qpo').innerHTML=!isFinite(td)&&!isFinite(tb)?'<div><small>Hors plage</small></div>':g?`<div class="l">${fmt(fromC(tb),1)} ${u}<small>liquide (bulle)</small></div><div class="v">${fmt(fromC(td),1)} ${u}<small>vapeur (rosée)</small></div>`:`<div>${fmt(fromC(td),1)} ${u}<small>température saturée</small></div>`;
+ $('#th').innerHTML=`<tr><th>Temp. (${u})</th>${g?`<th>Liquide (${pu})</th><th>Vapeur (${pu})</th>`:`<th>Pression (${pu})</th>`}</tr>`;
+ const r=D[st.ref],step=st.T==='F'?2:1,start=Math.ceil(fromC(r[0][0])/step)*step,end=fromC(r[r.length-1][0]),qv=num($('#qt').value);
+ let rows='';for(let t=start;t<=end+1e-9;t+=step){const cc=toC(t),b=fromAbs(pAt(cc,1)),v=fromAbs(pAt(cc,2));if(!isFinite(b))continue;
+  rows+=`<tr${Math.abs(t-qv)<step/2?' class="z"':''}><td>${t}</td><td>${fmt(b,d)}</td>${g?`<td>${fmt(v,d)}</td>`:''}</tr>`}
+ $('#tb').innerHTML=rows;curve();
+}
+
+// ---------- convertisseur ----------
+const IC={t:'<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/>',p:'<circle cx="12" cy="13" r="8"/><path d="M12 13l4-4"/>',w:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',m:'<path d="M6 8h12l2 12H4zM9 8a3 3 0 0 1 6 0"/>',a:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/>',l:'<path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/>'};
+const CV=[
+ ['Température','t','var(--hi)',[['°F',v=>(v-32)/1.8,c=>c*1.8+32],['°C',v=>v,c=>c],['K',v=>v-273.15,c=>c+273.15]]],
+ ['Pression','p','var(--lo)',[['psig',v=>v*6.894757+ATM,a=>(a-ATM)/6.894757],['psia',v=>v*6.894757,a=>a/6.894757],['kPa (rel.)',v=>v+ATM,a=>a-ATM],['kPa (abs.)',v=>v,a=>a],['bar (rel.)',v=>v*100+ATM,a=>(a-ATM)/100],['po Hg (vide)',v=>ATM-v*3.386389,a=>(ATM-a)/3.386389],['microns',v=>v*0.000133322,a=>a/0.000133322]]],
+ ['Puissance','w','var(--cu)',[['BTU/h',v=>v*0.29307107,w=>w/0.29307107],['MBH',v=>v*293.07107,w=>w/293.07107],['tonnes',v=>v*3516.8528,w=>w/3516.8528],['kW',v=>v*1000,w=>w/1000],['W',v=>v,w=>w]]],
+ ['Masse (charge)','m','var(--ok)',[['lb',v=>v*453.59237,g=>g/453.59237],['oz',v=>v*28.349523,g=>g/28.349523],['kg',v=>v*1000,g=>g/1000],['g',v=>v,g=>g]]],
+ ['Débit d\'air','a','var(--lo)',[['CFM',v=>v*0.47194745,l=>l/0.47194745],['L/s',v=>v,l=>l],['m³/h',v=>v/3.6,l=>l*3.6]]],
+ ['Longueur','l','var(--mute)',[['po',v=>v*25.4,m=>m/25.4],['pi',v=>v*304.8,m=>m/304.8],['mm',v=>v,m=>m],['m',v=>v*1000,m=>m/1000]]],
+];
+const smart=x=>{if(!isFinite(x))return'';const a=Math.abs(x),d=a>=1000?0:a>=100?1:a>=1?2:a>=0.01?3:5;return(+x.toFixed(d)).toString().replace('.',',')};
+st.cv=st.cv||0;
+$('#cvm').innerHTML=CV.map((c,i)=>`<button data-i="${i}">${c[0].replace(' (charge)','')}</button>`).join('');
+const cvShow=()=>{$$('#cvm button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===st.cv));$$('#cvg>.card').forEach((c,i)=>c.hidden=i!==st.cv)};
+$('#cvm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.cv=+b.dataset.i;save();cvShow()}});
+$('#cvg').innerHTML=CV.map((c,i)=>`<div class="card" style="--k:${c[2]}"><h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[c[1]]}</svg></span>${c[0]}</h2>${c[3].map((u,j)=>`<div class="cr"><div class="fld" style="--c:${c[2]}"><input id="c${i}_${j}" data-i="${i}" data-j="${j}" inputmode="decimal" autocomplete="off"></div><label for="c${i}_${j}">${u[0]}</label></div>`).join('')}</div>`).join('');
+function conv(i,j){const c=CV[i][3],v=num($(`#c${i}_${j}`).value),base=isFinite(v)?c[j][1](v):NaN;c.forEach((u,k)=>{if(k!==j)$(`#c${i}_${k}`).value=isFinite(base)?smart(u[2](base)):''})}
+[[0,0,'40'],[1,0,'118'],[2,2,'3'],[3,0,'6,5'],[4,0,'1200'],[5,0,'0,375']].forEach(([i,j,v])=>{$(`#c${i}_${j}`).value=v;conv(i,j)});
+cvShow();
+$('#cvg').addEventListener('input',e=>{if(e.target.dataset.i!==undefined)conv(+e.target.dataset.i,+e.target.dataset.j)});
+
+
+// ---------- TD ----------
+const TDM={
+ air:{f:[['ra','Temp. air de retour',75],['sa','Temp. air de soufflage',55]],calc:()=>toC(num($('#ra').value))-toC(num($('#sa').value)),zone:[16,22],max:35,
+  lo:'Δt bas',hi:'Δt élevé',
+  hint:'Climatisation en mode refroidissement : on vise généralement 16 à 22 °F (9 à 12 °C) entre le retour et le soufflage, selon l\'humidité.'},
+ evap:{f:[['ea','Temp. air entrant à l\'évaporateur',75]],ro:()=>['Évaporation',tAt(toAbs(num($('#sp').value)),2),'pression d\'aspiration (onglet Manifold)'],calc:()=>toC(num($('#ea').value))-tAt(toAbs(num($('#sp').value)),2),max:45,
+  hint:'TD évaporateur = air entrant − température saturée d\'évaporation. Repères usuels : climatisation résidentielle ≈ 35 °F (19 °C) ; chambre froide ou congélateur ≈ 8 à 12 °F (4 à 7 °C), selon l\'humidité voulue et la sélection de l\'évaporateur.'},
+ cond:{zone:[10,30],lo:'TD bas',hi:'TD élevé',f:[['oa','Temp. air extérieur',85]],ro:()=>['Condensation',tAt(toAbs(num($('#lp').value)),1),'pression haute (onglet Manifold)'],calc:()=>tAt(toAbs(num($('#lp').value)),1)-toC(num($('#oa').value)),max:45,
+  hint:'TD condenseur = température saturée de condensation − air extérieur. Repères usuels : appareils récents à haut rendement ≈ 15 à 20 °F (8 à 11 °C) ; appareils plus anciens ≈ 25 à 30 °F (14 à 17 °C). La barre verte couvre cette plage large (10 à 30 °F).'}
+};
+st.td=st.td||'air';
+function tdBuild(){
+ const m=TDM[st.td];
+ $$('#tdm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.td));
+ $('#tdin').innerHTML=m.f.map(([id,l,v])=>`<div><label class="lab" for="${id}" style="min-height:0">${l}</label><div class="fld"><input id="${id}" inputmode="decimal" value="${fmt(fromC((v-32)/1.8),0)}" autocomplete="off"><span class="suf tu">${tu()}</span><button data-s="${id}" data-d="-1" aria-label="Moins">−</button><button data-s="${id}" data-d="1" aria-label="Plus">+</button></div></div>`).join('')+(m.ro?`<div><span class="lab" style="min-height:0" id="tdrol"></span><div class="ro" id="tdro"></div></div>`:'');
+ m.f.forEach(([id])=>$('#'+id).addEventListener('input',tdCalc));
+ $('#tdh').textContent=m.hint;tdCalc();
+}
+function tdCalc(){
+ const m=TDM[st.td],u=tu();
+ if(m.ro){const[l,v,n]=m.ro();$('#tdrol').textContent=l;$('#tdro').innerHTML=isFinite(v)?`${fmt(fromC(v),1)} ${u}<small>${n}</small>`:`–<small>entre les pressions dans l\'onglet Manifold</small>`}
+ const d=dT(m.calc()),max=dT(m.max/1.8);
+ $('#tdv').innerHTML=isFinite(d)?`${fmt(d,1)}<small> ${u}</small>`:'–';
+ const mt=$('#tdmet'),z=m.zone?m.zone.map(x=>dT(x/1.8)):null;
+ mt.querySelector('i').style.cssText=z?`left:${z[0]/max*100}%;width:${(z[1]-z[0])/max*100}%`:'display:none';
+ mt.querySelector('b').style.left=(isFinite(d)?Math.max(0,Math.min(d,max))/max*100:0)+'%';
+ $('#tdsc').innerHTML=`<span>0</span><span>${Math.round(max/2)}</span><span>${Math.round(max)} ${u}</span>`;
+ let cls='',txt='';if(z&&isFinite(d)){if(d<z[0]){cls='v-lo';txt=m.lo}else if(d>z[1]){cls='v-hi';txt=m.hi}else{cls='v-ok';txt='Dans la zone typique'}}
+ if(!z&&isFinite(d)&&d<0){cls='v-lo';txt='Négatif : vérifie tes lectures'}
+ $('#tdver').innerHTML=txt?`<span class="${cls}">${txt}</span>`:'';
+ let ck=null,key='';if(st.td==='evap'){ck=CK.evap;key='evap'}else if(z&&isFinite(d)&&(d<z[0]||d>z[1])){const lo=d<z[0];ck=st.td==='air'?(lo?CK.airLo:CK.airHi):(lo?CK.cdLo:CK.cdHi);key=st.td+(lo?'lo':'hi')}
+ checklist($('#tdk'),ck,key);
+}
+$('#tdm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.td=b.dataset.m;save();tdBuild()}});
+
+// ---------- tolérance ----------
+function sevUI(){
+ $$('#sevm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.sev));
+ const z=zoneF(),c=st.T!=='F',cv=v=>fmt(c?v/1.8:v,1).replace(/,0$/,'');
+ $('#sevc').hidden=st.sev!=='custom';
+ if(st.sev==='custom'){[['cs1',z.sh[0]],['cs2',z.sh[1]],['cc1',z.sc[0]],['cc2',z.sc[1]]].forEach(([id,v])=>{if(document.activeElement!==$('#'+id))$('#'+id).value=cv(v)})}
+ $('#sevlab').textContent={tight:'Serré',normal:'Normal',wide:'Large',custom:'Perso'}[st.sev];const u=tu();$('#sevd').textContent=(st.sev==='custom'?'Perso : tes propres cibles (ex. celles de la plaque ou du fabricant).':SEV[st.sev].d)+` Surchauffe ${cv(z.sh[0])}–${cv(z.sh[1])} ${u} · S-R ${cv(z.sc[0])}–${cv(z.sc[1])} ${u}`;
+}
+$('#sevm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='custom'&&st.sev!=='custom'){const z=zoneF();st.cz={sh:[...z.sh],sc:[...z.sc]}}st.sev=b.dataset.v;all()});
+['cs1','cs2','cc1','cc2'].forEach(id=>$('#'+id).addEventListener('input',()=>{const g=i=>{const v=num($('#'+i).value);return isFinite(v)?(st.T==='F'?v:v*1.8):NaN};
+ const a=[g('cs1'),g('cs2'),g('cc1'),g('cc2')];if(a.every(isFinite)&&a[0]<a[1]&&a[2]<a[3]){st.cz={sh:[a[0],a[1]],sc:[a[2],a[3]]};save();sevUI();calcSH()}}));
+
+// ---------- vide ----------
+const VB=[
+ {n:'Daikin',t:500,lim:500,min:60,pump:120,norise:true,d:'Pomper au moins 2 heures par les lignes liquide et gaz jusqu\'à 500 microns ou moins, puis garder sous vide au moins 1 heure sans que la jauge remonte. En cas d\'humidité possible : casser le vide à l\'azote (0,05 MPa), retirer 1 h jusqu\'à 500 microns, puis refaire le test de 1 h.',srcs:[['Manuel Daikin VRV Emerion R-32','https://daikincomfort.com/docs/default-source/vrv-emerion-heat-pump/im-en-vrv-emerion-r-32.pdf'],['Manuel Daikin VRV-S Aurora','https://www.daikinac.com/docs/default-source/vrv-s-aurora/im-rxla-aavju.pdf']]},
+ {n:'Mitsubishi Electric',t:500,lim:500,min:60,triple:true,d:'Triple évacuation avec jauge à microns. 4000 microns par les deux vannes, casser à l\'azote ; 1500 microns, casser à l\'azote ; puis 500 microns. Le système doit tenir 500 microns au moins 1 heure, suivi d\'un test de remontée d\'au moins 30 minutes.',srcs:[['Manuel City Multi PQHY-P-TLMU-A','https://www.manualslib.fr/manual/46461/Mitsubishi-Electric-Pqhy-P-Tlmu-A.html?page=29']]},
+ {n:'LG',t:500,lim:500,min:1440,pump:120,norise:true,d:'Tirer à 500 microns minimum et s\'assurer que le vide tient à ce niveau pendant 24 heures. Le manuel demande aussi de pomper plus de 2 heures et de vérifier que la jauge ne remonte pas.',srcs:[['Manuel LG Multi F — lignes directrices','https://www.manualslib.com/manual/3392511/Lg-Multi-F.html?page=276'],['Manuel LG Multi F — procédure de vide','https://www.manualslib.com/manual/3392511/Lg-Multi-F.html?page=148']]},
+ {n:'Trane',t:250,rise:200,min:15,d:'Tirer jusqu\'à 250 microns ou moins (mini-split), et une remontée maximale de 200 microns sur 15 minutes (commercial). Si ça monte puis se stabilise : humidité ; si ça monte sans arrêt : fuite.',srcs:[['Manuel Trane 4MYW5 (mini-split)','https://www.manualslib.com/manual/2642232/Trane-4myw5.html?page=13'],['Manuel Trane SCWM (commercial)','https://www.manualslib.com/manual/2365691/Trane-Scwm.html?page=68']]},
+ {n:'Lennox',t:500,lim:500,min:240,norise:true,d:'Évacuer à un vide minimum de 500 microns ; le vide ne doit pas varier pendant au moins 4 heures. Sinon, recommencer jusqu\'à ce qu\'il tienne.',srcs:[['Instructions Lennox 507545-06 (mini-split)','https://tech.lennoxintl.com/C03e7o14l/VIu12Ch2uV/507545-06f_cf.pdf'],['Manuel Lennox XC21','https://homeappliance.manualsonline.com/manuals/mfg/lennox_international_inc/dave_lennox_signature_collection_xc21_system.html?p=10']]},
+ {n:'Rheem / Ruud',t:500,lim:500,min:15,d:'Évacuer à 500 microns et rester à 500 microns ou moins pendant au moins 15 minutes.',srcs:[['Manuel Rheem RP13','https://www.manualslib.com/manual/2667719/Rheem-Rp13.html?page=30']]},
+ {n:'Hitachi',t:500,lim:500,min:60,triple:true,d:'Triple évacuation (2000 → 1000 → 500 microns, cassée à l\'azote) ; maintenir 500 microns pendant 1 heure.',srcs:[['Manuel Hitachi Utopia R32','https://manualslib.com/manual/3428517/Hitachi-Utopia-R32-Series.html?page=50']]},
+ {n:'Copeland',t:500,rise:300,min:30,d:'Cible 500 microns ; remontée de 300 microns maximum en 30 minutes.',srcs:[['Manuel Emerson/Copeland ZX','https://www.manualslib.com/manual/607176/Emerson-Zx.html?page=30']]},
+ {n:'Kolpak (chambre froide)',t:250,min:10,pump:240,d:'Évacuer à 250 microns et maintenir au moins 4 heures, puis test de remontée d\'au moins 10 minutes.',srcs:[['Manuel Kolpak','https://www.manualslib.com/manual/2235869/Kolpak-Pr.html?page=13']]},
+ {n:'Tecumseh',lim:1000,min:15,d:'Deuxième évacuation : tenir le vide à 1000 microns pendant 15 minutes.',srcs:[['Guide Tecumseh IDCU','https://www.tecumseh.com/userfiles/documents/installation-instructions/idcu_installation_guide_na_en.pdf']]},
+ {n:'Goodman / Amana',lim:1000,min:10,stable:true,d:'Gamme centrale Goodman/Amana (pas les VRV ni les mini-splits Daikin). Isoler 10 minutes : si la pression monte à 1000 microns ou moins et reste stable, le système est considéré étanche.',srcs:[['Manuel Amana AVZC','https://www.manualslib.com/manual/2063937/Amana-Avzc18.html?page=6']]},
+ {n:'Refplus',t:500,lim:500,min:1440,d:'Faire un vide de 500 microns et le maintenir pendant 24 heures, avec une pompe à vide profond à deux étages.',srcs:[['Manuel Refplus groupes compresseur-condenseur (R9)','https://refplus.com/wp-content/uploads/2024/08/IOM_CONDENSING-UNIT_FR.pdf'],['Manuel Refplus évaporateurs commerciaux LS-LV-LA-LP','https://refplus.com/wp-content/uploads/2022/08/IOM_EVAPORATEURS-COMMERCIAUX_FR.pdf'],['Manuel Refplus ONS (CO2)','https://refplus.com/wp-content/uploads/2025/08/IOM-Groupe-Compresseur-Condenseur-ON-CO2.pdf']]},{n:'Elios (Groupe Master)',nf:true},{n:'SlimAir (Ouellet EVO SLIM)',t:500,lim:500,min:5,d:'Le manuel demande de pomper au moins 15 minutes ou jusqu\'à −76 cmHg au manomètre composé, puis d\'isoler 5 minutes sans changement de pression. Il ne donne aucune valeur en microns : l\'app applique en bas de 500 microns.',srcs:[['Manuel Ouellet SLIM24 HH (FR), section Évacuation d\'air','https://ouellet.com/getattachment/Produits/SLIM24-HH/SLIM24-HH_Manuel_FR.pdf.aspx?lang=fr-CA']]},
+];
+VB.forEach(b=>{if(b.nf)Object.assign(b,{t:500,lim:500,d:'Spécification non trouvée : en bas de 500 microns. Ce n\'est pas une valeur du fabricant ; consulte son manuel.',srcs:[]})});
+st.vbn=st.vbn&&VB.some(b=>b.n===st.vbn)?st.vbn:'Daikin';
+const curVB=()=>VB.find(b=>b.n===st.vbn)||VB[0];
+$('#vbrand').innerHTML=`<optgroup label="Fabricants">${VB.filter(b=>!b.nf).map(b=>`<option>${b.n}</option>`).join('')}</optgroup><optgroup label="Spécification non trouvée">${VB.filter(b=>b.nf).map(b=>`<option>${b.n}</option>`).join('')}</optgroup>`;
+$('#vbrand').value=st.vbn;
+const fm=x=>Math.round(x).toLocaleString('fr-CA');
+const dur=m=>m>=60?(m%60?fm(m/60*10)/10:m/60)+' h':m+' min';
+const srcHTML=b=>b.srcs.length?b.srcs.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('<br>'):'Manuel non trouvé en ligne';
+$('#btb').innerHTML=VB.map(b=>`<tr class="${b.nf?'nf':''}"><td>${b.n}</td><td data-l="Vide à atteindre">${b.nf?'—':b.t?`≤ ${fm(b.t)} µ`:'—'}</td><td data-l="Test de remontée">${b.nf?'En bas de 500 µ (non trouvé)':[b.triple?'triple évac.':'',b.pump?`pompage ≥ ${dur(b.pump)}`:'',b.lim?`≤ ${fm(b.lim)} µ`:'',b.rise?`remontée ≤ ${b.rise} µ`:'',b.stable?'stable':'',b.norise?'aucune remontée':'',b.min?`pendant ${dur(b.min)}`:''].filter(Boolean).join(' · ')}</td><td data-l="Source">${srcHTML(b)}</td></tr>`).join('');
+function vac(){
+ const b=curVB();
+ $('#vpw').hidden=!b.pump;
+ $('#vspec').className='vspec'+(b.nf?' nf':'');
+ $('#vspec').innerHTML=`<b>${b.n}</b><br>${b.d}${b.alt?`<br><small style="color:var(--mute)">${b.alt}</small>`:''}${b.nf?'':`<span class="src">Source : ${srcHTML(b)}</span>`}`;
+ const v0=num($('#va0').value),v1=num($('#va1').value),vm=num($('#vam').value),t=num($('#vat').value);
+ const r=$('#vres');vscale(v0,vm,v1,b);
+ if(!isFinite(v0)||!isFinite(v1)||!isFinite(t)){r.className='vres';r.innerHTML='<p>Entre le vide atteint, la durée et la lecture de fin.</p>';return}
+ const fails=[],warns=[],rise=v1-v0,pm=num($('#vap').value);
+ if(b.pump&&isFinite(pm)&&pm<b.pump)fails.push(`Pompage de ${fm(pm)} min : ce manuel exige au moins ${dur(b.pump)} de pompage avant le test.`);
+ if(b.norise&&rise>50)fails.push(`La jauge a remonté de ${fm(rise)} µ : ce manuel exige qu\'elle ne remonte pas pendant le test (l\'app tolère 50 µ d\'écart de lecture).`);
+
+ if(b.t&&v0>b.t)fails.push(`Vide de départ ${fm(v0)} µ : il faut descendre à ${fm(b.t)} µ ou moins avant d'isoler.`);
+ if(b.lim&&v1>b.lim)fails.push(`Fin du test à ${fm(v1)} µ : la limite est ${fm(b.lim)} µ.`);
+ if(b.rise&&rise>b.rise)fails.push(`Remontée de ${fm(rise)} µ : le maximum est ${b.rise} µ.`);
+ if(b.min&&t<b.min)warns.push(`Le test a duré ${dur(t)} ; ce critère demande ${dur(b.min)}.`);
+ // tendance
+ let trend='';
+ if(isFinite(vm)&&vm>=v0&&v1>=vm){const a=vm-v0,c=v1-vm;
+  if(rise<=50)trend='Le vide est resté presque stable : système sec et étanche.';
+  else if(c<a*0.5)trend='slow';
+  else trend='steady';}
+ else if(v1>5000)trend='Remontée au-dessus de 5000 µ : souvent signe de fuite, surtout si elle continue vers la pression atmosphérique.';
+ else if(v1>1000)trend='Entre 1000 et 5000 µ : souvent de l\'humidité qui reste. Laisse tirer plus longtemps et refais le test.';
+ const st0=b.stable&&isFinite(vm)&&rise>50&&(v1-vm)>=(vm-v0)*0.5;
+ if(st0)fails.push('Le critère demande un vide stable, mais la pression monte encore.');
+ if(trend==='steady'&&!fails.length)warns.push('La pression monte encore au même rythme : prolonge le test pour écarter une petite fuite.');
+ const cls=fails.length?'fail':warns.length?'warn':'pass';
+ if(trend==='slow')trend=fails.length?'La remontée ralentit et se stabilise : ça ressemble à de l\'humidité. Continue de tirer le vide (ou fais une triple évacuation).':'La remontée ralentit et se stabilise sous la limite : comportement normal d\'un système sec.';
+ if(trend==='steady')trend=fails.length?'La remontée continue au même rythme : ça ressemble à une fuite. Refais un test d\'azote.':'';
+ const h=fails.length?'Test échoué':warns.length?'À confirmer':'Test réussi';
+ r.className='vres '+cls;
+ r.innerHTML=`<h3>${h}</h3>${b.triple?'<p><b>Rappel :</b> ce résultat ne vaut que si la triple évacuation (4000 → 1500 → 500 µ) a été faite.</p>':''}<p>Remontée : <b>${fm(rise)} µ</b> en ${fm(t)} min${t>0?` (≈ ${fm(rise/t)} µ/min)`:''}.</p>${fails.length||warns.length?`<ul>${[...fails,...warns].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${trend?`<p>${trend}</p>`:''}`;
+}
+function vscale(v0,vm,v1,b){
+ const s=$('#vsc'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const lo=Math.log10(20),hi=Math.log10(760000),T=12,B=12,X=W<420?62:76;
+ const Y=v=>T+(H-T-B)*(Math.log10(Math.max(20,Math.min(v,760000)))-lo)/(hi-lo);
+ const bands=[[20,500,'var(--ok)','Vide profond'],[500,1000,'#d9a520','Acceptable'],[1000,5000,'var(--cu)','Humidité probable'],[5000,760000,'var(--hi)','Fuite / pas de vide']];
+ let g=bands.map(([a,c,col,l])=>`<rect x="${X}" y="${Y(a).toFixed(1)}" width="18" height="${(Y(c)-Y(a)).toFixed(1)}" fill="${col}" opacity=".8"/><text x="${X+28}" y="${((Y(a)+Y(c))/2+4).toFixed(1)}" font-size="12.5" fill="var(--mute)">${l}</text>`).join('');
+ [50,100,250,500,1000,2500,5000,25000,100000,760000].forEach(v=>{g+=`<line x1="${X-6}" x2="${X}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--mute)"/><text x="${X-10}" y="${(Y(v)+4).toFixed(1)}" font-size="12" text-anchor="end" fill="var(--mute)">${v>=1000?(v===760000?'atm':v/1000+' k'):v}</text>`});
+ const lims=[[b.t,'cible'],[b.lim,'limite']].filter(x=>x[0]);
+ lims.forEach(([v,l])=>{g+=`<line x1="${X-2}" x2="${W-6}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--vio)" stroke-dasharray="5 4"/><text x="${W-8}" y="${(Y(v)-4).toFixed(1)}" font-size="12" text-anchor="end" fill="var(--vio)" font-weight="600">${l} ${fm(v)}</text>`});
+ const pts=[[v0,'départ'],[vm,'mi-temps'],[v1,'fin']].filter(p=>isFinite(p[0]));
+ const PC=['#1560d4','#8a96a3','#0b1a2b'];
+ [[v0,'Départ',0],[vm,'Mi-temps',1],[v1,'Fin',2]].forEach(([v,l,i])=>{if(isFinite(v))g+=`<circle cx="${X+9}" cy="${Y(v).toFixed(1)}" r="${i===2?8:6}" fill="${PC[i]}" stroke="#fff" stroke-width="2.5"/>`});
+ $('#vleg').innerHTML=[[v0,'Départ',0],[vm,'Mi-temps',1],[v1,'Fin',2]].filter(p=>isFinite(p[0])).map(([v,l,i])=>`<span><i style="background:${PC[i]}"></i>${l} : <b>${fm(v)} µ</b></span>`).join('');
+ s.innerHTML=g;
+}
+const vro=new ResizeObserver(()=>vac());vro.observe($('#vsc'));
+$('#vbrand').addEventListener('change',e=>{st.vbn=e.target.value;save();vac()});
+['va0','va1','vam','vat','vap'].forEach(id=>$('#'+id).addEventListener('input',vac));
+// ---------- état / unités ----------
+function reunit(kind,nv){
+ if(kind==='T'&&nv!==st.T){const old=st.T;['st','lt','qt','ra','sa','ea','oa'].filter(id=>$('#'+id)).forEach(id=>{const v=num($('#'+id).value);if(isFinite(v)){const c=toC(v);st.T=nv;$('#'+id).value=fmt(fromC(c),1).replace(/,0$/,'');st.T=old}});st.T=nv}
+ if(kind==='P'&&nv!==st.P){const old=st.P;['sp','lp','qp'].forEach(id=>{const v=num($('#'+id).value);if(isFinite(v)){const a=toAbs(v);st.P=nv;$('#'+id).value=fmt(fromAbs(a),PD[nv]).replace(/,0+$/,'');st.P=old}});st.P=nv}
+}
+function labels(){
+ $$('.tu').forEach(e=>e.textContent=tu());$$('.pu').forEach(e=>e.textContent=PL[st.P]);
+ $$('#uT button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.T));
+ $$('#uP button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.P));
+ $$('.chip').forEach(b=>b.setAttribute('aria-checked',b.dataset.r===st.ref));
+ $$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===st.tab));
+ $$('.pane').forEach(p=>p.hidden=p.id!=='p-'+st.tab);
+ const cv=st.tab==='cv'||st.tab==='vac';$('#hctl').hidden=cv;if(cv)closeSheets();
+ $('#refLab').textContent=st.ref.replace(' (propane)','');$('#unitLab').textContent=tu()+' · '+PL[st.P];
+}
+function all(){labels();sevUI();calcSH();calcPT();tdCalc();vac();save()}
+$('#chips').innerHTML=Object.keys(D).map(k=>{const s=SAFE[k]||'A1';return`<button class="chip" role="radio" data-r="${k}">${k.replace(' (propane)','')}<small class="${s.toLowerCase()}">${s}</small></button>`}).join('');
+if(st.T!=='F'){const s=st.T;st.T='F';reunit('T',s)}
+if(st.P!=='psi'){const s=st.P;st.P='psi';reunit('P',s)}
+function closeSheets(){['refSheet','unitSheet'].forEach(id=>$('#'+id).hidden=true);$('#refBtn').setAttribute('aria-expanded','false');$('#unitBtn').setAttribute('aria-expanded','false')}
+function toggleSheet(id,btn){const open=$('#'+id).hidden;closeSheets();if(open){$('#'+id).hidden=false;btn.setAttribute('aria-expanded','true')}}
+$('#refBtn').addEventListener('click',e=>toggleSheet('refSheet',e.currentTarget));
+$('#unitBtn').addEventListener('click',e=>toggleSheet('unitSheet',e.currentTarget));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.ref=b.dataset.r;closeSheets();all()}});
+$('#uT').addEventListener('click',e=>{const b=e.target.closest('button');if(b){reunit('T',b.dataset.v);all()}});
+$('#uP').addEventListener('click',e=>{const b=e.target.closest('button');if(b){reunit('P',b.dataset.v);all()}});
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{st.tab=b.dataset.t;all()}));
+['sp','st','lp','lt'].forEach(id=>$('#'+id).addEventListener('input',()=>{calcSH();tdCalc()}));
+['qt','qp'].forEach(id=>$('#'+id).addEventListener('input',calcPT));
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const inp=$('#'+b.dataset.s),isP=['sp','lp','qp'].includes(b.dataset.s),stp=isP?PS[st.P]:1,v=num(inp.value);
+ const nv=(isFinite(v)?v:0)+stp*(+b.dataset.d);inp.value=fmt(nv,isP?PD[st.P]:1).replace(/,0+$/,'');inp.dispatchEvent(new Event('input'))});
+tdBuild();all();
+}
+</script>
+</body>
+</html>
