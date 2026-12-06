@@ -793,7 +793,7 @@ $('#vbrand').value=st.vbn;
 const fm=x=>Math.round(x).toLocaleString('fr-CA');
 const dur=m=>m>=60?String(+(m/60).toFixed(1)).replace('.',',')+' h':fm(m)+' min';
 const srcHTML=b=>b.srcs.length?b.srcs.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('<br>'):'Manuel non trouvé en ligne';
-$('#btb').innerHTML=VB.map(b=>`<tr class="${b.nf?'nf':''}"><td>${b.n}</td><td data-l="Vide à atteindre">${b.nf?'—':b.t?`≤ ${fm(b.t)} µ`:'—'}</td><td data-l="Test de remontée">${b.nf?'En bas de 500 µ (non trouvé)':[b.triple?'triple évac.':'',b.pump?`pompage ≥ ${dur(b.pump)}`:'',b.lim?`≤ ${fm(b.lim)} µ`:'',b.rise?`remontée ≤ ${b.rise} µ`:'',b.min?`pendant ${dur(b.min)}`:''].filter(Boolean).join(' · ')}</td><td data-l="Source">${srcHTML(b)}</td></tr>`).join('');
+$('#btb').innerHTML=VB.map(b=>`<tr class="${b.nf?'nf':''}"><td>${b.n}</td><td data-l="Vide à atteindre">${b.nf?'—':b.t?`≤ ${fm(b.t)} microns`:'—'}</td><td data-l="Test de remontée">${b.nf?'En bas de 500 microns (non trouvé)':[b.triple?'triple évac.':'',b.pump?`pompage ≥ ${dur(b.pump)}`:'',b.lim?`≤ ${fm(b.lim)} microns`:'',b.rise?`remontée ≤ ${b.rise} microns`:'',b.min?`pendant ${dur(b.min)}`:''].filter(Boolean).join(' · ')}</td><td data-l="Source">${srcHTML(b)}</td></tr>`).join('');
 function vac(){
  const b=curVB();
  $('#vpw').hidden=!b.pump;
@@ -805,9 +805,9 @@ function vac(){
  const fails=[],warns=[],rise=v1-v0,pm=num($('#vap').value)*(st.du.vap==='h'?60:1);
  if(b.pump&&isFinite(pm)&&pm<b.pump)fails.push(`Pompage de ${fm(pm)} min : ce manuel exige au moins ${dur(b.pump)} de pompage avant le test.`);
 
- if(b.t&&v0>b.t)fails.push(`Vide de départ ${fm(v0)} µ : il faut descendre à ${fm(b.t)} µ ou moins avant d'isoler.`);
- if(b.lim&&v1>b.lim)fails.push(`Fin du test à ${fm(v1)} µ : la limite est ${fm(b.lim)} µ.`);
- if(b.rise&&rise>b.rise)fails.push(`Remontée de ${fm(rise)} µ : le maximum est ${b.rise} µ.`);
+ if(b.t&&v0>b.t)fails.push(`Vide de départ ${fm(v0)} microns : il faut descendre à ${fm(b.t)} microns ou moins avant d'isoler.`);
+ if(b.lim&&v1>b.lim)fails.push(`Fin du test à ${fm(v1)} microns : la limite est ${fm(b.lim)} microns.`);
+ if(b.rise&&rise>b.rise)fails.push(`Remontée de ${fm(rise)} microns : le maximum est ${b.rise} microns.`);
  if(b.min&&t<b.min)warns.push(`Le test a duré ${dur(t)} ; ce critère demande ${dur(b.min)}.`);
  // tendance
  let trend='';
@@ -815,14 +815,14 @@ function vac(){
   if(rise<=50)trend='Le vide est resté presque stable : système sec et étanche.';
   else if(c<a*0.5)trend='slow';
   else trend='steady';}
- else if(v1>5000)trend='Remontée au-dessus de 5000 µ : souvent signe de fuite, surtout si elle continue vers la pression atmosphérique.';
- else if(v1>1000)trend='Entre 1000 et 5000 µ : souvent de l\'humidité qui reste. Laisse tirer plus longtemps et refais le test.';
+ else if(v1>5000)trend='Remontée au-dessus de 5000 microns : souvent signe de fuite, surtout si elle continue vers la pression atmosphérique.';
+ else if(v1>1000)trend='Entre 1000 et 5000 microns : souvent de l\'humidité qui reste. Laisse tirer plus longtemps et refais le test.';
  const cls=fails.length?'fail':warns.length?'warn':'pass';
  if(trend==='slow')trend=fails.length?'La remontée ralentit et se stabilise : ça ressemble à de l\'humidité. Continue de tirer le vide (ou fais une triple évacuation).':'La remontée ralentit et se stabilise sous la limite : comportement normal d\'un système sec.';
  if(trend==='steady')trend=fails.length?'La remontée continue au même rythme : ça ressemble à une fuite. Refais un test d\'azote.':'La pression monte encore au même rythme, mais reste sous la limite du fabricant.';
  const h=fails.length?'Test échoué':warns.length?'À confirmer':'Test réussi';
  r.className='vres '+cls;
- r.innerHTML=`<h3>${h}</h3>${b.triple?'<p><b>Rappel :</b> ce résultat ne vaut que si la triple évacuation (4000 → 1500 → 500 µ) a été faite.</p>':''}<p>Remontée : <b>${fm(rise)} µ</b> en ${dur(t)}${t>0?(t>=120?` (≈ ${fm(rise/t*60)} µ/h)`:` (≈ ${fm(rise/t)} µ/min)`):''}.</p>${fails.length||warns.length?`<ul>${[...fails,...warns].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${trend?`<p>${trend}</p>`:''}`;
+ r.innerHTML=`<h3>${h}</h3>${b.triple?'<p><b>Rappel :</b> ce résultat ne vaut que si la triple évacuation (4000 → 1500 → 500 microns) a été faite.</p>':''}<p>Remontée : <b>${fm(rise)} microns</b> en ${dur(t)}${t>0?(t>=120?` (≈ ${fm(rise/t*60)} microns/h)`:` (≈ ${fm(rise/t)} microns/min)`):''}.</p>${fails.length||warns.length?`<ul>${[...fails,...warns].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${trend?`<p>${trend}</p>`:''}`;
 }
 function vscale(v0,vm,v1,b){
  const s=$('#vsc'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -836,7 +836,7 @@ function vscale(v0,vm,v1,b){
  const pts=[[v0,'départ'],[vm,'mi-temps'],[v1,'fin']].filter(p=>isFinite(p[0]));
  const PC=['#1560d4','#8a96a3','#0b1a2b'];
  [[v0,'Départ',0],[vm,'Mi-temps',1],[v1,'Fin',2]].forEach(([v,l,i])=>{if(isFinite(v))g+=`<circle cx="${X+9}" cy="${Y(v).toFixed(1)}" r="${i===2?8:6}" fill="${PC[i]}" stroke="#fff" stroke-width="2.5"/>`});
- $('#vleg').innerHTML=[[v0,'Départ',0],[vm,'Mi-temps',1],[v1,'Fin',2]].filter(p=>isFinite(p[0])).map(([v,l,i])=>`<span><i style="background:${PC[i]}"></i>${l} : <b>${fm(v)} µ</b></span>`).join('');
+ $('#vleg').innerHTML=[[v0,'Départ',0],[vm,'Mi-temps',1],[v1,'Fin',2]].filter(p=>isFinite(p[0])).map(([v,l,i])=>`<span><i style="background:${PC[i]}"></i>${l} : <b>${fm(v)} microns</b></span>`).join('');
  s.innerHTML=g;
 }
 st.du=st.du||{vat:'min',vap:'min'};
@@ -1008,7 +1008,7 @@ function ntRender(){
  const q=$('#nsearch').value.trim().toLowerCase();
  const list=NT.filter(n=>st.pj===''||(st.pj==='_none'?!pjName(n.pj):n.pj===st.pj)).filter(n=>!q||F.some(k=>String(n[k]||'').toLowerCase().includes(q))||pjName(n.pj).toLowerCase().includes(q)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.t-a.t);
  $('#ncount').textContent=list.length;pjUI();
- $('#nlist').innerHTML=list.length?list.map(n=>`<div class="nti ${n.r||''}"><h3>Logement ${esc(n.log)} <small>${esc(n.date)}</small>${st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:''}</h3><div class="kv">${n.p?`<span>Azote : <b>${esc(n.p)} psig</b></span>`:''}${n.d?`<span>Durée : <b>${esc(n.d)}</b></span>`:''}${n.r?`<span><b style="color:${n.r==='ok'?'var(--ok)':'var(--hi)'}">${n.r==='ok'?'Tient la pression':'Baisse / fuite'}</b></span>`:''}${n.v?`<span>Vide : <b>${esc(n.v)} µ</b></span>`:''}</div>${n.n?`<p>${esc(n.n)}</p>`:''}<div class="act">${ntDel===n.id?`<span class="nconf">Supprimer cette note ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button>`:`<button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button>`}</div></div>`).join(''):`<div class="nempty">${NT.length?'Aucune note ne correspond.':'Aucune note pour l\'instant.'}</div>`;
+ $('#nlist').innerHTML=list.length?list.map(n=>`<div class="nti ${n.r||''}"><h3>Logement ${esc(n.log)} <small>${esc(n.date)}</small>${st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:''}</h3><div class="kv">${n.p?`<span>Azote : <b>${esc(n.p)} psig</b></span>`:''}${n.d?`<span>Durée : <b>${esc(n.d)}</b></span>`:''}${n.r?`<span><b style="color:${n.r==='ok'?'var(--ok)':'var(--hi)'}">${n.r==='ok'?'Tient la pression':'Baisse / fuite'}</b></span>`:''}${n.v?`<span>Vide : <b>${esc(n.v)} microns</b></span>`:''}</div>${n.n?`<p>${esc(n.n)}</p>`:''}<div class="act">${ntDel===n.id?`<span class="nconf">Supprimer cette note ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button>`:`<button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button>`}</div></div>`).join(''):`<div class="nempty">${NT.length?'Aucune note ne correspond.':'Aucune note pour l\'instant.'}</div>`;
 }
 $('#nf').addEventListener('submit',e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$('#n_'+k).value.trim());o.pj=$('#n_pj').value;if(!o.log){$('#n_log').focus();return}
  if(ntDup()){$('#n_log').focus();return}
