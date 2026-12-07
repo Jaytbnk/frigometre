@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#071120">
 <title>FrigoMètre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
 <style>
 /* VOICE: outil de chantier soigné, lisible au soleil comme au sous-sol
    IDEA: un manifold — cadran bleu basse pression, cadran rouge haute pression, raccords cuivre
@@ -16,8 +16,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0d1116);--card:light-dark(#fff,#161c23);--ink:light-dark(#0b1a2b,#e8eff6);--mute:light-dark(#5b6c7d,#8fa3b6);--line:light-dark(#dde2e7,#262e38);--soft:light-dark(#f4f6f8,#11161c);--lo:light-dark(#1560d4,#5ea4ff);--hi:light-dark(#cc2f22,#ff6f62);--cu:light-dark(#0a7f8f,#35c9db);--ok:light-dark(#178a50,#4fd193);--face:light-dark(#fbfdff,#eef3f8);--sh:0 1px 2px rgba(11,26,43,.06),0 8px 24px -12px rgba(11,26,43,.25)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,.tab,.chip,.u button,.out{font-family:"Barlow Condensed",Barlow,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.tab,.chip,.u button,.out{font-family:Figtree,sans-serif}
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,14px)}
 input,select,button{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -27,7 +27,7 @@ html{-webkit-text-size-adjust:100%}
 details.more{margin-top:14px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 details.more.box{background:var(--card);border-radius:20px;box-shadow:var(--sh)}
 details.more>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;font-weight:600;cursor:pointer}
-details.more.box>summary{font:700 21px "Barlow Condensed",sans-serif;min-height:56px}
+details.more.box>summary{font:700 18px Figtree,sans-serif;min-height:56px}
 details>summary::-webkit-details-marker{display:none}
 details.more>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;flex:none}
 details.more[open]>summary::after{transform:rotate(-135deg)}
@@ -44,7 +44,7 @@ header .wrap{position:relative}
 .top{display:flex;align-items:center;gap:12px;padding:12px 0}
 .ttl{flex:1;min-width:0}
 .hctl{display:flex;gap:8px;flex:none}
-.pill{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;border:0;background:#35c9db;color:#042a30;font:700 19px "Barlow Condensed",sans-serif;white-space:nowrap}
+.pill{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;border:0;background:#35c9db;color:#042a30;font:700 16px Figtree,sans-serif;white-space:nowrap}
 .pill.ghost{background:rgba(255,255,255,.08);color:#dbe3ea;border:1px solid rgba(255,255,255,.16);font-size:17px}
 .pill .car{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
 .pill[aria-expanded=true] .car{transform:rotate(-135deg)}
@@ -59,7 +59,7 @@ h1 span{color:#35c9db}
 @media(max-width:720px){.chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.chip{font-size:16px!important;padding:4px 4px!important;min-height:42px!important;gap:4px!important;letter-spacing:-.2px}.chip small{font-size:9.5px!important;padding:1px 4px!important}}
 .chips::-webkit-scrollbar{display:none}
 .chip{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#dbe6f0;font-size:19px;font-weight:600;transition:background .2s,border-color .2s}
-.chip small{font:600 11px Barlow,sans-serif;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.12);color:#c6d5e3}
+.chip small{font:600 11px Figtree,sans-serif;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.12);color:#c6d5e3}
 .chip small.a2l{background:#f2d64b;color:#3a2f00}.chip small.a3{background:#ff7a59;color:#3b0d00}.chip small.b2l{background:#c79bff;color:#2a0b4d}
 .chip[aria-checked=true]{background:#35c9db;border-color:#35c9db;color:#042a30}
 .chip[aria-checked=true] small{background:rgba(0,0,0,.14);color:#042a30}
@@ -130,7 +130,7 @@ main.wrap{padding-top:22px;padding-bottom:44px}
 .lab{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:0 0 5px;min-height:2.6em;display:flex;align-items:flex-end;line-height:1.25}
 .fld{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);overflow:hidden;transition:border-color .2s}
 .fld:focus-within{border-color:var(--c,var(--cu))}
-.fld input{flex:1;width:100%;min-height:50px;border:0;background:transparent;padding:0 4px 0 12px;font:600 20px Barlow,sans-serif;font-variant-numeric:tabular-nums;outline:none}
+.fld input{flex:1;width:100%;min-height:50px;border:0;background:transparent;padding:0 4px 0 12px;font:600 20px Figtree,sans-serif;font-variant-numeric:tabular-nums;outline:none}
 .fld .suf{align-self:center;padding:0 8px 0 2px;font-size:14px;color:var(--mute);white-space:nowrap}
 .fld button{flex:none;width:40px;border:0;border-left:1px solid var(--line);background:transparent;font-size:22px;font-weight:600;color:var(--mute)}
 .fld button:active{background:var(--line)}
@@ -144,7 +144,7 @@ main.wrap{padding-top:22px;padding-bottom:44px}
 .tips[open]>summary::after{transform:rotate(-135deg)}
 .tips .cnt{margin-left:auto;font-size:13px;font-weight:600;color:var(--c)}
 .tips[open]>summary{margin-bottom:6px}
-.tips h3{display:flex;align-items:center;gap:8px;margin:0;font:700 17px "Barlow Condensed",sans-serif;color:var(--c)}
+.tips h3{display:flex;align-items:center;gap:8px;margin:0;font:700 14px Figtree,sans-serif;color:var(--c)}
 .tips h3 svg{width:19px;height:19px;flex:none}
 .tips p{margin:0 0 8px;font-size:14.5px}
 .tips ul{list-style:none;margin:0;padding:0}
@@ -154,10 +154,10 @@ main.wrap{padding-top:22px;padding-bottom:44px}
 .note{font-size:14px;color:var(--mute);margin:20px 0 0;max-width:72ch}
 </style>
 <style>
-.tbar{display:flex;align-items:center;gap:12px;margin:0 0 12px}.tbar[hidden]{display:none}.tbar .back{padding:0}.tbar b{font:700 24px "Barlow Condensed",sans-serif}
+.tbar{display:flex;align-items:center;gap:12px;margin:0 0 12px}.tbar[hidden]{display:none}.tbar .back{padding:0}.tbar b{font:700 20px Figtree,sans-serif}
 .subnav{display:flex;gap:6px;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
 .subnav[hidden]{display:none}
-.subnav button{flex:1 1 0;min-height:42px;border:0;border-radius:10px;background:transparent;font:700 17px "Barlow Condensed",sans-serif;color:var(--mute)}
+.subnav button{flex:1 1 0;min-height:42px;border:0;border-radius:10px;background:transparent;font:700 14px Figtree,sans-serif;color:var(--mute)}
 .subnav button[aria-pressed=true]{background:var(--cu);color:#fff}
 </style>
 <main class="wrap">
@@ -209,7 +209,7 @@ main.wrap{padding-top:22px;padding-bottom:44px}
   .combo{display:flex;gap:16px;align-items:center;margin-top:18px;padding:16px 18px;border-radius:20px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--cu);box-shadow:var(--sh)}
   .combo.ok{border-left-color:var(--ok)}
   .combo[hidden]{display:none}
-  .combo h3{margin:0;font:700 22px/1.15 "Barlow Condensed",sans-serif}
+  .combo h3{margin:0;font:700 18px/1.15 Figtree,sans-serif}
   .combo p{margin:4px 0 0;font-size:14.5px;color:var(--mute)}
   .combo .ck{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--cu)}
   .combo.ok .ck{color:var(--ok)}
@@ -225,10 +225,10 @@ main.wrap{padding-top:22px;padding-bottom:44px}
   .seg button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
   .tdi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
   @media(max-width:560px){.tdi{grid-template-columns:minmax(0,1fr)}}
-  .ro{min-height:50px;display:flex;align-items:center;padding:0 12px;border-radius:12px;background:var(--soft);border:1.5px dashed var(--line);font:600 20px Barlow,sans-serif;font-variant-numeric:tabular-nums}
+  .ro{min-height:50px;display:flex;align-items:center;padding:0 12px;border-radius:12px;background:var(--soft);border:1.5px dashed var(--line);font:600 20px Figtree,sans-serif;font-variant-numeric:tabular-nums}
   .ro small{font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
   .tdout{text-align:center}
-  .tdbig{font:700 clamp(54px,12vw,76px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+  .tdbig{font:800 clamp(46px,10vw,64px)/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}
   .tdbig small{font-size:.38em;color:var(--mute)}
   .meter{position:relative;height:14px;border-radius:99px;background:var(--line);margin:16px 4px 6px}
   .meter i{position:absolute;top:0;bottom:0;border-radius:99px;background:color-mix(in srgb,var(--ok) 70%,transparent)}
@@ -259,7 +259,7 @@ main.wrap{padding-top:22px;padding-bottom:44px}
 .look h2{margin-bottom:10px!important}
 .out{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:32px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
 .out div{white-space:nowrap}
-.out small{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);margin-top:2px}
+.out small{display:block;font:500 13px Figtree,sans-serif;color:var(--mute);margin-top:2px}
 .out .l{color:var(--hi)}.out .v{color:var(--lo)}
 .fig{position:relative;min-height:240px;margin:0}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -273,7 +273,7 @@ tr.z td{background:color-mix(in srgb,var(--cu) 18%,var(--card));font-weight:700}
 details a{color:var(--cu)}
 </style>
 <style>
-.hrsel{width:100%;min-height:50px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:600 17px Barlow,sans-serif;margin-bottom:6px}
+.hrsel{width:100%;min-height:50px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:600 17px Figtree,sans-serif;margin-bottom:6px}
 .hrz{font-size:14px;color:var(--mute);margin:4px 0 0}
 .hrz a{color:var(--cu)}
 </style>
@@ -282,7 +282,7 @@ details a{color:var(--cu)}
 .tile{display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:20px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh);min-height:84px}
 .tile .ic{width:48px;height:48px;border-radius:14px}
 .tile .ic svg{width:26px;height:26px}
-.tile b{display:block;font:700 21px "Barlow Condensed",sans-serif}
+.tile b{display:block;font:700 18px Figtree,sans-serif}
 .tile span.d{display:block;font-size:14px;color:var(--mute)}
 .back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--cu);font-weight:600;font-size:16px;padding:4px 0 12px;min-height:40px}
 .tstat{max-width:640px}
@@ -290,11 +290,11 @@ details a{color:var(--cu)}
 .wire{display:grid;grid-template-columns:auto 52px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--soft);border:1.5px solid transparent;transition:border-color .2s,background .2s}
 .wire.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
 .wire .sw{width:42px;height:12px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
-.wire .tm{font:700 22px "Barlow Condensed",sans-serif;text-align:center;border-radius:8px;background:var(--card);border:1px solid var(--line);padding:2px 0}
+.wire .tm{font:700 18px Figtree,sans-serif;text-align:center;border-radius:8px;background:var(--card);border:1px solid var(--line);padding:2px 0}
 .wire .fn b{display:block;font-size:15px}
 .wire .fn span{font-size:13.5px;color:var(--mute)}
 .wire .v24{font-size:12px;font-weight:700;color:var(--ok);margin-left:6px;white-space:nowrap}
-.thsel{width:100%;min-height:50px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:600 17px Barlow,sans-serif}
+.thsel{width:100%;min-height:50px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:600 17px Figtree,sans-serif}
 .modes{margin:14px 0 4px}
 .tnote{font-size:14px;color:var(--mute);margin:12px 0 0}
 .warnb{margin-top:12px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--hi) 9%,var(--card));border:1px solid color-mix(in srgb,var(--hi) 30%,transparent);font-size:14.5px}
@@ -317,7 +317,7 @@ details a{color:var(--cu)}
   @keyframes flow{to{stroke-dashoffset:-14}}
   .rstat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
   .rstat div{padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14.5px}
-  .rstat b{display:block;font:700 18px "Barlow Condensed",sans-serif}
+  .rstat b{display:block;font:700 15px Figtree,sans-serif}
   .rstat .on b{color:var(--ok)}.rstat .off b{color:var(--mute)}
   .ralert{margin-top:10px;padding:11px 13px;border-radius:12px;font-weight:600;font-size:15px}
   .ralert.bad{background:color-mix(in srgb,var(--hi) 12%,var(--card));color:var(--hi)}
@@ -342,13 +342,13 @@ details a{color:var(--cu)}
 <style>
 .tqg{display:grid;gap:10px;margin-top:12px}
 .tqr{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--soft)}
-.tqr .sz{font:700 26px "Barlow Condensed",sans-serif}
-.tqr .sz small{display:block;font:500 12px Barlow,sans-serif;color:var(--mute)}
-.tqr .rg{font:700 26px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tqr .sz{font:700 22px Figtree,sans-serif}
+.tqr .sz small{display:block;font:500 12px Figtree,sans-serif;color:var(--mute)}
+.tqr .rg{font:700 22px Figtree,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tqr .rg small{font-size:.6em;color:var(--mute);font-weight:600}
 .tqr .nm{font-size:13px;color:var(--mute)}
 .tqr .mid{text-align:right;font-size:12.5px;color:var(--mute);line-height:1.2}
-.tqr .mid b{display:block;font:700 20px "Barlow Condensed",sans-serif;color:var(--ok)}
+.tqr .mid b{display:block;font:700 17px Figtree,sans-serif;color:var(--ok)}
 .tqr.na{opacity:.55}
 </style>
  <section class="pane" id="p-chg" hidden>
@@ -393,7 +393,7 @@ details a{color:var(--cu)}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .cgrid .full{grid-column:1/-1}
 .cgres{margin-top:16px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--cu) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--cu) 35%,transparent)}
-.cgres b{display:block;font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--cu)}
+.cgres b{display:block;font:700 34px/1 Figtree,sans-serif;color:var(--cu)}
 .cgres span{font-size:15px;color:var(--mute)}
 .phs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
 .pht{flex:none;width:72px;height:72px;border-radius:10px;border:1.5px solid var(--line);padding:0;overflow:hidden;background:var(--soft);display:grid;place-items:center;font-size:11px;color:var(--mute);text-align:center;line-height:1.1}
@@ -420,7 +420,7 @@ details a{color:var(--cu)}
 .nform .full{grid-column:1/-1}
 @media(max-width:560px){.nform{grid-template-columns:minmax(0,1fr)}}
 .nform .lab{min-height:0!important}
-.nin{width:100%;min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:500 17px Barlow,sans-serif}
+.nin{width:100%;min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:500 17px Figtree,sans-serif}
 textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 .nbtns[hidden],.vform[hidden]{display:none!important}
 .nbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -430,14 +430,14 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 .nlist{display:grid;gap:10px;margin-top:14px}
 .nti{padding:12px 14px;border-radius:14px;background:var(--soft);border-left:5px solid var(--line)}
 .nti.ok{border-left-color:var(--ok)}.nti.bad{border-left-color:var(--hi)}
-.nti h3{margin:0;font:700 21px "Barlow Condensed",sans-serif;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.nti h3 small{font:500 13px Barlow,sans-serif;color:var(--mute)}
+.nti h3{margin:0;font:700 18px Figtree,sans-serif;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.nti h3 small{font:500 13px Figtree,sans-serif;color:var(--mute)}
 .nti .kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px;margin-top:4px}
 .nti .kv b{font-variant-numeric:tabular-nums}
 .nti p{margin:6px 0 0;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .nti .act{display:flex;gap:6px;margin-top:8px}
 .nti .act button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
-.pjt{display:inline-block;font:600 12.5px Barlow,sans-serif;color:var(--vio);background:color-mix(in srgb,var(--vio) 12%,transparent);padding:2px 8px;border-radius:999px}
+.pjt{display:inline-block;font:600 12.5px Figtree,sans-serif;color:var(--vio);background:color-mix(in srgb,var(--vio) 12%,transparent);padding:2px 8px;border-radius:999px}
 .nempty{text-align:center;color:var(--mute);padding:20px 0}
 .nwarn{font-size:13.5px;color:var(--mute);margin:10px 0 0}
 .nconf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--hi)}
@@ -459,8 +459,8 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   <style>
   .ntop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .ntop select{flex:1 1 200px}
-  .ngrp{margin:20px 0 8px;font:700 19px "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}
-  .ngrp .cnt{font:700 13px Barlow,sans-serif;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--ink)}
+  .ngrp{margin:20px 0 8px;font:700 16px Figtree,sans-serif;display:flex;align-items:center;gap:8px}
+  .ngrp .cnt{font:700 13px Figtree,sans-serif;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--ink)}
   .fchips{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
 .fchips::-webkit-scrollbar{display:none}
 .fchips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14.5px;white-space:nowrap}
@@ -471,7 +471,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 .ck{font-size:13.5px!important}.ck small{font-size:11.5px!important;margin-top:0!important}
 .trow{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 12px;margin-top:6px;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--vio);background:var(--card);text-align:left;color:inherit}
 .trow.s1{border-left-color:var(--cu)}.trow.s2{border-left-color:var(--lo)}.trow.s3{border-left-color:var(--ok)}.trow.s4{border-left-color:var(--st4)}.trow.bad{border-left-color:var(--hi)}
-.trow>b{font:700 22px/1 "Barlow Condensed",sans-serif;min-width:48px}
+.trow>b{font:700 18px/1 Figtree,sans-serif;min-width:48px}
 .trow .tsub{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow .spill{margin-left:0;font-size:12px;padding:3px 8px}
 .dots{display:flex;gap:3px;flex:none}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--vio)}
@@ -487,7 +487,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 .ck.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
 .ck.on .bx{background:var(--ok);border-color:var(--ok)}
 .th{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px}
-.th h3{margin:0;font:700 30px/1 "Barlow Condensed",sans-serif}
+.th h3{margin:0;font:700 25px/1 Figtree,sans-serif}
 .flo{font-size:14px;color:var(--mute);font-weight:600}
 .spill{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
 .sp0{background:color-mix(in srgb,var(--vio) 14%,transparent);color:var(--vio)}
@@ -502,10 +502,10 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 .tcard.s0{border-left-color:var(--vio)}.tcard.s1{border-left-color:var(--cu)}.tcard.s2{border-left-color:var(--lo)}
 .tcard{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);border-left:6px solid var(--cu);margin-bottom:10px}
   .tcard.ok{border-left-color:var(--ok)}.tcard.bad{border-left-color:var(--hi)}
-  .tcard h3{margin:0;font:700 23px "Barlow Condensed",sans-serif;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+  .tcard h3{margin:0;font:700 19px Figtree,sans-serif;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
   .steps{display:grid;gap:6px;margin-top:8px}
   .step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:14.5px;align-items:start}
-  .step i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px Barlow,sans-serif;font-style:normal;color:#fff;background:var(--mute)}
+  .step i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px Figtree,sans-serif;font-style:normal;color:#fff;background:var(--mute)}
   .step.s0 i{background:var(--vio)}.step.s1 i{background:var(--lo)}.step.s2 i{background:var(--cu)}.tcard.ok .step.s2 i{background:var(--ok)}.tcard.bad .step.s2 i{background:var(--hi)}
   .step b{font-variant-numeric:tabular-nums}
   .step .sub{color:var(--mute);font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -522,6 +522,21 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   .rbtns .btn{flex:1 1 140px}
   .btn.okb{background:var(--ok);border-color:var(--ok);color:#fff}.btn.badb{background:var(--hi);border-color:var(--hi);color:#fff}
   </style>
+  <div style="max-width:720px">
+   <details class="more teamd" id="teamd"><summary><i class="tdot" id="tdot"></i><b id="tsumn">Mémoire d'équipe</b><span class="tsync" id="nsync"></span></summary><div class="in">
+    <p class="tnote" style="margin:0 0 10px">Ton prénom : <b id="moiw">—</b> <button type="button" id="moich" style="border:0;background:none;color:var(--vio);font-weight:700;text-decoration:underline;padding:4px">changer</button></p>
+    <div id="teamf"><p class="nwarn" style="margin-top:0">Entre le numéro de ton équipe (4 chiffres ou plus). Même numéro = mêmes chantiers sur tous les téléphones.</p>
+    <div class="tjoin"><input class="nin" id="team_code" aria-label="Numéro d'équipe" placeholder="ex. 2345" inputmode="numeric" autocomplete="off" spellcheck="false"><button class="btn pri" type="button" id="team_on">Rejoindre</button></div>
+    <div id="teamurlw"><label class="lab" for="team_url" style="min-height:0;margin-top:10px">Adresse du serveur (https://script.google.com/…)</label><input class="nin" id="team_url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+</div>
+    <div id="teamc" hidden><p style="margin:0 0 6px;font-weight:600;color:var(--ok)" id="teamname">Connecté à la mémoire d'équipe.</p><p class="nwarn" style="margin-top:0">Tu vois maintenant les logements de ton équipe. Tes notes personnelles reviennent quand tu quittes.</p>
+     <p style="margin:8px 0">Numéro d'équipe : <b id="teamcode" style="font:800 22px/1 Figtree,sans-serif;letter-spacing:.12em;color:var(--cu)"></b></p>
+     <div class="nbtns"><button class="btn pri" type="button" id="team_inv">Copier le lien d'invitation</button><button class="btn" type="button" id="team_now">Synchroniser maintenant</button><button class="btn" type="button" id="team_imp" hidden></button><button class="btn dan" type="button" id="team_off">Quitter</button></div>
+     <div id="teamoffc" hidden class="tact" style="margin-top:10px"><span class="nconf" id="teamofft"></span><button data-off="1">Quitter quand même</button><button data-off="0">Annuler</button></div></div>
+    <p class="nwarn" id="teammsg"></p>
+   </div></details>
+   <div class="card" id="nmoi" hidden style="margin:0 0 12px;padding:14px;border:1.5px solid var(--cu)"><label class="lab" for="nmoin" style="min-height:0;font-weight:700;color:var(--ink);font-size:16px">Ton prénom ?</label><p class="tnote" style="margin:2px 0 8px">Il sera noté à côté de ce que tu coches (condenseur, tête, pression…), pour savoir qui a fait quoi.</p><div style="display:flex;gap:8px"><input class="nin" id="nmoin" autocomplete="given-name" placeholder="ex. Jay" style="flex:1"><button class="btn pri" type="button" id="nmoiok">OK</button></div></div>
+  </div>
   <div class="card" style="max-width:720px">
    <div class="ntop"><select class="nin" id="npj" aria-label="Chantier"></select><button class="btn gear" type="button" id="npjadd" aria-label="Nouveau projet" title="Nouveau projet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn gear" type="button" id="nset" aria-expanded="false" aria-label="Réglages du chantier"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
    <div class="prog" id="nprog"></div>
@@ -546,36 +561,23 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
      <div class="full nbtns"><button class="btn pri" type="submit" id="nsave">Enregistrer</button><button class="btn" type="button" id="ncancel">Annuler</button></div>
     </form>
    </div>
-   <div class="card" id="nmoi" hidden style="margin-top:12px;padding:14px;border:1.5px solid var(--cu)"><label class="lab" for="nmoin" style="min-height:0;font-weight:700;color:var(--ink);font-size:16px">Ton prénom ?</label><p class="tnote" style="margin:2px 0 8px">Il sera noté à côté de ce que tu coches (condenseur, tête, pression…), pour savoir qui a fait quoi.</p><div style="display:flex;gap:8px"><input class="nin" id="nmoin" autocomplete="given-name" placeholder="ex. Jay" style="flex:1"><button class="btn pri" type="button" id="nmoiok">OK</button></div></div>
+
    <div class="nwarn" id="nbak" hidden style="margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hi) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--hi) 35%,transparent);color:var(--ink);font-weight:600"></div>
    <div class="fchips" id="nfilt"></div>
-   <p class="nwarn" id="nsync" style="margin:12px 2px 0;font-weight:600"></p>
    <input class="nin" id="nsearch" placeholder="Chercher un logement ou un mot…" style="margin-top:10px">
    <div id="nlist"></div>
    <div class="phv" id="phv" hidden><p class="cap" id="phvc"></p><img id="phvi" alt="Photo du logement"><div class="bar"><button type="button" id="phvx">Fermer</button><button type="button" class="dz" id="phvd">Supprimer la photo</button></div></div>
-   <details class="more box" id="teamd" style="margin-top:16px"><summary>Mémoire d'équipe</summary><div class="in">
-    <p class="tnote" style="margin:0 0 10px">Ton prénom : <b id="moiw">—</b> <button type="button" id="moich" style="border:0;background:none;color:var(--vio);font-weight:700;text-decoration:underline;padding:4px">changer</button></p>
-    <div id="teamf"><p class="nwarn" style="margin-top:0">Entre un numéro d'équipe (4 chiffres ou plus). Tous ceux qui entrent le même numéro partagent les mêmes chantiers et logements. Un nouveau numéro crée une nouvelle mémoire.</p>
-    <label class="lab" for="team_code" style="min-height:0">Numéro d'équipe</label><input class="nin" id="team_code" placeholder="ex. 2345" inputmode="numeric" autocomplete="off" spellcheck="false" style="font-size:24px;letter-spacing:.2em;font-weight:700">
-    <div id="teamurlw"><label class="lab" for="team_url" style="min-height:0;margin-top:10px">Adresse du serveur (https://script.google.com/…)</label><input class="nin" id="team_url" placeholder="https://script.google.com/macros/s/…/exec"></div>
-    <div class="nbtns"><button class="btn pri" type="button" id="team_on">Rejoindre</button></div>
-</div>
-    <div id="teamc" hidden><p style="margin:0 0 6px;font-weight:600;color:var(--ok)" id="teamname">Connecté à la mémoire d'équipe.</p><p class="nwarn" style="margin-top:0">Tu vois maintenant les logements de ton équipe. Tes notes personnelles reviennent quand tu quittes.</p>
-     <p style="margin:8px 0">Numéro d'équipe : <b id="teamcode" style="font:700 28px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:var(--cu)"></b></p>
-     <div class="nbtns"><button class="btn pri" type="button" id="team_inv">Copier le lien d'invitation</button><button class="btn" type="button" id="team_now">Synchroniser maintenant</button><button class="btn" type="button" id="team_imp" hidden></button><button class="btn dan" type="button" id="team_off">Quitter</button></div>
-     <div id="teamoffc" hidden class="tact" style="margin-top:10px"><span class="nconf" id="teamofft"></span><button data-off="1">Quitter quand même</button><button data-off="0">Annuler</button></div></div>
-    <p class="nwarn" id="teammsg"></p>
-   </div></details>
-   <details class="more box" style="margin-top:12px"><summary>Sauvegarde</summary><div class="in">
+
+   <div class="minis"><details class="more mini"><summary>Sauvegarde</summary><div class="in">
     <p class="nwarn" style="margin-top:0" id="nbaktxt"></p>
     <div class="nbtns"><button class="btn pri" type="button" id="ndl">Télécharger une copie (fichier)</button><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Ouvrir une copie<input type="file" id="nfile" accept=".json,application/json,text/plain" hidden></label></div>
     <div class="nbtns"><button class="btn" type="button" id="ncopy">Copier en texte</button><button class="btn" type="button" id="nimpshow">Coller un texte</button></div>
     <div id="nimp" hidden style="margin-top:10px"><textarea class="nin" id="nimpt" placeholder="Colle ici le texte copié (commence par FRIGONOTES)"></textarea><div class="nbtns"><button class="btn pri" type="button" id="nimpgo">Importer ces notes</button></div></div>
     <p class="nwarn" id="nmsg"></p>
    </div></details>
-   <details class="more box" style="margin-top:12px" id="ntrd"><summary id="ntrt">Corbeille</summary><div class="in">
+   <details class="more mini" id="ntrd"><summary id="ntrt">Corbeille</summary><div class="in">
     <p class="nwarn" style="margin-top:0">Les logements supprimés (par toi ou par un collègue) restent ici 1 an. Touche « Restaurer » pour les remettre.</p>
-    <div id="ntrl"></div></div></details>
+    <div id="ntrl"></div></div></details></div>
   </div>
  </section>
  <section class="pane" id="p-hr" hidden>
@@ -621,19 +623,19 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 @media(max-width:800px){.vgrid{grid-template-columns:minmax(0,1fr)}}
 .vac{--c:#6b4fd8}
 :root{--vio:light-dark(#6b4fd8,#a993ff)}
-.vac select{width:100%;min-height:50px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:600 17px Barlow,sans-serif}
+.vac select{width:100%;min-height:50px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:600 17px Figtree,sans-serif}
 .vspec{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px}
-.vspec b{font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.vspec b{font-family:Figtree,sans-serif;font-size:19px}
 .vspec .src{display:block;margin-top:6px;font-size:13px}
 .vspec .src a{color:var(--vio)}
 .vspec.nf{border:1.5px dashed var(--line)}
 .vin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 @media(max-width:560px){.vin{grid-template-columns:minmax(0,1fr)}}
 .vin .lab{min-height:0!important}
-.fld .sufb{flex:none;width:auto;min-width:64px;padding:0 10px;border:0;border-left:1px solid var(--line);background:color-mix(in srgb,var(--vio) 12%,transparent);color:var(--vio);font:700 15px Barlow,sans-serif}
+.fld .sufb{flex:none;width:auto;min-width:64px;padding:0 10px;border:0;border-left:1px solid var(--line);background:color-mix(in srgb,var(--vio) 12%,transparent);color:var(--vio);font:700 15px Figtree,sans-serif}
 .fld .sufb:active{background:color-mix(in srgb,var(--vio) 25%,transparent)}
 .vres{margin-top:14px;padding:14px 16px;border-radius:16px;border-left:6px solid var(--line);background:var(--soft)}
-.vres h3{margin:0;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.vres h3{margin:0;font:700 20px/1.1 Figtree,sans-serif}
 .vres p{margin:6px 0 0;font-size:14.5px}
 .vres ul{margin:8px 0 0;padding-left:18px;font-size:14.5px}
 .vres.pass{border-left-color:var(--ok)}.vres.pass h3{color:var(--ok)}
@@ -700,7 +702,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 <style>
 footer{border-top:1px solid var(--line);padding:22px 0 30px;font-size:14px;color:var(--mute)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center}
-footer b{color:var(--ink);font-family:"Barlow Condensed",sans-serif;font-size:18px}
+footer b{color:var(--ink);font-family:Figtree,sans-serif;font-size:18px}
 footer b span{color:var(--cu)}
 </style>
 <footer><div class="wrap"><div><b>Frigo<span>Mètre</span></b> · conçu par <strong style="color:var(--ink)">Taillon</strong></div><div>Développé avec Claude (Anthropic) · données P-T : Arkema, Chemours</div></div></footer>
@@ -752,7 +754,7 @@ select.nin,select.thsel{background-image:none}
 .tact button{background:#11233b;border-color:var(--line);color:var(--ink);transition:transform .12s}
 .tact .phadd{background:#11233b;border-color:var(--line)}
 /* chantier : carte projet + barre d'avancement */
-.ntop{gap:8px;flex-wrap:nowrap}.ntop .btn{flex:none;padding:0 14px}.ntop select{flex:1 1 0;min-width:0;text-overflow:ellipsis;font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.2px}
+.ntop{gap:8px;flex-wrap:nowrap}.ntop .btn{flex:none;padding:0 14px}.ntop select{flex:1 1 0;min-width:0;text-overflow:ellipsis;font:700 16px Figtree,sans-serif;letter-spacing:.2px}
 .setp{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .setp[hidden]{display:none}
 .optc{margin-top:0}.optc>span{width:100%;font-size:13px;color:var(--mute)}
@@ -760,7 +762,7 @@ select.nin,select.thsel{background-image:none}
 .optc button[aria-pressed=true]{border-color:var(--st4);background:rgba(62,220,140,.12);color:var(--st4)}
 .prog{margin-top:16px}
 .pg-top{display:flex;align-items:flex-end;gap:12px;margin-bottom:10px}
-.pg-pct{flex:none;font:700 56px/.82 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.5px;color:var(--ink);text-shadow:0 0 28px rgba(73,225,240,.28)}
+.pg-pct{flex:none;font:700 47px/.82 Figtree,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.5px;color:var(--ink);text-shadow:0 0 28px rgba(73,225,240,.28)}
 .pg-pct small{font-size:26px;margin-left:2px;color:var(--cu)}
 .pg-txt{font-size:14.5px;color:var(--mute);line-height:1.25;padding-bottom:2px}
 .pg-txt strong{color:var(--ink);font-weight:700}.pg-txt em{font-style:normal;color:var(--hi);font-weight:700}
@@ -775,7 +777,7 @@ select.nin,select.thsel{background-image:none}
 .fchips button b{margin-left:0;background:rgba(255,255,255,.06);color:var(--ink)}
 .fchips button[aria-pressed=true]{background:rgba(73,225,240,.12);border-color:var(--cu);color:var(--ink)}
 .fchips button[aria-pressed=true] b{background:rgba(73,225,240,.22);color:var(--cu)}
-.trow .since{flex:none;font:700 15px "Barlow Condensed",sans-serif;color:var(--st2);padding:2px 9px;border-radius:999px;background:rgba(92,157,255,.12)}
+.trow .since{flex:none;font:700 13px Figtree,sans-serif;color:var(--st2);padding:2px 9px;border-radius:999px;background:rgba(92,157,255,.12)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
 /* lignes de logement */
 .trow{--c:var(--st0);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,#0d1a2d),#0d1a2d 38%);border-color:var(--line);border-left:4px solid var(--c);transition:transform .12s,border-color .2s}
@@ -805,6 +807,35 @@ select.nin,select.thsel{background-image:none}
 .pht{background:var(--soft);border-color:var(--line)}
 .tbar b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.pg-bar.anim i,.tcard.opening,.ck.pop .bx{animation:none!important}}
+/* typo : Figtree partout, logo en script */
+h1{font:400 31px/1 "Kaushan Script",cursive;letter-spacing:.3px}
+h1 span{color:var(--cu);text-shadow:none;margin-left:1px}
+@media(max-width:720px){h1{font-size:29px!important}}
+.card h2{font-size:21px;letter-spacing:-.2px}
+.chip{font-size:16px}.u button{font-size:16px}.out{font-size:28px}
+.tab{font-weight:700}
+.pg-pct{font-weight:800;letter-spacing:-1.5px;text-shadow:none}
+.pg-pct small{font-size:22px;letter-spacing:0}
+.pg-bar i{box-shadow:0 0 5px -2px var(--c)}
+.trow>b,.th h3{letter-spacing:-.4px}
+.dot{box-shadow:none}
+@media(max-width:720px){.tab[aria-selected=true] svg{filter:none}}
+/* mémoire d'équipe : barre compacte en haut */
+details.teamd{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+details.teamd>summary{min-height:46px;padding:8px 14px;gap:9px;font-size:15px}
+details.teamd>summary b{font-weight:700;white-space:nowrap}
+.tdot{width:9px;height:9px;border-radius:50%;background:#4a6283;flex:none}
+.tdot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(62,220,140,.18)}
+.tsync{flex:1;min-width:0;font-size:13.5px;font-weight:500;color:var(--mute)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.teamd>.in{padding:2px 14px 14px;border-top:1px solid var(--line)}
+details.teamd>.in>.tnote:first-child{margin-top:10px!important}
+/* sauvegarde + corbeille : petits boutons côte à côte */
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:22px}
+.tjoin{display:flex;gap:8px;margin-top:10px}.tjoin .nin{flex:1;font-size:20px;font-weight:700;letter-spacing:.12em}.tjoin .btn{flex:none}
+details.mini{margin:0;background:transparent;border:1px solid var(--line);border-radius:12px}
+details.mini[open]{grid-column:1/-1;background:var(--card)}
+details.mini>summary{min-height:42px;padding:6px 12px;font-size:14.5px;font-weight:600;color:var(--mute)}
+details.mini[open]>summary{color:var(--ink)}
 </style>
 <script>
 {
@@ -835,7 +866,7 @@ const ang=(v,max)=>(225-270*Math.max(0,Math.min(v,max))/max)*Math.PI/180;
 const P=(v,max,r)=>[CX+r*Math.cos(ang(v,max)),CY-r*Math.sin(ang(v,max))];
 function arc(a,b,max,r){const[x1,y1]=P(a,max,r),[x2,y2]=P(b,max,r),large=270*(b-a)/max>180?1:0;return`M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`}
 function dial(el,id,col,max,major,lo,hi,step=1,lab=null,ncol=null){
- let t='';for(let v=0;v<=max+1e-9;v+=step){const mj=v%major===0,[a,b]=P(v,max,88),[c,d]=P(v,max,mj?76:82);t+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#dbe4ec" stroke-width="${mj?2.2:1.1}" stroke-linecap="round"/>`;if(mj){const[x,y]=P(v,max,64);t+=`<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="14" font-weight="600" fill="#e8eef4" text-anchor="middle" font-family="Barlow Condensed,sans-serif">${v}</text>`}}
+ let t='';for(let v=0;v<=max+1e-9;v+=step){const mj=v%major===0,[a,b]=P(v,max,88),[c,d]=P(v,max,mj?76:82);t+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#dbe4ec" stroke-width="${mj?2.2:1.1}" stroke-linecap="round"/>`;if(mj){const[x,y]=P(v,max,64);t+=`<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="14" font-weight="600" fill="#e8eef4" text-anchor="middle" font-family="Figtree,sans-serif">${v}</text>`}}
  el.innerHTML=`<defs>
   <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".5" stop-color="#aab6c2"/><stop offset="1" stop-color="#e3e9ef"/></linearGradient>
   <radialGradient id="${id}f" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#2a3541"/><stop offset="1" stop-color="#0f151c"/></radialGradient>
@@ -846,10 +877,10 @@ function dial(el,id,col,max,major,lo,hi,step=1,lab=null,ncol=null){
  <path d="${arc(0,max,max,94)}" fill="none" stroke="#33404d" stroke-width="7"/>
  <path d="${arc(lo,hi,max,94)}" fill="none" stroke="#2fd07e" stroke-width="7"/>
  ${t}
- <text x="${CX}" y="${CY-34}" font-size="12" fill="#93a4b5" text-anchor="middle" font-family="Barlow,sans-serif">${lab??tu()}</text>
+ <text x="${CX}" y="${CY-34}" font-size="12" fill="#93a4b5" text-anchor="middle" font-family="Figtree,sans-serif">${lab??tu()}</text>
  <g class="needle" id="${id}n" filter="url(#${id}s)"><path d="M${CX-3.2} ${CY+14}L${CX} ${CY-90}L${CX+3.2} ${CY+14}Z" fill="${ncol??(col==='#1560d4'?'#5ea8ff':'#ff5b4c')}"/></g>
  <circle cx="${CX}" cy="${CY}" r="9" fill="#c9d3dc"/><circle cx="${CX}" cy="${CY}" r="3.5" fill="#1a222b"/>
- <text id="${id}v" x="${CX}" y="211" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="700" font-size="38" fill="#ffffff">–</text>`;
+ <text id="${id}v" x="${CX}" y="211" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="34" fill="#ffffff">–</text>`;
 }
 function needle(id,v,max,unit=null){const n=$('#'+id+'n');if(!n)return;const tx=$('#'+id+'v');if(tx)tx.innerHTML=isFinite(v)?`${fmt(v,1)}<tspan font-size="20" fill="#9fb0c0" font-weight="600"> ${unit??tu()}</tspan>`:'–';const vv=isFinite(v)?Math.max(-max*0.04,Math.min(v,max*1.04)):0;n.style.transform=`rotate(${-135+270*vv/max}deg)`;n.style.opacity=isFinite(v)?1:.25}
 const SEV={tight:{sh:[8,12],sc:[9,12],d:'Serré : pour une mise en service soignée ou un appareil haut de gamme.'},normal:{sh:[6,14],sc:[8,14],d:'Normal : repères généraux pour un système à détendeur (TXV).'},wide:{sh:[4,20],sc:[5,18],d:'Large : pour un diagnostic rapide ; ne signale que les écarts marqués.'}};
@@ -1298,7 +1329,7 @@ const inArtifact=()=>!!(window.claude&&typeof claude.use==='function');
 let teamTimer=null,teamP=null,teamAgain=false;
 const saveTeam=()=>{try{TEAM?localStorage.setItem('frigoTeam',JSON.stringify(TEAM)):localStorage.removeItem('frigoTeam')}catch(e){}};
 const teamLabel=t=>!t?'la mémoire d\'équipe':t.nom&&!/^Équipe \S+$/.test(t.nom)?`la mémoire de ${t.nom}`:`l'équipe ${t.code}`;
-function setTeam(t){clearInterval(teamTimer);TEAM=t;saveTeam();loadData();st.pj='';save();ntClose();ntRender();teamUI();if(TEAM)teamStart();else{syncMsg('Enregistré sur ce téléphone (dans ce navigateur).',false);cloudInit()}}
+function setTeam(t){clearInterval(teamTimer);TEAM=t;saveTeam();loadData();st.pj='';save();ntClose();ntRender();teamUI();if(TEAM)teamStart();else{syncMsg('sur ce téléphone seulement',false);cloudInit()}}
 function dropTeamCache(t){try{KEYS.concat('frigoPhUp','frigoTrash','frigoDirty').forEach(k=>localStorage.removeItem(k+KS(t)))}catch(e){}}
 function teamDenied(t){const had=!!t.nom,dirty=+localStorage.getItem('frigoDirty'+KS(t))||0;if(!dirty)dropTeamCache(t);setTeam(null);
  $('#teamd').open=true;$('#teammsg').textContent=had?`L'accès à ${teamLabel(t)} a été retiré ou le code a changé. Demande le nouveau code.${dirty?' Tes changements pas encore envoyés sont gardés sur ce téléphone : ils partiront quand tu entreras le nouveau code.':''}`:'Code refusé : vérifie le code (ou il a été désactivé).'}
@@ -1320,13 +1351,14 @@ function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=t
    if(j.nouveau)t.nouv=true;
    if(j.cid&&t.cid!==j.cid){if(teamRekey(t,j.cid))teamAgain=true;ntRender()}
    if((j.nom&&t.nom!==j.nom)||(j.jeton&&t.jeton!==j.jeton)){t.nom=String(j.nom||t.nom||'');if(j.jeton)t.jeton=String(j.jeton);saveTeam();teamUI()}
-   if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg(`Synchronisé avec ${teamLabel(t)}`,true)}while(teamAgain);if(ok){try{const d=+localStorage.getItem('frigoDirty'+KS(t))||0;if(d<=t0)localStorage.removeItem('frigoDirty'+KS(t))}catch(e){}phPush();bakUI()}}
-  catch(e){ok=false;bakUI();if(TEAM===t)syncMsg(inArtifact()?'La mémoire d\'équipe fonctionne seulement sur le site (jaytbnk.github.io/frigometre).':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false)}
+   if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg('synchronisé',true)}while(teamAgain);if(ok){try{const d=+localStorage.getItem('frigoDirty'+KS(t))||0;if(d<=t0)localStorage.removeItem('frigoDirty'+KS(t))}catch(e){}phPush();bakUI()}}
+  catch(e){ok=false;bakUI();if(TEAM===t)syncMsg(inArtifact()?'La mémoire d\'équipe fonctionne seulement sur le site (jaytbnk.github.io/frigometre).':'hors ligne · envoi plus tard',false)}
   finally{teamP=null}
   return ok})();
  return teamP}
 const personal=()=>LG('frigoNotes',null).filter(x=>x&&x.id);
-function teamUI(){if($('#teamcode'))$('#teamcode').textContent=TEAM?TEAM.code:'';$('#teamf').hidden=!!TEAM;$('#teamc').hidden=!TEAM;$('#teamurlw').hidden=!!SERVEUR;$('#teamoffc').hidden=true;
+function teamUI(){$('#tsumn').textContent=TEAM?(TEAM.nom&&!/^Équipe \S+$/.test(TEAM.nom)?TEAM.nom:`Équipe ${TEAM.code}`):'Mémoire d\'équipe';$('#tdot').className='tdot'+(TEAM?' on':'');
+ if($('#teamcode'))$('#teamcode').textContent=TEAM?TEAM.code:'';$('#teamf').hidden=!!TEAM;$('#teamc').hidden=!TEAM;$('#teamurlw').hidden=!!SERVEUR;$('#teamoffc').hidden=true;
  if(!TEAM)return;$('#teamname').textContent=TEAM.nom?`Connecté à ${teamLabel(TEAM)}.`:'Connexion à la mémoire d\'équipe…';
  const n=personal().length,ib=$('#team_imp');ib.hidden=!n||!TEAM.nom;ib.textContent=`Ajouter mes ${n} logement${n>1?'s':''} personnel${n>1?'s':''} à ${teamLabel(TEAM)}`}
 function teamStart(){teamUI();clearInterval(teamTimer);if(!TEAM)return;teamSync();teamTimer=setInterval(()=>{if(document.visibilityState==='visible')teamSync()},60000)}
@@ -1348,7 +1380,7 @@ $('#team_imp').addEventListener('click',()=>{if(!TEAM)return;
  const dl=pd.concat(pn.map(x=>({id:String(x.id),u:u+1})),pp.map(x=>({id:String(x.id),u:u+1})));
  try{localStorage.setItem('frigoNotes','[]');localStorage.setItem('frigoProjects','[]');localStorage.setItem('frigoDel',JSON.stringify(dl.slice(-2000)))}catch(e){}
  $('#teammsg').textContent=`${pn.length} logement${pn.length>1?'s':''} ajouté${pn.length>1?'s':''} à ${teamLabel(TEAM)}.`;teamUI()});
-function teamLeave(){const t=TEAM;dropTeamCache(t);setTeam(null);$('#teammsg').textContent=`Tu as quitté ${teamLabel(t)}. Ses logements restent dans sa mémoire d'équipe ; tes notes personnelles sont revenues.`}
+function teamLeave(){const t=TEAM;dropTeamCache(t);setTeam(null);$('#teamd').open=true;$('#teammsg').textContent=`Tu as quitté ${teamLabel(t)}. Ses logements restent dans sa mémoire d'équipe ; tes notes personnelles sont revenues.`}
 $('#team_off').addEventListener('click',async()=>{if(!TEAM)return;$('#teammsg').textContent='Envoi des derniers changements…';
  if(await teamSync())teamLeave();
  else if(TEAM){$('#teammsg').textContent='';$('#teamofft').textContent='Pas de connexion : les changements pas encore envoyés seront perdus.';$('#teamoffc').hidden=false}});
@@ -1360,11 +1392,11 @@ let cloudRef=null,cloudBusy=false,cloudAgain=false;
 function syncMsg(t,ok){const el=$('#nsync');if(el){el.textContent=t;el.style.color=ok?'var(--ok)':'var(--mute)'}}
 async function cloudPush(){if(!cloudRef)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
  try{do{cloudAgain=false;if(TEAM)break;try{const sn=await cloudRef.get();if(!TEAM&&sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}}catch(e){}if(TEAM)break;
-  await cloudRef.set({v:5,notes:NT,projects:PJ,del:DEL});syncMsg('Synchronisé avec ton compte Claude',true)}while(cloudAgain)}
+  await cloudRef.set({v:5,notes:NT,projects:PJ,del:DEL});syncMsg('gardé dans ton compte Claude',true)}while(cloudAgain)}
  catch(e){syncMsg(e&&e.code==='quota_exceeded'?'Mémoire en ligne pleine : supprime de vieux logements.':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false);cloudAgain=false}
  cloudBusy=false}
 async function cloudInit(){if(TEAM)return;
- if(!window.claude||typeof claude.use!=='function'){syncMsg('Enregistré sur ce téléphone (dans ce navigateur).',false);return}
+ if(!window.claude||typeof claude.use!=='function'){syncMsg('sur ce téléphone seulement',false);return}
  syncMsg('Connexion à ton compte Claude…',false);
  try{const db=await claude.use('db'),u=await claude.use('user');const id=db&&u?await u.id():null;
   if(!id){syncMsg('Enregistré sur ce téléphone. Connecte-toi à Claude pour garder tes notes dans ton compte.',false);return}
@@ -1610,6 +1642,7 @@ $('#cgd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 ['cgl','cgp','cgr'].forEach(i=>$('#'+i).addEventListener('input',()=>cgUI(false)));
 $('#cgvl').addEventListener('input',()=>cgUI(false));
 cgUI(true);
+$('#teamd').open=!TEAM&&!JOIN;
 ntRender();if(JOIN)teamJoin(JOIN.code,JOIN.url);else if(TEAM)teamStart();else{teamUI();cloudInit()}
 $('#vnote').addEventListener('click',()=>vacToNote());
 function vacToNote(){const b=curVB();st.tab='nt';all();window.scrollTo(0,0);ntOpen(null);$('#n_n').value=`Test de vide — ${b.n} : ${$('#va1').value||'—'} microns${$('#vat').value?` après ${$('#vat').value} ${st.du.vat==='h'?'h':'min'}`:''}`}
