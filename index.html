@@ -551,6 +551,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div id="nsetp" class="setp" hidden>
     <div class="optc" id="nopt"></div>
     <div class="nbtns" id="npjb"><button class="btn" type="button" id="npjren">Renommer le projet</button><button class="btn dan" type="button" id="npjdel">Supprimer le projet</button></div>
+    <div id="nplan" class="planb" hidden><b>Plans Autodesk du Hector</b><p class="tnote" id="nplant"></p><div class="nbtns" id="nplanb"><button class="btn pri" type="button" id="nplango">Ajouter les logements des plans</button></div><div class="tact" id="nplanc" hidden><span class="nconf" id="nplanct"></span><button type="button" data-plan="1">Oui, ajouter</button><button type="button" data-plan="0">Non</button></div><p class="nwarn" id="nplanmsg"></p></div>
    </div>
    <div id="npjf" hidden style="margin-top:10px"><input class="nin" id="npjname" placeholder="Nom du chantier (ex. Condos Rive-Sud)"><div class="nbtns"><button class="btn pri" type="button" id="npjok">Créer</button><button class="btn" type="button" id="npjno">Annuler</button></div></div>
    <div id="npjc" hidden style="margin-top:10px"><p class="nconf" style="margin:0" id="npjct"></p><div class="nbtns"><button class="btn dan" type="button" id="npjyes">Oui, supprimer le projet</button><button class="btn" type="button" id="npjnot">Non</button></div></div>
@@ -885,6 +886,9 @@ details.mini{margin:0;background:transparent;border:1px solid var(--line);border
 details.mini[open]{grid-column:1/-1;background:var(--card)}
 details.mini>summary{min-height:42px;padding:6px 12px;font-size:14.5px;font-weight:600;color:var(--mute)}
 details.mini[open]>summary{color:var(--ink)}
+
+.planb{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(73,225,240,.05)}.planb b{font-size:15px}.planb .tnote{margin:4px 0 0}.planb .nbtns{margin-top:8px}.planb .nwarn:empty{display:none}
+.ceq{margin-top:3px;font-size:13.5px;color:var(--mute)}
 </style>
 <script>
 {
@@ -1340,6 +1344,7 @@ const cleanPr=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||'
 const cleanChk=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||''),v:String(x.v||''),n:String(x.n||''),r:x.r==='ok'||x.r==='bad'?x.r:''}:null;
 function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:String(x.pj||''),log:String(x.log??''),n:String(x.n||''),loc:LOCS[x.loc]?x.loc:'',locd:String(x.locd||''),ins:{}};
  if(x.mm)o.mm=String(x.mm);
+ if(x.eq)o.eq=String(x.eq).slice(0,80);
  if(x.by&&typeof x.by==='object'){const b={};Object.keys(x.by).slice(0,20).forEach(k=>{if(/^\w{1,6}$/.test(k)&&x.by[k])b[k]=String(x.by[k]).slice(0,30)});if(Object.keys(b).length)o.by=b}
  let pr=cleanPr(x.pr);if(!pr&&(x.p||x.date||x.ta))pr={date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')};if(pr)o.pr=pr;
  let c=cleanChk(x.chk);if(!c&&(x.r||x.v))c=cleanChk({v:x.v,r:x.r});if(c)o.chk=c;
@@ -1501,6 +1506,30 @@ $('#npjname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefaul
 $('#npjdel').addEventListener('click',()=>{const k=NT.filter(n=>n.pj===st.pj).length;$('#npjct').textContent=`Supprimer le projet « ${pjName(st.pj)} » ? ${k?`Ses ${k} logement${k>1?'s':''} seront gardés dans « Sans projet ».`:''}`;$('#npjc').hidden=false;$('#npjf').hidden=true});
 $('#npjnot').addEventListener('click',()=>{$('#npjc').hidden=true});
 $('#npjyes').addEventListener('click',()=>{const id=st.pj;PJ=PJ.filter(p=>p.id!==id);markDel(id);NT.forEach(n=>{if(n.pj===id){n.pj='';n.u=now()}});ntSave();st.pj='';pjFix();save();$('#nsetp').hidden=true;$('#npjc').hidden=true;ntRender()});
+// logements tirés des plans Autodesk (Le Hector, plans REF MC Ventilation, déc. 2026)
+const PLAN_HECTOR='101s2A 102s2C 103s2A 104s2B 105s2B 107bC:18AC 108bC:18AC 109bC:18AC 110bC:18AC 111bC:18AC 112bC:18AC 113bB:12AC 114bB:12AC 115bB:12AC 116bD:24C 117bC:18AC 118bD:24C 119bD:24C 120bB:12AC 121bC:18AC 122bC:18AC 123bD:24C 124bD:24C 125bD:24C 126bC:18AC 127bA:09AC 128bA:09AC 129bA:09AC 130bA:09AC 131bA:09AC 132bB:12AC 133bC:18AC 134bB:12AC 135bB:12AC 136bB:12AC 137bB:12AC 138bB:12AC 201bB:12AC 202s1B 203s1B 204s1B 205bD:24C 206bC:24AE 207s1A 208s1C 209s1C 210s1A 211s1D 212s1B 213s1B 214s1B 215bB:12AC 216bB:12AC 217bB:12AC 218bB:12AC 219bB:12AC 220bB:12AC 221s1bA 222s1bA 223bA:09AC 224bB:12AC 225bB:12AC 226bC:24AE 227bD:24C 228bB:12AC 229rB 230bC:18AC 231bC:24AE 232bD:24C 233bC:24AE 234bC:18AC 235bB:12AC 236bA:09AC 237bB:09AC 238bA:09AC 239bB:12AC 240bB:12AC 241bB:12AC 242bB:12AC 243bB:12AC 244bB:12AC 245bA:09AC 246s1B 301bB:12AC 302s1C 303s1B 304s1C 305bD:24C 306bC:24AE 307s1A 308tD 309tC 310s1C 311s1A 312s1D 313s1B 314s1B 315s1B 316bB:12AC 317bB:12AC 318bB:12AC 319bB:12AC 320bB:12AC 321bB:12AC 322rA 323rA 324bA:09AC 325bB:12AC 326bB:12AC 327bC:24AE 328bD:24C 329bB:12AC 330rB 331bC:18AC 332bC:24AE 333bD:24C 334bC:24AE 335bC:18AC 336bB:12AC 337bA:09AC 338bB:09AC 339bA:09AC 340bB:12AC 341bB:12AC 342bB:12AC 343bB:12AC 344bB:12AC 345bB:12AC 346bA:09AC 347s1B 401bB:12AC 402tB 403tB 404tD 405bD:24C 406bC:24AE 407tD 408tD 409tC 410tC 411tA 412bD:24AE 413bC:18AC 414tB 415bB:12AC 416bB:12AC 417bB:12AC 418bB:12AC 419bB:12AC 420bB:12AC 421rA 422bA:09AC 423bA:09AC 424bC:12AC 425bD:24AE 426bD:24C 427bB:12AC 428rB 429bC:18AC 430bC:24AE 431bD:24C 432bB:24AE 433bC:18AC 434bB:12AC 435bA:09AC 436bB:09AC 437bA:09AC 438bB:12AC 439bB:12AC 440bB:12AC 441bB:12AC 442bB:12AC 443bB:12AC 444bA:09AC 445tA 501bB:12AC 502tB 503tB 504tB 505bD:24C 506bC:24AE 507tD 508tD 509tC 510tC 511tB 512tC 513tC 514tB 515bB:12AC 516bB:12AC 517bB:12AC 518bB:12AC 519bB:12AC 520bB:12AC 521rA 522rA 523bA:09AC 524bC:12AC 525bD:36AC 526bB:12AC 527rB 528bB:18AC 529bB:24AE 530bD:36AC 531bD:36AC 532bB:12AC 533bA:09AC 534bB:09AC 535bA:09AC 536bB:12AC 537bB:12AC 538bB:12AC 539bB:12AC 540bB:12AC 541bB:12AC 542bA:09AC 543tA 601bB:12AC 602tB 603tB 604tC 605bD:24C 606bD:24AE 607bC:12AC 608bC:12AC 609tB 610tA 611tB 612bB:12AC 613bB:12AC 614bB:12AC 615bB:12AC 616bB:12AC 617bB:12AC 618rA 619rA 620bB:09AC 621bC:12AC 622bD:36AC 623bC:12AC 624rB 625bC:18AC 626bB:12AC 627bD:24C 628bD:36AC 629bB:12AC 630bA:09AC 631bB:09AC 632bA:09AC 633bB:12AC 634bB:12AC 635bB:12AC 636bB:12AC 637bB:12AC 638bB:12AC 639bA:09AC 640tA 701tC 702tB 703tB 704tB 705tB 706tB 707tD 708tD 709tB 710tB 711tB 712bD:48AC';
+const PLAN_LOC={b:['balcon',''],t:['toit','Toit principal (plan V-80)'],r:['toit','Toit côté droit, au niveau du 7e (plan V-72B)'],s1:['ssol','Sous-sol 1 (plan V-010A)'],s1b:['ssol','Sous-sol 1, côté droit (plan V-010B)'],s2:['ssol','Sous-sol 2 (plan V-020A)']};
+const planRows=()=>PLAN_HECTOR.split(' ').map(x=>{const m=/^(\d{3})(s1b|s1|s2|b|t|r)([A-D])(?::(\w+))?$/.exec(x);if(!m)return null;const [loc,locd]=PLAN_LOC[m[2]];return{log:m[1],loc,locd,eq:m[4]?`SlimAir SHC-${m[4]}2AG · type ${m[3]}`:`SlimAir · type ${m[3]} (modèle à confirmer)`}}).filter(Boolean);
+let planUndo=null;
+const isHector=()=>!!realPj()&&/hector/i.test(pjName(realPj()));
+function planCount(){const pj=realPj();let a=0,c=0;planRows().forEach(r=>{const ex=NT.find(n=>n.pj===pj&&normLog(n.log)===normLog(r.log));if(!ex)a++;else if(!ex.eq||!ex.loc)c++});return{a,c}}
+function planUI(){const on=isHector();$('#nplan').hidden=!on;if(!on)return;const {a,c}=planCount(),tot=planRows().length;
+ $('#nplant').textContent=a||c?`${tot} logements trouvés dans les plans REF (emplacement du condenseur et modèle SlimAir). ${a?`${a} manquent dans ce projet.`:'Ils sont tous déjà dans ce projet.'}${c?` ${c} existants peuvent être complétés (emplacement et modèle seulement).`:''}`:`Les ${tot} logements des plans sont dans ce projet, avec l'emplacement du condenseur et le modèle.`;
+ $('#nplanb').hidden=!(a||c)&&!planUndo;$('#nplango').hidden=!(a||c);
+ let u=$('#nplanundo');if(planUndo&&!u){u=document.createElement('button');u.className='btn';u.type='button';u.id='nplanundo';u.textContent='Annuler cet ajout';$('#nplanb').appendChild(u)}if(u)u.hidden=!planUndo}
+$('#nplango').addEventListener('click',()=>{const {a,c}=planCount();$('#nplanct').textContent=`Ajouter ${a} logement${a>1?'s':''}${c?` et compléter ${c} existant${c>1?'s':''}`:''} dans « ${pjName(realPj())} » ? Rien de ce qui est déjà coché ou noté ne sera changé.`;$('#nplanc').hidden=false;$('#nplanb').hidden=true});
+$('#nplanc').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;$('#nplanc').hidden=true;
+ if(b.dataset.plan!=='1'){planUI();return}
+ const pj=realPj(),t0=now(),added=[],filled=[];
+ planRows().forEach((r,i)=>{const ex=NT.find(n=>n.pj===pj&&normLog(n.log)===normLog(r.log));
+  if(ex){const f={};if(!ex.loc){f.loc=ex.loc;f.locd=ex.locd;ex.loc=r.loc;if(!ex.locd)ex.locd=r.locd}if(!ex.eq){f.eq=1;ex.eq=r.eq}if(Object.keys(f).length){ex.u=now();filled.push([ex.id,f])}}
+  else{const id=t0.toString(36)+'h'+i.toString(36);NT.push({id,t:t0,u:t0,pj,log:r.log,n:'',loc:r.loc,locd:r.locd,eq:r.eq,ins:{}});added.push(id)}});
+ planUndo={added,filled,t:t0};ntSave();ntRender();
+ $('#nplanmsg').textContent=`${added.length} logement${added.length>1?'s':''} ajouté${added.length>1?'s':''}${filled.length?`, ${filled.length} complété${filled.length>1?'s':''}`:''}.`});
+$('#nplan').addEventListener('click',e=>{if(e.target.id!=='nplanundo'||!planUndo)return;const U=planUndo;let k=0;
+ U.added.forEach(id=>{const n=NT.find(x=>x.id===id);if(n&&n.u===U.t&&!Object.keys(n.ins).length&&!n.pr&&!n.n&&!(n.ph&&n.ph.length)){NT=NT.filter(x=>x.id!==id);markDel(id);k++}});
+ U.filled.forEach(([id,f])=>{const n=NT.find(x=>x.id===id);if(!n)return;if('loc' in f){n.loc=f.loc;n.locd=f.locd}if(f.eq)delete n.eq;n.u=now()});
+ planUndo=null;ntSave();ntRender();$('#nplanmsg').textContent=`Ajout annulé : ${k} logement${k>1?'s':''} retiré${k>1?'s':''}.`});
 // formulaire « Ajouter / Modifier un logement »
 let fLoc='',fIns={},fD='1/4';
 st.xopt=Array.isArray(st.xopt)?st.xopt:[];if((st.xoptV||0)<2){if(!st.xopt.includes('fil'))st.xopt.unshift('fil');st.xoptV=2}if(st.xoptV<3){st.xopt=st.xopt.filter(k=>k!=='el');if(!st.xopt.includes('fin'))st.xopt.push('fin');st.xoptV=3}st.chm=st.chm||'mit';
@@ -1558,7 +1587,7 @@ function card(n){
   return `<div class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}</span>${sg===0?`<span class="dots" aria-label="${STEPS.filter(([k])=>n.ins[k]).length} étapes sur 4">${STEPS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':''}<i class="opn" aria-hidden="true"></i></button></div>`}
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
  let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>`;
- h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}</div>`;
+ h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}${n.eq?`<div class="ceq">${esc(n.eq)}</div>`:''}</div>`;
  h+=`<div class="ck4">${STEPS.concat(OPT.filter(([k])=>st.xopt.includes(k)||n.ins[k])).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
  if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
@@ -1583,9 +1612,9 @@ st.ngc=st.ngc||{g4:true};
 st.nf=st.nf??'';
 const byLog=(a,b)=>String(a.log).localeCompare(String(b.log),'fr',{numeric:true});
 function ntRender(){
- pjUI();
+ pjUI();try{planUI()}catch(e){}
  const q=$('#nsearch').value.trim().toLowerCase();
- const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
+ const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,n.eq||'',LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
  pjFix();const inPj=NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj).filter(n=>!q||hay(n).includes(q));
  const nLeak=inPj.filter(isLeak).length;if(st.nf==='L'&&!nLeak)st.nf='';
  $('#nfilt').innerHTML=FILT.filter(([v])=>v!=='L'||nLeak).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>fkey(n)===v).length}</b></button>`).join('');
