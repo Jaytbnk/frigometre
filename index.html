@@ -832,6 +832,12 @@ h1 span{color:var(--cu);text-shadow:none;margin-left:1px}
 /* mémoire d'équipe : barre compacte en haut */
 header .top{padding-top:max(12px,env(safe-area-inset-top))}
 @media(max-width:720px){nav{padding-bottom:max(6px,env(safe-area-inset-bottom))}body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+.ptr{position:fixed;left:50%;white-space:nowrap;top:calc(env(safe-area-inset-top) + 8px);z-index:80;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#10233d;border:1px solid var(--line2);color:var(--ink);font:600 14px Figtree,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.5);opacity:0;transform:translate(-50%,-70px);pointer-events:none;transition:opacity .15s}
+.ptr.show{opacity:1}.ptr:not(.drag){transition:opacity .15s,transform .25s}
+.ptr svg{width:18px;height:18px;color:var(--cu);transition:transform .2s}
+.ptr.arm svg{transform:rotate(180deg)}
+.ptr.busy svg{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 details.teamd{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 details.teamd>summary{min-height:46px;padding:8px 14px;gap:9px;font-size:15px}
 details.teamd>summary b{font-weight:700;white-space:nowrap}
@@ -1657,6 +1663,23 @@ $('#cgd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('#cgvl').addEventListener('input',()=>cgUI(false));
 cgUI(true);
 $('#teamd').open=!TEAM&&!JOIN;
+// Tirer pour actualiser (app ajoutée à l'écran d'accueil : Safari n'offre plus ce geste)
+(function(){const SA=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!SA)return;
+ const el=document.createElement('div');el.className='ptr';el.setAttribute('role','status');
+ el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Tire pour actualiser</span>';
+ document.body.appendChild(el);const lab=el.querySelector('span');
+ let y0=null,x0=0,arm=false,busy=false;
+ const reset=()=>{el.classList.remove('show','arm','drag');el.style.transform=''};
+ addEventListener('touchstart',e=>{if(busy||window.scrollY>2||!$('#phv').hidden||!$('#nformc').hidden||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;arm=false},{passive:true});
+ addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);
+  if(dy<=8||dx>dy||window.scrollY>2){reset();arm=false;return}
+  el.classList.add('show','drag');el.style.transform=`translate(-50%,${Math.min(dy*.5,80)-20}px)`;arm=dy>120;el.classList.toggle('arm',arm);lab.textContent=arm?'Relâche pour actualiser':'Tire pour actualiser'},{passive:true});
+ addEventListener('touchend',async()=>{if(y0==null)return;y0=null;if(!arm){reset();return}
+  busy=true;el.classList.remove('drag');el.classList.add('busy');el.style.transform='translate(-50%,40px)';lab.textContent='Actualisation…';
+  try{if(TEAM)await Promise.race([teamSync(),new Promise(r=>setTimeout(r,6000))])}catch(e){}
+  try{await Promise.race([fetch(location.href.split('#')[0],{cache:'reload'}),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+  location.reload()},{passive:true});
+})();
 ntRender();if(JOIN)teamJoin(JOIN.code,JOIN.url);else if(TEAM)teamStart();else{teamUI();cloudInit()}
 $('#vnote').addEventListener('click',()=>vacToNote());
 function vacToNote(){const b=curVB();st.tab='nt';all();window.scrollTo(0,0);ntOpen(null);$('#n_n').value=`Test de vide — ${b.n} : ${$('#va1').value||'—'} microns${$('#vat').value?` après ${$('#vat').value} ${st.du.vat==='h'?'h':'min'}`:''}`}
