@@ -787,6 +787,18 @@ select.nin,select.thsel{background-image:none}
 .fchips button[aria-pressed=true]{background:rgba(73,225,240,.12);border-color:var(--cu);color:var(--ink)}
 .fchips button[aria-pressed=true] b{background:rgba(73,225,240,.22);color:var(--cu)}
 .trow .since{flex:none;font:700 13px Figtree,sans-serif;color:var(--st2);padding:2px 9px;border-radius:999px;background:rgba(92,157,255,.12)}
+.trow{display:block;padding:0;min-height:0}
+.trh{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 12px;border:0;background:none;color:inherit;text-align:left;font:inherit}
+.trh>b{font:700 18px/1 Figtree,sans-serif;min-width:48px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.trh .tsub{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trh .spill{margin-left:0;font-size:11.5px;padding:2px 8px;flex:none}
+.trh .opn{flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);margin:0 2px 0 4px;opacity:.7}
+.qk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:0 10px 9px 12px}
+.q{min-height:32px;padding:0 3px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--mute);font:600 12px Figtree,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;transition:background .15s,border-color .15s,color .15s}
+.q.on{color:#03241a;border-color:var(--ok);background:var(--ok);font-weight:700}
+.q:active{transform:scale(.95)}
+.q.pop{animation:pop .38s cubic-bezier(.3,1.6,.5,1)}
+.trow:active{transform:none}.trh:active{opacity:.8}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
 /* lignes de logement */
 .trow{--c:var(--st0);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,#0d1a2d),#0d1a2d 38%);border-color:var(--line);border-left:4px solid var(--c);transition:transform .12s,border-color .2s}
@@ -1504,7 +1516,9 @@ function card(n){
  const c=n.chk,pr=n.pr,sg=stage(n),done=STEPS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
  const pill=sg===0?`<span class="spill sp0">Non complété ${done}/4</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':'<span class="spill sp3">Prêt pour la mise en marche</span>';
  if(st.nx!==n.id){const sub=[floorOf(n.log).replace(' étage',''),n.loc?LOCS[n.loc]:'',st.pj===''?pjName(n.pj):'',n.ph&&n.ph.length?n.ph.length+' photo'+(n.ph.length>1?'s':''):''].filter(Boolean).join(' · ');
-  return `<button type="button" class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}" data-x="${n.id}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}</span>${sg===0?`<span class="dots">${STEPS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&pr.date?`<span class="since">${daysSince(pr.date)??''} j</span>`:c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':''}</button>`}
+  const qk=(sg===0?STEPS:[]).concat(OPT.filter(([k])=>st.xopt.includes(k)||n.ins[k]));
+  const short={cond:'Cond.',tete:'Tête',lig:'Lignes',fl:'Flares',fil:'Filage',dr:'Drain',fin:'Finition'},full=Object.fromEntries(STEPS.concat(OPT));
+  return `<div class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}</span>${sg===2&&pr&&pr.date?`<span class="since">${daysSince(pr.date)??''} j</span>`:c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':''}<i class="opn" aria-hidden="true"></i></button>${qk.length?`<div class="qk">${qk.map(([k])=>`<button type="button" class="q${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}" aria-pressed="${!!n.ins[k]}" aria-label="${full[k]||k}">${short[k]||k}</button>`).join('')}</div>`:''}</div>`}
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
  let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>`;
  h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}</div>`;
@@ -1539,7 +1553,7 @@ function ntRender(){
  $('#nopt').innerHTML='<span>Cases en plus</span>'+OPT.map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${st.xopt.includes(k)}">${l}</button>`).join('')+'<small class="opth"><b>Filage</b> : fils passés dans les murs avant la fermeture. <b>Finition</b> : après la peinture, équipements et thermostats raccordés.</small>';
  progUI(NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj));bakUI();moiUI();
  const list=inPj.filter(n=>st.nf===''||stage(n)===+st.nf).sort(byLog);
- const grp=(k,t,a)=>{if(!a.length)return'';const open=!st.ngc[k]||(q&&a.length<=30);return `<button type="button" class="ngrp" data-gk="${k}" aria-expanded="${open}">${t} <span class="cnt">${a.length}</span><span class="chev">▾</span></button>${open?a.map(card).join(''):''}`};
+ const grp=(k,t,a)=>a.length?`<div class="ngrp">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
  if(q&&list.length===1)st.nx=list[0].id;
  $('#nlist').innerHTML=!list.length?`<div class="nempty">${NT.length?'Aucun logement ici.':'Aucun logement pour l\'instant. Commence par « Ajouter un logement ».'}</div>`:
   st.nf!==''?list.map(card).join(''):grp('g1','Prêts à mettre en pression',list.filter(n=>stage(n)===1))+grp('g2','Sous pression, à vérifier',list.filter(n=>stage(n)===2))+grp('g3','Pression vérifiée, prêts pour la mise en marche',list.filter(n=>stage(n)===3))+grp('g0','Non complétés',list.filter(n=>stage(n)===0))+grp('g4','Mise en marche faite',list.filter(n=>stage(n)===4));
@@ -1605,10 +1619,9 @@ $('#phvd').addEventListener('click',async()=>{if(!phCur)return;if(!phArm){phArm=
  const{nid,pid}=phCur,n=NT.find(x=>x.id===nid);if(n){n.ph=(n.ph||[]).filter(p=>p.id!==pid);if(!n.ph.length)delete n.ph;n.u=now();ntSave();ntRender()}
  PDB.del(pid);PHC.delete(pid);phQset(phQ().filter(x=>x!==pid));if(TEAM)teamCall({action:'photo_del',id:pid}).catch(()=>{});
  $('#phv').hidden=true;phCur=null});
-$('#nfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.nf=b.dataset.f;save();ntRender()});
+$('#nfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.nf=b.dataset.f;st.nx=null;ntAct=null;ntDel=null;save();ntRender()});
 $('#nsearch').addEventListener('input',ntRender);
 $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-x]');if(!b)return;
- if(b.dataset.gk){st.ngc[b.dataset.gk]=b.getAttribute('aria-expanded')==='true';save();ntRender();return}
  if(b.dataset.pv){phOpen(b.dataset.pv,b.dataset.pid);return}
  if(b.dataset.x){st.nx=st.nx===b.dataset.x?null:b.dataset.x;ntOpenA=st.nx||'';ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm)n.mm=today();else delete n.mm;setBy(n,'mm',!!b.dataset.mm);n.u=now();ntSave();ntRender();return}
