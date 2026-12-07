@@ -1452,7 +1452,8 @@ $('#ntrl').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if
  if(n.pj&&!pjName(n.pj))n.pj='';DEL=DEL.filter(d=>d.id!==n.id);NT.push(n);
  try{localStorage.setItem(TRK(),JSON.stringify(a.filter(y=>y!==x)))}catch(e){}ntSave();ntRender();$('#nmsg').textContent=`Logement ${n.log} restauré.`});
 const bakName=()=>`FrigoMetre-sauvegarde-${today()}${TEAM&&TEAM.nom?'-'+TEAM.nom.replace(/[^\w-]+/g,'_'):''}.json`;
-$('#ndl').addEventListener('click',()=>{const txt=JSON.stringify({app:'FrigoMetre',v:6,date:new Date().toISOString(),cie:TEAM&&TEAM.nom||'',projects:PJ,notes:NT,trash:trashGet()});
+$('#ndl').addEventListener('click',async()=>{const txt=JSON.stringify({app:'FrigoMetre',v:6,date:new Date().toISOString(),cie:TEAM&&TEAM.nom||'',projects:PJ,notes:NT,trash:trashGet()});
+ if(inArtifact()){try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:bakName(),data:txt});st.lastBak=now();save();bakUI();$('#nmsg').textContent=`Copie enregistrée : ${NT.length} logements, ${PJ.length} projets (photos non incluses).`;return}}catch(e){$('#nmsg').textContent='Copie annulée ou refusée. Essaie « Copier en texte ».';return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=bakName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
  st.lastBak=now();save();bakUI();$('#nmsg').textContent=`Copie téléchargée : ${NT.length} logements, ${PJ.length} projets (photos non incluses).`});
 function importData(j){const a=Array.isArray(j)?j:j&&j.notes;if(!Array.isArray(a))throw 0;let k=0,u=0;
