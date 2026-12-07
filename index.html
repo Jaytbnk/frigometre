@@ -1706,6 +1706,8 @@ $('#cgd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('#cgvl').addEventListener('input',()=>cgUI(false));
 cgUI(true);
 $('#teamd').open=!TEAM&&!JOIN;
+// Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
+if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Tirer pour actualiser (app ajoutée à l'écran d'accueil : Safari n'offre plus ce geste)
 (function(){const SA=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!SA)return;
  const el=document.createElement('div');el.className='ptr';el.setAttribute('role','status');
