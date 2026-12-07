@@ -809,6 +809,9 @@ select.nin,select.thsel{background-image:none}
 .chr small{display:block;margin-top:6px;font-size:11.5px;color:var(--mute)}
 .chr.ok{background:rgba(62,220,140,.08);border-color:rgba(62,220,140,.35)}.chr.ok .chr-t b{color:var(--ok)}.chr.ok .chr-t span{color:var(--ok);font-weight:600}.chr.ok .chr-b i{background:var(--ok)}
 .trow .since.ok{color:var(--ok);background:rgba(62,220,140,.12)}
+.ngrp.leak{color:var(--hi)}.ngrp.leak .cnt{background:rgba(255,107,107,.18);color:var(--hi)}
+.fchips button.fleak{border-color:rgba(255,107,107,.55);color:var(--hi)}.fchips button.fleak b{background:rgba(255,107,107,.18);color:var(--hi)}
+.fchips button.fleak[aria-pressed=true]{background:rgba(255,107,107,.14);border-color:var(--hi)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
 /* lignes de logement */
 .trow{--c:var(--st0);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,#0d1a2d),#0d1a2d 38%);border-color:var(--line);border-left:4px solid var(--c);transition:transform .12s,border-color .2s}
@@ -1526,6 +1529,8 @@ $('#nf').addEventListener('submit',e=>{e.preventDefault();const log=$('#n_log').
  ntSave();ntClose();ntRender();$('#nmsg').textContent=''});
 // rendu
 const installed=n=>STEPS.every(([k])=>n.ins&&n.ins[k]);
+const isLeak=n=>!!(n.chk&&n.chk.r==='bad');
+const fkey=n=>isLeak(n)?'L':String(stage(n));
 const stage=n=>n.chk?(n.mm&&n.chk.r!=='bad'?4:3):n.pr?2:installed(n)?1:0;
 const floorOf=l=>{const m=/^\s*(\d{3,4})\s*[a-z]?\s*$/i.exec(l||'');if(!m)return'';const f=Math.floor(+m[1]/100);return f<1?'':f===1?'1er étage':`${f}e étage`};
 const fdo=v=>v==='?'?'fait':fd(v);
@@ -1566,14 +1571,14 @@ function card(n){
  h+='</div>';
  if(n.n)h+=`<div class="sub" style="margin-top:8px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.n)}</div>`;
  const act=ntAct&&ntAct.id===n.id?ntAct.kind:null,t=today();
- if(act==='pr')h+=`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${pr&&pr.date?esc(pr.date):t}"></div><div><label class="lab" for="a_time">Heure</label><input class="nin" id="a_time" type="time" value="${(d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)(new Date(pr&&+pr.t?+pr.t:Date.now()))}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400" value="${pr?esc(pr.p):''}"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C" value="${pr?esc(pr.ta):''}"></div><div class="full rbtns"><button class="btn" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">${pr?'Enregistrer les changements':'Enregistrer la mise sous pression'}</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
+ if(act==='pr')h+=`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${pr&&pr.date&&!ntAct.redo?esc(pr.date):t}"></div><div><label class="lab" for="a_time">Heure</label><input class="nin" id="a_time" type="time" value="${(d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)(new Date(pr&&+pr.t&&!ntAct.redo?+pr.t:Date.now()))}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400" value="${pr?esc(pr.p):''}"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C" value="${pr?esc(pr.ta):''}"></div><div class="full rbtns"><button class="btn" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">${pr&&!ntAct.redo?'Enregistrer les changements':'Enregistrer la mise sous pression'}</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(act==='chk')h+=`<div class="vform"><div><label class="lab" for="c_date">Date de vérification</label><input class="nin" id="c_date" type="date" value="${c&&c.date?esc(c.date):t}"></div><div><label class="lab" for="c_p">Pression lue (psig)</label><input class="nin" id="c_p" inputmode="decimal" value="${c?esc(c.p):''}" placeholder="—"></div><div class="full vdiff" id="c_diff"></div><div><label class="lab" for="c_v">Vide final (optionnel)</label><input class="nin" id="c_v" inputmode="decimal" value="${c?esc(c.v):''}" placeholder="microns"></div><div><label class="lab" for="c_n">Note (optionnel)</label><input class="nin" id="c_n" value="${c?esc(c.n):''}"></div><div class="full rbtns"><button class="btn okb" type="button" data-cr="ok">Tient la pression</button><button class="btn badb" type="button" data-cr="bad">Baisse / fuite</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(ntRm&&ntRm.id===n.id)h+=`<div class="tact"><span class="nconf">${(a=>'Enlever '+(a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0])+' ?')(ntRm.kind==='pr'?['la mise sous pression',...(c?['la vérification']:[]),...(n.mm?['la mise en marche']:[])]:ntRm.kind==='chk'?['la vérification',...(n.mm?['la mise en marche']:[])]:['la mise en marche'])}</span><button data-rmy="${n.id}">Oui, enlever</button><button data-rmn="1">Non</button></div>`;
  else if(ntDel===n.id)h+=`<div class="tact"><span class="nconf">Supprimer ce logement ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button></div>`;
- else h+=`<div class="tact">${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`<button class="pri" data-mm="${n.id}" style="background:var(--st4);border-color:var(--st4)">Mise en marche faite</button><button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button data-nc="${n.id}">Refaire la vérification</button>`:sg===4?`<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label><button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button></div>`;
+ else h+=`<div class="tact">${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`<button class="pri" data-mm="${n.id}" style="background:var(--st4);border-color:var(--st4)">Mise en marche faite</button><button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button class="pri" data-rp="${n.id}" style="background:var(--hi);border-color:var(--hi);color:#fff">Fuite réparée : remettre sous pression</button>`:sg===4?`<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label><button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button></div>`;
  return h+'</div>';
 }
-const FILT=[['','Tous'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
+const FILT=[['','Tous'],['L','Fuites'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
 st.ngc=st.ngc||{g4:true};
 st.nf=st.nf??'';
 const byLog=(a,b)=>String(a.log).localeCompare(String(b.log),'fr',{numeric:true});
@@ -1582,14 +1587,15 @@ function ntRender(){
  const q=$('#nsearch').value.trim().toLowerCase();
  const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
  pjFix();const inPj=NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj).filter(n=>!q||hay(n).includes(q));
- $('#nfilt').innerHTML=FILT.map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}">${v!==''?`<i class="dot" style="--c:${SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>stage(n)===+v).length}</b></button>`).join('');
+ const nLeak=inPj.filter(isLeak).length;if(st.nf==='L'&&!nLeak)st.nf='';
+ $('#nfilt').innerHTML=FILT.filter(([v])=>v!=='L'||nLeak).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>fkey(n)===v).length}</b></button>`).join('');
  $('#nopt').innerHTML='<span>Cases en plus</span>'+OPT.map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${st.xopt.includes(k)}">${l}</button>`).join('')+'<small class="opth"><b>Filage</b> : fils passés dans les murs avant la fermeture. <b>Finition</b> : après la peinture, équipements et thermostats raccordés.</small>';
  progUI(NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj));bakUI();moiUI();
- const list=inPj.filter(n=>st.nf===''||stage(n)===+st.nf).sort(byLog);
- const grp=(k,t,a)=>a.length?`<div class="ngrp">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
+ const list=inPj.filter(n=>st.nf===''||fkey(n)===st.nf).sort(byLog);
+ const grp=(k,t,a)=>a.length?`<div class="ngrp${k==='gL'?' leak':''}">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
  if(q&&list.length===1)st.nx=list[0].id;
  $('#nlist').innerHTML=!list.length?`<div class="nempty">${NT.length?'Aucun logement ici.':'Aucun logement pour l\'instant. Commence par « Ajouter un logement ».'}</div>`:
-  st.nf!==''?list.map(card).join(''):grp('g1','Prêts à mettre en pression',list.filter(n=>stage(n)===1))+grp('g2','Sous pression, à vérifier',list.filter(n=>stage(n)===2))+grp('g3','Pression vérifiée, prêts pour la mise en marche',list.filter(n=>stage(n)===3))+grp('g0','Non complétés',list.filter(n=>stage(n)===0))+grp('g4','Mise en marche faite',list.filter(n=>stage(n)===4));
+  st.nf!==''?list.map(card).join(''):grp('gL','Fuites à réparer',list.filter(isLeak))+grp('g1','Prêts à mettre en pression',list.filter(n=>stage(n)===1))+grp('g2','Sous pression, à vérifier',list.filter(n=>stage(n)===2))+grp('g3','Prêts pour la mise en marche',list.filter(n=>stage(n)===3&&!isLeak(n)))+grp('g0','Non complétés',list.filter(n=>stage(n)===0))+grp('g4','Mise en marche faite',list.filter(n=>stage(n)===4));
  phFill();ntPop='';ntOpenA='';
  if(ntAct&&ntAct.kind==='chk'){const n=NT.find(x=>x.id===ntAct.id),upd=()=>{const p0=num(n&&n.pr&&n.pr.p),p1=num($('#c_p').value),d=p1-p0;$('#c_diff').innerHTML=isFinite(d)?`Écart depuis la mise sous pression : <span style="color:${d<0?'var(--hi)':'var(--ok)'}">${d>0?'+':''}${String(Math.round(d*10)/10).replace('.',',')} psig</span>`:''};const el=$('#c_p');if(el){el.addEventListener('input',upd);upd()}}
 }
@@ -1660,6 +1666,7 @@ $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-
  if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm)n.mm=today();else delete n.mm;setBy(n,'mm',!!b.dataset.mm);n.u=now();ntSave();ntRender();return}
  if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else{n.ins[k]=today();ntPop=n.id+'|'+k}setBy(n,k,!!n.ins[k]);n.u=now();ntSave();ntRender();return}
  if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));window.scrollTo({top:0,behavior:'smooth'})}
+ else if(b.dataset.rp){ntAct={id:b.dataset.rp,kind:'pr',redo:true};ntDel=null;ntRm=null;ntRender();const el=$('#a_p');if(el)el.focus()}
  else if(b.dataset.pe){ntAct={id:b.dataset.pe,kind:'pr'};ntDel=null;ntRm=null;ntRender();const el=$('#a_p');if(el)el.focus()}
  else if(b.dataset.rm){ntRm={id:b.dataset.rm,kind:b.dataset.rk};ntAct=null;ntDel=null;ntRender()}
  else if(b.dataset.rmn){ntRm=null;ntRender()}
@@ -1672,6 +1679,7 @@ $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-
  else if(b.dataset.nc){ntAct={id:b.dataset.nc,kind:'chk'};ntDel=null;ntRender();const el=$('#c_p');if(el)el.focus()}
  else if(b.dataset.cx){ntAct=null;ntRender()}
  else if(b.dataset.prs){const n=NT.find(x=>x.id===ntAct.id);const ad=$('#a_date').value,at=$('#a_time').value;let pt=null;if(ad){const[y,m,d]=ad.split('-').map(Number),[hh,mm]=(at||'').split(':').map(Number);pt=new Date(y,m-1,d,isFinite(hh)?hh:new Date().getHours(),isFinite(mm)?mm:0).getTime()}
+   if(ntAct.redo&&n.chk){const c0=n.chk,line=`Fuite constatée le ${fd(c0.date)||'?'}${c0.p?` (${c0.p} psig)`:''}${c0.n?' : '+c0.n:''}${n.by&&n.by.chk?' · '+n.by.chk:''} — réparée, remise sous pression le ${fd(ad)}.`;n.n=(n.n?n.n+'\n':'')+line;delete n.chk;delete n.mm;setBy(n,'chk',false);setBy(n,'mm',false)}
    n.pr={date:ad,p:$('#a_p').value.trim(),ta:$('#a_ta').value.trim(),...(pt?{t:pt}:{})};setBy(n,'pr',true);n.u=now();ntAct=null;ntSave();ntRender()}
  else if(b.dataset.cr){const n=NT.find(x=>x.id===ntAct.id);n.chk={date:$('#c_date').value,p:$('#c_p').value.trim(),v:$('#c_v').value.trim(),n:$('#c_n').value.trim(),r:b.dataset.cr};setBy(n,'chk',true);n.u=now();ntAct=null;ntSave();ntRender()}
  else if(b.dataset.nd){ntDel=b.dataset.nd;ntAct=null;ntRender()}
