@@ -788,7 +788,7 @@ select.nin,select.thsel{background-image:none}
 .fchips button[aria-pressed=true] b{background:rgba(73,225,240,.22);color:var(--cu)}
 .trow .since{flex:none;font:700 13px Figtree,sans-serif;color:var(--st2);padding:2px 9px;border-radius:999px;background:rgba(92,157,255,.12)}
 .trow{display:block;padding:0;min-height:0}
-.trh{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 12px;border:0;background:none;color:inherit;text-align:left;font:inherit}
+.trh{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border:0;background:none;color:inherit;text-align:left;font:inherit}
 .trh>b{font:700 18px/1 Figtree,sans-serif;min-width:48px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.4px}
 .trh .tsub{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trh .spill{margin-left:0;font-size:11.5px;padding:2px 8px;flex:none}
@@ -1516,9 +1516,7 @@ function card(n){
  const c=n.chk,pr=n.pr,sg=stage(n),done=STEPS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
  const pill=sg===0?`<span class="spill sp0">Non complété ${done}/4</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':'<span class="spill sp3">Prêt pour la mise en marche</span>';
  if(st.nx!==n.id){const sub=[floorOf(n.log).replace(' étage',''),n.loc?LOCS[n.loc]:'',st.pj===''?pjName(n.pj):'',n.ph&&n.ph.length?n.ph.length+' photo'+(n.ph.length>1?'s':''):''].filter(Boolean).join(' · ');
-  const qk=(sg===0?STEPS:[]).concat(OPT.filter(([k])=>st.xopt.includes(k)||n.ins[k]));
-  const short={cond:'Cond.',tete:'Tête',lig:'Lignes',fl:'Flares',fil:'Filage',dr:'Drain',fin:'Finition'},full=Object.fromEntries(STEPS.concat(OPT));
-  return `<div class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}</span>${sg===2&&pr&&pr.date?`<span class="since">${daysSince(pr.date)??''} j</span>`:c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':''}<i class="opn" aria-hidden="true"></i></button>${qk.length?`<div class="qk">${qk.map(([k])=>`<button type="button" class="q${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}" aria-pressed="${!!n.ins[k]}" aria-label="${full[k]||k}">${short[k]||k}</button>`).join('')}</div>`:''}</div>`}
+  return `<div class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}</span>${sg===0?`<span class="dots" aria-label="${STEPS.filter(([k])=>n.ins[k]).length} étapes sur 4">${STEPS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&pr.date?`<span class="since">${daysSince(pr.date)??''} j</span>`:c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':''}<i class="opn" aria-hidden="true"></i></button></div>`}
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
  let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>`;
  h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}</div>`;
