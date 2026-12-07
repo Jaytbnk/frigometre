@@ -351,6 +351,29 @@ details a{color:var(--cu)}
 .tqr .mid b{display:block;font:700 20px "Barlow Condensed",sans-serif;color:var(--ok)}
 .tqr.na{opacity:.55}
 </style>
+ <section class="pane" id="p-chg" hidden>
+  <div class="card gcard" style="--c:var(--cu);max-width:640px">
+   <div class="ghead"><h2>Charge additionnelle</h2><span class="side" id="cgu">oz</span></div>
+   <div class="seg" id="cgmode" style="margin-top:10px"><button type="button" data-m="ms">Mini-split</button><button type="button" data-m="vrf">VRF / VRV</button></div>
+   <div id="cgms">
+    <label class="lab" for="cgm" style="min-height:0;margin-top:12px">Fabricant</label><select class="thsel" id="cgm"></select>
+    <span class="lab" style="margin-top:12px">Ligne liquide</span><div class="seg" id="cgd" style="margin:0"></div>
+    <div class="cgrid">
+     <div class="full"><label class="lab" for="cgl">Longueur de ligne (aller simple)</label><div class="fld" style="--c:var(--cu)"><input id="cgl" inputmode="decimal" placeholder="—" autocomplete="off"><span class="suf">pi</span></div></div>
+     <div><label class="lab" for="cgp">Sans ajout jusqu'à</label><div class="fld"><input id="cgp" inputmode="decimal" placeholder="plaque" autocomplete="off"><span class="suf">pi</span></div></div>
+     <div><label class="lab" for="cgr">Charge par pied</label><div class="fld"><input id="cgr" inputmode="decimal" placeholder="plaque" autocomplete="off"><span class="suf">oz/pi</span></div></div>
+    </div>
+   </div>
+   <div id="cgvrf" hidden>
+    <label class="lab" for="cgv" style="min-height:0;margin-top:12px">Système</label><select class="thsel" id="cgv"></select>
+    <p class="tnote" style="margin:10px 0 0">Longueur totale de ligne liquide pour chaque diamètre :</p>
+    <div class="cgrid" id="cgvl"></div>
+   </div>
+   <div class="cgres" id="cgres"></div>
+   <p class="tnote" id="cgs"></p>
+   <p class="tnote" style="margin-top:6px">La plaque signalétique et le manuel de l'unité installée ont toujours priorité. Pèse la charge avec une balance.</p>
+  </div>
+ </section>
  <section class="pane" id="p-tq" hidden>
   <div class="card gcard" style="--c:var(--ok);max-width:640px">
    <div class="ghead"><h2>Couple de serrage des flares</h2><span class="side">pi-lb</span></div>
@@ -367,6 +390,31 @@ details a{color:var(--cu)}
   </div>
  </section>
 <style>
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.cgrid .full{grid-column:1/-1}
+.cgres{margin-top:16px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--cu) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--cu) 35%,transparent)}
+.cgres b{display:block;font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--cu)}
+.cgres span{font-size:15px;color:var(--mute)}
+.phs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.pht{flex:none;width:72px;height:72px;border-radius:10px;border:1.5px solid var(--line);padding:0;overflow:hidden;background:var(--soft);display:grid;place-items:center;font-size:11px;color:var(--mute);text-align:center;line-height:1.1}
+.pht img{width:100%;height:100%;object-fit:cover;display:block}
+.phv{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column}
+.phv[hidden]{display:none}
+.phv img{flex:1;min-height:0;width:100%;object-fit:contain}
+.phv .bar{display:flex;gap:8px;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap}
+.phv .bar button{min-height:48px;padding:0 18px;border-radius:12px;border:0;font-weight:700;font-size:16px;background:#fff;color:#111}
+.phv .bar .dz{background:var(--hi);color:#fff}
+.phv .cap{color:#ddd;text-align:center;font-size:14px;padding:12px 12px 0}
+.nsum{margin-top:10px}
+.srow{display:grid;grid-template-columns:minmax(64px,auto) 1fr;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.srow:first-child{border-top:0}
+.srow .sl{font-weight:700}
+.sbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line)}
+.sbar i{display:block;height:100%}
+.stx{grid-column:2;color:var(--mute);font-size:13px}
+.optc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:14px;color:var(--mute)}
+.optc button{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.optc button[aria-pressed=true]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok)}
 .nform[hidden]{display:none!important}
 .nform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .nform .full{grid-column:1/-1}
@@ -400,6 +448,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <button class="tile" data-go="td"><span class="ic" style="--k:var(--hi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14V5a2 2 0 1 1 4 0v9a3.5 3.5 0 1 1-4 0zM15 7h6M15 11h4M15 15h6"/></svg></span><span><b>TD</b><span class="d">Δt air, TD évaporateur et condenseur</span></span></button>
    <button class="tile" data-go="vac"><span class="ic" style="--k:var(--vio)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M5 12H3M21 12h-2"/><circle cx="12" cy="12" r="5"/></svg></span><span><b>Vide</b><span class="d">Test de remontée et specs des fabricants</span></span></button>
    <button class="tile" data-go="tq"><span class="ic" style="--k:var(--ok)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg></span><span><b>Flares</b><span class="d">Couple de serrage par diamètre</span></span></button>
+   <button class="tile" data-go="chg"><span class="ic" style="--k:var(--cu)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v3M14 3v3"/><rect x="6" y="6" width="12" height="15" rx="4"/><path d="M9 13h6"/></svg></span><span><b>Charge additionnelle</b><span class="d">Selon la longueur des lignes et le fabricant</span></span></button>
    <button class="tile" data-go="pt"><span class="ic" style="--k:var(--cu)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M6 17c5 0 9-4 12-12"/></svg></span><span><b>Table P-T</b><span class="d">Pression ↔ température, 21 réfrigérants</span></span></button>
    <button class="tile" data-go="hr"><span class="ic" style="--k:#0a7f8f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><span><b>Humidité</b><span class="d">Zone typique et point de rosée</span></span></button>
    <button class="tile" data-go="th"><span class="ic" style="--k:var(--hi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="11" r="4"/><path d="M8 18h8"/></svg></span><span><b>Thermostat</b><span class="d">Couleurs des fils et relais</span></span></button>
@@ -449,6 +498,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   .step .sub{color:var(--mute);font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}
   .wait{font-weight:700;color:var(--cu)}
   .tact{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .tact .phadd{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:14.5px}
   .tact button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:14.5px}
   .tact button.pri{background:var(--cu);border-color:var(--cu);color:#fff}
   .vform{margin-top:10px;padding:12px;border-radius:12px;background:var(--soft);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -463,6 +513,8 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div class="ntop"><select class="nin" id="npj"></select><button class="btn" type="button" id="npjadd">+ Projet</button></div>
    <div class="nbtns" id="npjb" style="margin-top:8px"><button class="btn" type="button" id="npjren">Renommer le projet</button><button class="btn dan" type="button" id="npjdel">Supprimer le projet</button></div>
    <div id="npjf" hidden style="margin-top:10px"><input class="nin" id="npjname" placeholder="Nom du chantier (ex. Condos Rive-Sud)"><div class="nbtns"><button class="btn pri" type="button" id="npjok">Créer</button><button class="btn" type="button" id="npjno">Annuler</button></div></div>
+   <details class="more nsum" id="nsum"><summary id="nsumt">Résumé</summary><div class="in" style="padding-top:4px"><div id="nsumc"></div>
+    <div class="optc" id="nopt">Cases en plus :</div></div></details>
    <div id="npjc" hidden style="margin-top:10px"><p class="nconf" style="margin:0" id="npjct"></p><div class="nbtns"><button class="btn dan" type="button" id="npjyes">Oui, supprimer le projet</button><button class="btn" type="button" id="npjnot">Non</button></div></div>
   </div>
   <div style="max-width:720px">
@@ -474,6 +526,13 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
      <div class="full"><label class="lab" for="n_log">N° de logement *</label><input class="nin" id="n_log" required placeholder="ex. 401" inputmode="text"><div id="ndup" hidden style="margin-top:6px;font-size:14px;font-weight:600;color:var(--hi)"><span id="nduptxt"></span> <button type="button" id="ndupopen" style="border:0;background:none;color:var(--vio);font-weight:700;padding:4px 0;text-decoration:underline">Voir ce logement</button></div></div>
      <div class="full"><span class="lab">Emplacement du condenseur</span><div class="seg" id="n_locs" style="margin:0"><button type="button" data-l="balcon">Balcon</button><button type="button" data-l="toit">Toit</button><button type="button" data-l="ssol">Sous-sol</button><button type="button" data-l="autre">Autre</button></div>
       <input class="nin" id="n_locd" placeholder="Précision (optionnel) : section B, côté nord…" style="margin-top:8px"></div>
+     <div class="full"><span class="lab">Lignes (optionnel)</span>
+      <div class="cgrid" style="margin-top:0"><div class="full"><select class="nin" id="n_chm" aria-label="Fabricant"></select></div>
+      <div><div class="seg" id="n_chd" style="margin:0"></div></div>
+      <div><div class="fld" style="--c:var(--cu)"><input id="n_lgn" inputmode="decimal" placeholder="Longueur" autocomplete="off" aria-label="Longueur de ligne"><span class="suf">pi</span></div></div>
+      <div><label class="lab" for="n_cpre">Sans ajout jusqu'à (pi)</label><input class="nin" id="n_cpre" inputmode="decimal" placeholder="plaque"></div>
+      <div><label class="lab" for="n_crt">Charge (oz/pi)</label><input class="nin" id="n_crt" inputmode="decimal" placeholder="plaque"></div>
+      <div class="full" id="n_chg" style="font-weight:700;color:var(--cu)"></div></div></div>
      <div class="full"><span class="lab">Déjà fait</span><div class="ck4" id="n_done"></div></div>
      <div class="full"><label class="lab" for="n_n">Notes</label><textarea class="nin" id="n_n" placeholder="Modèle, remarques…"></textarea></div>
      <div class="full nbtns"><button class="btn pri" type="submit" id="nsave">Enregistrer</button><button class="btn" type="button" id="ncancel">Annuler</button></div>
@@ -483,12 +542,15 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <p class="nwarn" id="nsync" style="margin:12px 2px 0;font-weight:600"></p>
    <input class="nin" id="nsearch" placeholder="Chercher un logement ou un mot…" style="margin-top:10px">
    <div id="nlist"></div>
+   <div class="phv" id="phv" hidden><p class="cap" id="phvc"></p><img id="phvi" alt="Photo du logement"><div class="bar"><button type="button" id="phvx">Fermer</button><button type="button" class="dz" id="phvd">Supprimer la photo</button></div></div>
    <details class="more box" id="teamd" style="margin-top:16px"><summary>Mémoire d'équipe</summary><div class="in">
-    <p class="nwarn" style="margin-top:0" id="teamtxt">Pour que toute l'équipe voie les mêmes projets et logements. Colle l'adresse du script et le code d'équipe, ou ouvre le lien d'invitation reçu.</p>
-    <div id="teamf"><label class="lab" for="team_url" style="min-height:0">Adresse du script (https://script.google.com/…)</label><input class="nin" id="team_url" placeholder="https://script.google.com/macros/s/…/exec">
-    <label class="lab" for="team_code" style="min-height:0;margin-top:10px">Code d'équipe</label><input class="nin" id="team_code" placeholder="ex. FRIGO-2026">
-    <div class="nbtns"><button class="btn pri" type="button" id="team_on">Connecter</button></div></div>
-    <div id="teamc" hidden><p style="margin:0 0 6px;font-weight:600;color:var(--ok)">Connecté à la mémoire d'équipe.</p><div class="nbtns"><button class="btn pri" type="button" id="team_inv">Copier le lien d'invitation</button><button class="btn" type="button" id="team_now">Synchroniser maintenant</button><button class="btn dan" type="button" id="team_off">Déconnecter</button></div></div>
+    <div id="teamf"><p class="nwarn" style="margin-top:0">Entre le code de ta compagnie pour partager les projets et logements avec tes collègues. Chaque compagnie a sa propre mémoire, séparée des autres.</p>
+    <label class="lab" for="team_code" style="min-height:0">Code de compagnie</label><input class="nin" id="team_code" placeholder="ex. K7QM-3RTA-9XWE" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <div id="teamurlw"><label class="lab" for="team_url" style="min-height:0;margin-top:10px">Adresse du serveur (https://script.google.com/…)</label><input class="nin" id="team_url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div class="nbtns"><button class="btn pri" type="button" id="team_on">Rejoindre</button></div></div>
+    <div id="teamc" hidden><p style="margin:0 0 6px;font-weight:600;color:var(--ok)" id="teamname">Connecté à la mémoire d'équipe.</p><p class="nwarn" style="margin-top:0">Tu vois maintenant les logements de ta compagnie. Tes notes personnelles reviennent quand tu quittes.</p>
+     <div class="nbtns"><button class="btn pri" type="button" id="team_inv">Copier le lien d'invitation</button><button class="btn" type="button" id="team_now">Synchroniser maintenant</button><button class="btn" type="button" id="team_imp" hidden></button><button class="btn dan" type="button" id="team_off">Quitter</button></div>
+     <div id="teamoffc" hidden class="tact" style="margin-top:10px"><span class="nconf" id="teamofft"></span><button data-off="1">Quitter quand même</button><button data-off="0">Annuler</button></div></div>
     <p class="nwarn" id="teammsg"></p>
    </div></details>
    <details class="more box" style="margin-top:12px"><summary>Sauvegarde</summary><div class="in">
@@ -636,7 +698,7 @@ const ATM=101.325;
 let st={ref:'R-410A',T:'F',P:'psi',tab:'sh'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('frigo2')||'{}'))}catch(e){}
 if(!D[st.ref])st.ref='R-410A';
-const GRP={nts:[['nt','Chantier']],out:[['tools','Outils'],['sh','Manifold'],['td','TD'],['vac','Vide'],['tq','Flares'],['pt','Table P-T'],['hr','Humidité'],['th','Thermostat'],['cv','Unités']]};
+const GRP={nts:[['nt','Chantier']],out:[['tools','Outils'],['sh','Manifold'],['td','TD'],['vac','Vide'],['tq','Flares'],['chg','Charge'],['pt','Table P-T'],['hr','Humidité'],['th','Thermostat'],['cv','Unités']]};
 const grpOf=t=>Object.keys(GRP).find(k=>GRP[k].some(x=>x[0]===t))||'diag';
 st.gl=st.gl||{};st.tab='nt';
 const save=()=>{try{localStorage.setItem('frigo2',JSON.stringify(st))}catch(e){}};
@@ -1038,6 +1100,24 @@ function tq(){
 }
 $('#tqb').addEventListener('change',e=>{st.tqb=+e.target.value;save();tq()});
 
+// ---------- charge additionnelle ----------
+const DIAS=['1/4','3/8','1/2','5/8','3/4','7/8'];
+const CHG=[
+ {id:'mit',n:'Mitsubishi (M-Series)',pre:25,r:{'1/4':0.216,'3/8':0.592},s:'Manuels Mitsubishi MUZ-FS06–18NA(H) (1/4") et MUZ-D30/36NA (3/8") : 1,08 oz et 2,96 oz par 5 pi au-delà de 25 pi. Série GX : 0,22 oz/pi, sans ajout jusqu\'à 25 ou 50 pi selon le modèle.'},
+ {id:'dk',n:'Daikin mini-split R-32 (Oterra)',pre:33,r:{'1/4':0.18},s:'Catalogue Daikin Oterra (RXC) : charge additionnelle au-delà de 33 pi, 0,18 oz/pi.'},
+ {id:'lg',n:'LG (simple zone)',pre:25,r:{'1/4':0.22,'3/8':0.32},s:'Manuels d\'installation LG : 20 g/m (0,22 oz/pi) en 1/4" et 30 g/m (0,32 oz/pi) en 3/8", au-delà de 7,5 m (25 pi).'},
+ {id:'fj',n:'Fujitsu',pre:null,r:{'1/4':0.21},s:'Manuel technique Fujitsu : 20 g/m (0,21 oz/pi). La longueur sans ajout change selon le modèle : prends-la sur la plaque ou dans le manuel.'},
+ {id:'ou4',n:'Ouellet / Midea / Carrier mural, R-410A',pre:25,r:{'1/4':0.16,'3/8':0.32,'1/2':0.69},s:'Manuel Ouellet SLIM24-HH, « Note relative à l\'ajout de réfrigérant » : 15, 30 et 65 g/m (0,16 / 0,32 / 0,69 oz/pi) au-delà de 7,5 m (25 pi), détendeur dans l\'unité extérieure. Si le détendeur est dans l\'unité intérieure : 30, 65 et 115 g/m.'},
+ {id:'ou3',n:'Ouellet / Midea / Carrier mural, R-32',pre:25,r:{'1/4':0.13,'3/8':0.26,'1/2':0.42},s:'Manuel Ouellet SLIM24-HH : R-32, 12, 24 et 40 g/m (0,13 / 0,26 / 0,42 oz/pi) au-delà de 7,5 m (25 pi).'},
+ {id:'aut',n:'Autre (valeurs de la plaque)',pre:null,r:{},s:'Entre la longueur sans ajout et la charge par pied indiquées sur la plaque ou dans le manuel.'}];
+const VRF=[
+ {id:'dkv',n:'Daikin VRV (Emerion RXYQ-A)',u:'lb',r:{'7/8':0.249,'3/4':0.175,'5/8':0.121,'1/2':0.081,'3/8':0.040,'1/4':0.015},a:'Ajout fixe A (lb)',s:'Manuel Daikin VRV 3P657316-2F : somme (longueur de ligne liquide × coefficient) + A. A : RXYQ72 à 120 = 0 lb ; 144 = 3,4 lb ; 168 = 3,9 lb ; 192 = 18,5 lb ; 216 = 18,7 lb ; 240 = 19,0 lb (additionner les modules). Arrondir à 0,1 lb.'},
+ {id:'cm',n:'Mitsubishi City Multi (série Y)',u:'oz',r:{'3/4':3.12,'5/8':2.16,'1/2':1.30,'3/8':0.65,'1/4':0.26},a:'Ajout α (oz)',s:'Manuel City Multi série Y : longueur de ligne liquide × coefficient + α (selon la capacité totale des unités intérieures, voir le tableau du manuel). Coefficients valides jusqu\'à 30,5 m (100 pi) vers l\'unité la plus loin ; au-delà, le manuel en donne d\'autres.'}];
+const pnum=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:NaN};
+const frn=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('fr-CA',{maximumFractionDigits:d});
+function ozTxt(oz){if(!(oz>0))return'aucun ajout';const g=oz*28.3495,lb=Math.floor(oz/16),r=oz-lb*16;return `${frn(oz)} oz${lb?` (${lb} lb ${frn(r)} oz)`:''} · ${frn(g,0)} g`}
+const addOz=(L,pre,r)=>{L=pnum(L);pre=pnum(pre);r=pnum(r);return isFinite(L)&&isFinite(pre)&&isFinite(r)?Math.max(0,L-pre)*r:NaN};
+const chgOf=id=>CHG.find(c=>c.id===id)||CHG[0];
 // ---------- notes de chantier ----------
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -1046,22 +1126,38 @@ const fd=ds=>{if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new 
 const since=ds=>{const d=daysSince(ds);return d==null||d<0?'':d===0?' · aujourd\'hui':` · depuis ${d} jour${d>1?'s':''}`};
 const F=['log','n','locd'];
 const STEPS=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Lignes faites'],['fl','Flares faits']];
+const OPT=[['dr','Drain fait'],['el','Électricité faite']];
 const LOCS={balcon:'Balcon',toit:'Toit',ssol:'Sous-sol',autre:'Autre'};
 const cleanPr=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')}:null;
 const cleanChk=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||''),v:String(x.v||''),n:String(x.n||''),r:x.r==='ok'||x.r==='bad'?x.r:''}:null;
 function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:String(x.pj||''),log:String(x.log??''),n:String(x.n||''),loc:LOCS[x.loc]?x.loc:'',locd:String(x.locd||''),ins:{}};
  let pr=cleanPr(x.pr);if(!pr&&(x.p||x.date||x.ta))pr={date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')};if(pr)o.pr=pr;
  let c=cleanChk(x.chk);if(!c&&(x.r||x.v))c=cleanChk({v:x.v,r:x.r});if(c)o.chk=c;
- if(x.ins&&typeof x.ins==='object')STEPS.forEach(([k])=>{if(x.ins[k])o.ins[k]=String(x.ins[k])});
+ if(x.ins&&typeof x.ins==='object')STEPS.concat(OPT).forEach(([k])=>{if(x.ins[k])o.ins[k]=String(x.ins[k])});
+ if(x.lg&&typeof x.lg==='object'&&x.lg.L!=null&&String(x.lg.L)!=='')o.lg={m:String(x.lg.m||'aut'),d:String(x.lg.d||'1/4'),L:String(x.lg.L),pre:String(x.lg.pre??''),r:String(x.lg.r??'')};
+ if(Array.isArray(x.ph))o.ph=x.ph.filter(p=>p&&/^[\w-]{4,40}$/.test(p.id)).slice(0,30).map(p=>({id:String(p.id),t:+p.t||0}));
  else if(x.idate||pr){const d=String(x.idate||(pr&&pr.date)||'?');STEPS.forEach(([k])=>o.ins[k]=d)}
  if(x.d)o.n=(o.n?o.n+'\n':'')+'Durée : '+x.d;return o}
-let NT=[];try{NT=JSON.parse(localStorage.getItem('frigoNotes')||'[]');if(!Array.isArray(NT))NT=[]}catch(e){NT=[]}
-NT=NT.filter(x=>x&&x.id).map(x=>cleanNote(x));
-let PJ=[];try{PJ=JSON.parse(localStorage.getItem('frigoProjects')||'[]');if(!Array.isArray(PJ))PJ=[]}catch(e){PJ=[]}
-let DEL=[];try{DEL=JSON.parse(localStorage.getItem('frigoDel')||'[]');if(!Array.isArray(DEL))DEL=[]}catch(e){DEL=[]}
+const SERVEUR='';
+const GURL=/^https:\/\/script\.google(usercontent)?\.com\//;
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const KS=t=>t?':'+t.code:'';
+const LG=(k,t)=>{try{const v=JSON.parse(localStorage.getItem(k+KS(t))||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+const KEYS=['frigoNotes','frigoProjects','frigoDel'];
+let TEAM=null;try{TEAM=JSON.parse(localStorage.getItem('frigoTeam')||'null');if(TEAM&&!(GURL.test(TEAM.url)&&TEAM.code))TEAM=null}catch(e){TEAM=null}
+// ancienne version : les logements de l'équipe étaient rangés avec les notes personnelles
+try{if(TEAM&&localStorage.getItem('frigoNotes'+KS(TEAM))===null)KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null){localStorage.setItem(k+KS(TEAM),v);localStorage.removeItem(k)}})}catch(e){}
+let JOIN=null;
+try{const P=new URLSearchParams(location.search),qc=P.get('code'),qe=P.get('equipe');
+ if(qe){const t=JSON.parse(decodeURIComponent(escape(atob(qe))));if(t&&GURL.test(t.url)&&t.code)JOIN={url:t.url,code:normCode(t.code)}}
+ else if(qc&&SERVEUR)JOIN={url:SERVEUR,code:normCode(qc)};
+ if(qc||qe)history.replaceState(null,'',location.pathname)}catch(e){}
+let NT=[],PJ=[],DEL=[];
+function loadData(){NT=LG('frigoNotes',TEAM).filter(x=>x&&x.id).map(x=>cleanNote(x));PJ=LG('frigoProjects',TEAM).filter(x=>x&&x.id);DEL=LG('frigoDel',TEAM).filter(x=>x&&x.id)}
+loadData();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const now=()=>Date.now();
-const ntLocal=()=>{try{localStorage.setItem('frigoNotes',JSON.stringify(NT));localStorage.setItem('frigoProjects',JSON.stringify(PJ));localStorage.setItem('frigoDel',JSON.stringify(DEL));return true}catch(e){$('#nmsg').textContent='Impossible d\'enregistrer sur ce navigateur.';return false}};
+const ntLocal=()=>{try{const k=KS(TEAM);localStorage.setItem('frigoNotes'+k,JSON.stringify(NT));localStorage.setItem('frigoProjects'+k,JSON.stringify(PJ));localStorage.setItem('frigoDel'+k,JSON.stringify(DEL));return true}catch(e){$('#nmsg').textContent='Impossible d\'enregistrer sur ce navigateur.';return false}};
 const ntSave=()=>{const ok=ntLocal();if(TEAM)teamSync();else cloudPush();return ok};
 function markDel(id){DEL=DEL.filter(d=>d.id!==id);DEL.push({id,u:now()});if(DEL.length>2000)DEL=DEL.slice(-2000)}
 function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
@@ -1072,30 +1168,59 @@ function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
  mergeList(NT,r.notes,x=>cleanNote(x));
  mergeList(PJ,r.projects,x=>({id:String(x.id),name:String(x.name||''),u:+x.u||0}));
  return ch}
-let TEAM=null;try{TEAM=JSON.parse(localStorage.getItem('frigoTeam')||'null')}catch(e){TEAM=null}
-try{const q=new URLSearchParams(location.search).get('equipe');if(q){const t=JSON.parse(decodeURIComponent(escape(atob(q))));if(t&&/^https:\/\/script\.google(usercontent)?\.com\//.test(t.url)&&t.code){TEAM={url:t.url,code:String(t.code)};localStorage.setItem('frigoTeam',JSON.stringify(TEAM))}history.replaceState(null,'',location.pathname)}}catch(e){}
 const inArtifact=()=>!!(window.claude&&typeof claude.use==='function');
-let teamBusy=false,teamAgain=false,teamTimer=null;
-async function teamSync(){if(!TEAM)return;if(teamBusy){teamAgain=true;return}teamBusy=true;
- try{do{teamAgain=false;const r=await fetch(TEAM.url,{method:'POST',body:JSON.stringify({code:TEAM.code,data:{notes:NT,projects:PJ,del:DEL}})});const j=await r.json();
-  if(!j||!j.ok){syncMsg(j&&j.error==='code'?'Code d\'équipe refusé : vérifie le code.':'La mémoire d\'équipe a refusé la demande.',false);break}
-  if(mergeIn(j.data)){ntLocal();ntRender()}syncMsg('Synchronisé avec la mémoire d\'équipe',true)}while(teamAgain)}
- catch(e){syncMsg(inArtifact()?'La mémoire d\'équipe fonctionne seulement sur le site GitHub (jaytbnk.github.io/frigometre).':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false)}
- teamBusy=false}
-function teamUI(){$('#teamf').hidden=!!TEAM;$('#teamc').hidden=!TEAM}
+let teamTimer=null,teamP=null,teamAgain=false;
+const saveTeam=()=>{try{TEAM?localStorage.setItem('frigoTeam',JSON.stringify(TEAM)):localStorage.removeItem('frigoTeam')}catch(e){}};
+const teamLabel=t=>t&&t.nom?`la mémoire de ${t.nom}`:'la mémoire d\'équipe';
+function setTeam(t){clearInterval(teamTimer);TEAM=t;saveTeam();loadData();st.pj='';save();ntClose();ntRender();teamUI();if(TEAM)teamStart();else{syncMsg('Enregistré sur ce téléphone (dans ce navigateur).',false);cloudInit()}}
+function dropTeamCache(t){try{KEYS.concat('frigoPhUp').forEach(k=>localStorage.removeItem(k+KS(t)))}catch(e){}}
+function teamDenied(t){const had=!!t.nom;dropTeamCache(t);setTeam(null);
+ $('#teamd').open=true;$('#teammsg').textContent=had?`L'accès à ${teamLabel(t)} a été retiré ou le code a changé. Demande le nouveau code.`:'Code refusé : vérifie le code (ou il a été désactivé).'}
+function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=true;return teamP}
+ const t=TEAM;
+ teamP=(async()=>{let ok=false;
+  try{do{teamAgain=false;const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,data:{notes:NT,projects:PJ,del:DEL}})});const j=await r.json();
+   if(TEAM!==t){ok=false;break}
+   if(!j||!j.ok){ok=false;if(j&&j.error==='code')teamDenied(t);else syncMsg('La mémoire d\'équipe a refusé la demande.',false);break}
+   if(j.nom&&t.nom!==j.nom){t.nom=String(j.nom);saveTeam();teamUI()}
+   if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg(`Synchronisé avec ${teamLabel(t)}`,true)}while(teamAgain);if(ok)phPush()}
+  catch(e){ok=false;if(TEAM===t)syncMsg(inArtifact()?'La mémoire d\'équipe fonctionne seulement sur le site (jaytbnk.github.io/frigometre).':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false)}
+  finally{teamP=null}
+  return ok})();
+ return teamP}
+const personal=()=>LG('frigoNotes',null).filter(x=>x&&x.id);
+function teamUI(){$('#teamf').hidden=!!TEAM;$('#teamc').hidden=!TEAM;$('#teamurlw').hidden=!!SERVEUR;$('#teamoffc').hidden=true;
+ if(!TEAM)return;$('#teamname').textContent=TEAM.nom?`Connecté à ${teamLabel(TEAM)}.`:'Connexion à la mémoire d\'équipe…';
+ const n=personal().length,ib=$('#team_imp');ib.hidden=!n||!TEAM.nom;ib.textContent=`Ajouter mes ${n} logement${n>1?'s':''} personnel${n>1?'s':''} à ${teamLabel(TEAM)}`}
 function teamStart(){teamUI();clearInterval(teamTimer);if(!TEAM)return;teamSync();teamTimer=setInterval(()=>{if(document.visibilityState==='visible')teamSync()},60000)}
-$('#team_on').addEventListener('click',()=>{const url=$('#team_url').value.trim(),code=$('#team_code').value.trim();
- if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){$('#teammsg').textContent='L\'adresse doit commencer par https://script.google.com/';return}
- if(!code){$('#teammsg').textContent='Entre le code d\'équipe.';return}
- TEAM={url,code};try{localStorage.setItem('frigoTeam',JSON.stringify(TEAM))}catch(e){}$('#teammsg').textContent='Tes logements actuels sont ajoutés à la mémoire d\'équipe.';teamStart()});
-$('#team_off').addEventListener('click',()=>{TEAM=null;try{localStorage.removeItem('frigoTeam')}catch(e){}clearInterval(teamTimer);teamUI();$('#teammsg').textContent='Déconnecté. Les logements déjà reçus restent sur ce téléphone.';cloudInit()});
+async function teamJoin(code,url){code=normCode(code);url=(url||SERVEUR||'').trim();
+ if(!GURL.test(url)){$('#teammsg').textContent='L\'adresse du serveur doit commencer par https://script.google.com/';return}
+ if(code.length<4){$('#teammsg').textContent='Entre le code de ta compagnie.';return}
+ if(TEAM&&TEAM.code===code&&TEAM.url===url){teamStart();return}
+ $('#teamd').open=true;$('#teammsg').textContent='Connexion…';setTeam({url,code});
+ const ok=await teamSync();if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?`Bienvenue dans ${teamLabel(TEAM)}. Tes notes personnelles sont mises de côté et reviennent si tu quittes.`:'Pas encore synchronisé : vérifie la connexion.';teamUI()}
+$('#team_on').addEventListener('click',()=>teamJoin($('#team_code').value,SERVEUR||$('#team_url').value));
+$('#team_code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#team_on').click()}});
 $('#team_now').addEventListener('click',()=>teamSync());
-$('#team_inv').addEventListener('click',async()=>{const link='https://jaytbnk.github.io/frigometre/?equipe='+btoa(unescape(encodeURIComponent(JSON.stringify(TEAM))));
- try{await navigator.clipboard.writeText(link);$('#teammsg').textContent='Lien copié. Envoie-le seulement à ton équipe : il donne accès à la mémoire commune.'}catch(e){$('#teammsg').textContent=link}});
+$('#team_imp').addEventListener('click',()=>{if(!TEAM)return;
+ const pn=personal(),pp=LG('frigoProjects',null).filter(x=>x&&x.id),pd=LG('frigoDel',null),u=now();
+ mergeIn({notes:pn.map(x=>({...x,u})),projects:pp.map(x=>({...x,u}))});phQset(phQ().concat(pn.flatMap(x=>(x.ph||[]).map(p=>p.id))));ntSave();ntRender();phPush();
+ // retirés des notes personnelles (ils sont maintenant dans la mémoire de la compagnie)
+ const dl=pd.concat(pn.map(x=>({id:String(x.id),u:u+1})),pp.map(x=>({id:String(x.id),u:u+1})));
+ try{localStorage.setItem('frigoNotes','[]');localStorage.setItem('frigoProjects','[]');localStorage.setItem('frigoDel',JSON.stringify(dl.slice(-2000)))}catch(e){}
+ $('#teammsg').textContent=`${pn.length} logement${pn.length>1?'s':''} ajouté${pn.length>1?'s':''} à ${teamLabel(TEAM)}.`;teamUI()});
+function teamLeave(){const t=TEAM;dropTeamCache(t);setTeam(null);$('#teammsg').textContent=`Tu as quitté ${teamLabel(t)}. Ses logements restent dans sa mémoire d'équipe ; tes notes personnelles sont revenues.`}
+$('#team_off').addEventListener('click',async()=>{if(!TEAM)return;$('#teammsg').textContent='Envoi des derniers changements…';
+ if(await teamSync())teamLeave();
+ else if(TEAM){$('#teammsg').textContent='';$('#teamofft').textContent='Pas de connexion : les changements pas encore envoyés seront perdus.';$('#teamoffc').hidden=false}});
+$('#teamoffc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.off==='1')teamLeave();else $('#teamoffc').hidden=true});
+$('#team_inv').addEventListener('click',async()=>{if(!TEAM)return;
+ const link='https://jaytbnk.github.io/frigometre/?'+(SERVEUR&&TEAM.url===SERVEUR?'code='+encodeURIComponent(TEAM.code):'equipe='+btoa(unescape(encodeURIComponent(JSON.stringify({url:TEAM.url,code:TEAM.code})))));
+ try{await navigator.clipboard.writeText(link);$('#teammsg').textContent=`Lien copié. Envoie-le seulement aux employés de ta compagnie : il donne accès à ses logements.`}catch(e){$('#teammsg').textContent=link}});
 let cloudRef=null,cloudBusy=false,cloudAgain=false;
 function syncMsg(t,ok){const el=$('#nsync');if(el){el.textContent=t;el.style.color=ok?'var(--ok)':'var(--mute)'}}
 async function cloudPush(){if(!cloudRef)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
- try{do{cloudAgain=false;try{const sn=await cloudRef.get();if(sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}}catch(e){}
+ try{do{cloudAgain=false;if(TEAM)break;try{const sn=await cloudRef.get();if(!TEAM&&sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}}catch(e){}if(TEAM)break;
   await cloudRef.set({v:5,notes:NT,projects:PJ,del:DEL});syncMsg('Synchronisé avec ton compte Claude',true)}while(cloudAgain)}
  catch(e){syncMsg(e&&e.code==='quota_exceeded'?'Mémoire en ligne pleine : supprime de vieux logements.':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false);cloudAgain=false}
  cloudBusy=false}
@@ -1106,7 +1231,7 @@ async function cloudInit(){if(TEAM)return;
   if(!id){syncMsg('Enregistré sur ce téléphone. Connecte-toi à Claude pour garder tes notes dans ton compte.',false);return}
   const ref=db.doc('data/users/'+id+'/frigo');
   const sn=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),10000))]);
-  cloudRef=ref;if(sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}
+  cloudRef=ref;if(TEAM)return;if(sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}
   await cloudPush();
  }catch(e){syncMsg('Mémoire en ligne inaccessible pour l\'instant : enregistré sur ce téléphone.',false)}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(TEAM)teamSync();else if(cloudRef)cloudPush()});
@@ -1134,12 +1259,23 @@ $('#npjdel').addEventListener('click',()=>{const k=NT.filter(n=>n.pj===st.pj).le
 $('#npjnot').addEventListener('click',()=>{$('#npjc').hidden=true});
 $('#npjyes').addEventListener('click',()=>{const id=st.pj;PJ=PJ.filter(p=>p.id!==id);markDel(id);NT.forEach(n=>{if(n.pj===id){n.pj='';n.u=now()}});ntSave();st.pj='';save();$('#npjc').hidden=true;ntRender()});
 // formulaire « Ajouter / Modifier un logement »
-let fLoc='',fIns={};
+let fLoc='',fIns={},fD='1/4';
+st.xopt=Array.isArray(st.xopt)?st.xopt:[];st.chm=st.chm||'mit';
+function fchUI(fill){const c=chgOf($('#n_chm').value),ds=Object.keys(c.r).length?Object.keys(c.r):['1/4','3/8','1/2'];if(!ds.includes(fD))fD=ds[0];
+ $('#n_chd').innerHTML=ds.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===fD}">${d}"</button>`).join('');
+ if(fill){$('#n_cpre').value=c.pre??'';$('#n_crt').value=c.r[fD]??''}
+ const oz=addOz($('#n_lgn').value,$('#n_cpre').value,$('#n_crt').value);
+ $('#n_chg').textContent=$('#n_lgn').value.trim()?(isFinite(oz)?'Charge additionnelle : '+ozTxt(oz):'Entre la longueur sans ajout et la charge par pied (plaque).'):''}
+$('#n_chm').innerHTML=CHG.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
+$('#n_chm').addEventListener('change',()=>{st.chm=$('#n_chm').value;save();fchUI(true)});
+$('#n_chd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fD=b.dataset.d;fchUI(true)});
+['n_lgn','n_cpre','n_crt'].forEach(i=>$('#'+i).addEventListener('input',()=>fchUI(false)));
 function formUI(){$$('#n_locs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===fLoc));
- $('#n_done').innerHTML=STEPS.map(([k,l])=>`<button type="button" class="ck${fIns[k]?' on':''}" data-fk="${k}"><span class="bx">${fIns[k]?'✓':''}</span><span>${l}</span></button>`).join('')}
+ $('#n_done').innerHTML=STEPS.concat(OPT.filter(([k])=>st.xopt.includes(k)||fIns[k])).map(([k,l])=>`<button type="button" class="ck${fIns[k]?' on':''}" data-fk="${k}"><span class="bx">${fIns[k]?'✓':''}</span><span>${l}</span></button>`).join('')}
 $('#n_locs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fLoc=fLoc===b.dataset.l?'':b.dataset.l;formUI()});
 $('#n_done').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.fk;if(fIns[k])delete fIns[k];else fIns[k]=today();formUI()});
 function ntOpen(n){ntEdit=n?n.id:null;$('#n_log').value=n?n.log:'';$('#n_n').value=n?n.n:'';$('#n_locd').value=n?n.locd:'';fLoc=n?n.loc:'';fIns=n?{...n.ins}:{};formUI();
+ const lg=n&&n.lg;$('#n_chm').value=lg?(CHG.some(c=>c.id===lg.m)?lg.m:'aut'):st.chm;fD=lg?lg.d:(Object.keys(chgOf($('#n_chm').value).r)[0]||'1/4');$('#n_lgn').value=lg?lg.L:'';fchUI(true);if(lg){$('#n_cpre').value=lg.pre;$('#n_crt').value=lg.r;fchUI(false)}
  pjUI();$('#n_pj').value=n?(pjName(n.pj)?n.pj:''):realPj();
  $('#ntt').textContent=n?`Modifier le logement ${n.log}`:'Ajouter un logement';$('#nsave').textContent=n?'Mettre à jour':'Enregistrer';$('#nformc').hidden=false;$('#nnew').hidden=true;ntDup();$('#n_log').focus()}
 function ntClose(){$('#nformc').hidden=true;$('#nnew').hidden=false;ntEdit=null;$('#ndup').hidden=true}
@@ -1153,9 +1289,10 @@ function ntDup(){const l=normLog($('#n_log').value),pj=pjName($('#n_pj').value)?
 $('#n_log').addEventListener('input',ntDup);$('#n_pj').addEventListener('change',ntDup);
 $('#ndupopen').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;ntClose();$('#nsearch').value='';st.nf='';const n=NT.find(x=>x.id===id);if(n){st.pj=pjName(n.pj)?n.pj:'_none';save()}ntRender();const el=document.querySelector(`[data-card="${id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})});
 $('#nf').addEventListener('submit',e=>{e.preventDefault();const log=$('#n_log').value.trim();if(!log){$('#n_log').focus();return}if(ntDup()){$('#n_log').focus();return}
- const o={log,n:$('#n_n').value.trim(),pj:$('#n_pj').value,loc:fLoc,locd:$('#n_locd').value.trim(),ins:{...fIns},u:now()};
- if(ntEdit){Object.assign(NT.find(x=>x.id===ntEdit),o)}
- else NT.push({...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:now()});
+ const L=$('#n_lgn').value.trim();
+ const o={log,n:$('#n_n').value.trim(),pj:$('#n_pj').value,loc:fLoc,locd:$('#n_locd').value.trim(),ins:{...fIns},lg:L?{m:$('#n_chm').value,d:fD,L,pre:$('#n_cpre').value.trim(),r:$('#n_crt').value.trim()}:undefined,u:now()};
+ if(ntEdit){const x=NT.find(y=>y.id===ntEdit);Object.assign(x,o);if(!o.lg)delete x.lg}
+ else NT.push({...(o.lg?o:(delete o.lg,o)),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:now()});
  ntSave();ntClose();ntRender();$('#nmsg').textContent=''});
 // rendu
 const installed=n=>STEPS.every(([k])=>n.ins&&n.ins[k]);
@@ -1168,7 +1305,9 @@ function card(n){
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
  let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}" data-card="${n.id}"><div class="th"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>`;
  h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}</div>`;
- h+=`<div class="ck4">${STEPS.map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}</small>`:''}</span></button>`).join('')}</div>`;
+ if(n.lg){const oz=addOz(n.lg.L,n.lg.pre,n.lg.r);h+=`<div class="cloc">Lignes : <b>${esc(n.lg.L)} pi</b> (${esc(n.lg.d)}") · charge add. : <b style="color:var(--cu)">${isFinite(oz)?ozTxt(oz):'à calculer'}</b></div>`}
+ h+=`<div class="ck4">${STEPS.concat(OPT.filter(([k])=>st.xopt.includes(k)||n.ins[k])).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}</small>`:''}</span></button>`).join('')}</div>`;
+ if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
  if(!pr){h+=sg===1?`<div class="ready">● Prêt au test de pression</div>`:`<div style="color:var(--mute);font-size:14.5px">Test de pression : quand les 4 étapes sont faites.</div>`}
  else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}</div></div>`;
@@ -1180,7 +1319,7 @@ function card(n){
  if(act==='pr')h+=`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${t}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C"></div><div class="full rbtns"><button class="btn" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">Enregistrer la mise sous pression</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(act==='chk')h+=`<div class="vform"><div><label class="lab" for="c_date">Date de vérification</label><input class="nin" id="c_date" type="date" value="${c&&c.date?esc(c.date):t}"></div><div><label class="lab" for="c_p">Pression lue (psig)</label><input class="nin" id="c_p" inputmode="decimal" value="${c?esc(c.p):''}" placeholder="—"></div><div class="full vdiff" id="c_diff"></div><div><label class="lab" for="c_v">Vide final (optionnel)</label><input class="nin" id="c_v" inputmode="decimal" value="${c?esc(c.v):''}" placeholder="microns"></div><div><label class="lab" for="c_n">Note (optionnel)</label><input class="nin" id="c_n" value="${c?esc(c.n):''}"></div><div class="full rbtns"><button class="btn okb" type="button" data-cr="ok">Tient la pression</button><button class="btn badb" type="button" data-cr="bad">Baisse / fuite</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(ntDel===n.id)h+=`<div class="tact"><span class="nconf">Supprimer ce logement ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button></div>`;
- else h+=`<div class="tact">${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3?`<button data-nc="${n.id}">Refaire la vérification</button>`:''}<button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button></div>`;
+ else h+=`<div class="tact">${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3?`<button data-nc="${n.id}">Refaire la vérification</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label><button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button></div>`;
  return h+'</div>';
 }
 const FILT=[['','Tous'],['0','En installation'],['1','Prêts au test'],['2','Sous pression'],['3','Vérifiés']];
@@ -1192,15 +1331,71 @@ function ntRender(){
  const hay=n=>[n.log,n.n,n.locd,LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
  const inPj=NT.filter(n=>st.pj===''||(st.pj==='_none'?!pjName(n.pj):n.pj===st.pj)).filter(n=>!q||hay(n).includes(q));
  $('#nfilt').innerHTML=FILT.map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}">${l}<b>${v===''?inPj.length:inPj.filter(n=>stage(n)===+v).length}</b></button>`).join('');
+ sumUI(inPj);
  const list=inPj.filter(n=>st.nf===''||stage(n)===+st.nf).sort(byLog);
  const grp=(t,a)=>a.length?`<div class="ngrp">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
  $('#nlist').innerHTML=!list.length?`<div class="nempty">${NT.length?'Aucun logement ici.':'Aucun logement pour l\'instant. Commence par « Ajouter un logement ».'}</div>`:
   st.nf!==''?list.map(card).join(''):grp('Prêts au test de pression',list.filter(n=>stage(n)===1))+grp('Sous pression, à vérifier',list.filter(n=>stage(n)===2))+grp('En installation',list.filter(n=>stage(n)===0))+grp('Vérifiés',list.filter(n=>stage(n)===3));
+ phFill();
  if(ntAct&&ntAct.kind==='chk'){const n=NT.find(x=>x.id===ntAct.id),upd=()=>{const p0=num(n&&n.pr&&n.pr.p),p1=num($('#c_p').value),d=p1-p0;$('#c_diff').innerHTML=isFinite(d)?`Écart depuis la mise sous pression : <span style="color:${d<0?'var(--hi)':'var(--ok)'}">${d>0?'+':''}${String(Math.round(d*10)/10).replace('.',',')} psig</span>`:''};const el=$('#c_p');if(el){el.addEventListener('input',upd);upd()}}
 }
+// résumé (par étage ou par projet)
+const SCOL=['var(--vio)','var(--cu)','var(--lo)','var(--ok)'];
+function sumUI(list){
+ const by=new Map(),multi=st.pj===''&&PJ.length>0;
+ list.forEach(n=>{const k=multi?(pjName(n.pj)||'Sans projet'):(floorOf(n.log)||'Autres');if(!by.has(k))by.set(k,[]);by.get(k).push(n)});
+ const keys=[...by.keys()].sort((a,b)=>a==='Autres'||a==='Sans projet'?1:b==='Autres'||b==='Sans projet'?-1:a.localeCompare(b,'fr',{numeric:true}));
+ const row=(k,a)=>{const c=[0,1,2,3].map(i=>a.filter(n=>stage(n)===i).length),lk=a.filter(n=>n.chk&&n.chk.r==='bad').length;
+  const t=[[c[0],'en installation'],[c[1],'prêt'+(c[1]>1?'s':'')+' au test'],[c[2],'sous pression'],[c[3]-lk,'vérifié'+(c[3]-lk>1?'s':'')],[lk,'fuite'+(lk>1?'s':'')]].filter(x=>x[0]).map(x=>x[0]+' '+x[1]).join(' · ');
+  return `<div class="srow"><span class="sl">${esc(k.replace(' étage',''))}</span><div class="sbar">${c.map((x,i)=>x?`<i style="width:${x/a.length*100}%;background:${SCOL[i]}"></i>`:'').join('')}</div><span class="stx">${a.length} logement${a.length>1?'s':''} · ${t}</span></div>`};
+ $('#nsumc').innerHTML=list.length?keys.map(k=>row(k,by.get(k))).join(''):'<p class="tnote" style="margin:0">Aucun logement.</p>';
+ const ready=list.filter(n=>stage(n)===1).length,todo=list.filter(n=>stage(n)===2).length;
+ $('#nsumt').textContent=`Résumé · ${list.length} logement${list.length>1?'s':''}${ready?` · ${ready} prêt${ready>1?'s':''} au test`:''}${todo?` · ${todo} à vérifier`:''}`;
+ $('#nopt').innerHTML='Cases en plus :'+OPT.map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${st.xopt.includes(k)}">${l}</button>`).join('');
+}
+$('#nopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.o;st.xopt=st.xopt.includes(k)?st.xopt.filter(x=>x!==k):[...st.xopt,k];save();ntRender()});
+// photos (gardées dans ce téléphone ; partagées par la mémoire d'équipe si elle est active)
+const PDB=(()=>{let p=null;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('frigoPhotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=(m,f)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('ph',m),q=f(t.objectStore('ph'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+ return{get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),put:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>{})}})();
+const PHC=new Map(),phWant=new Set();
+const phQ=()=>{try{return JSON.parse(localStorage.getItem('frigoPhUp'+KS(TEAM))||'[]')}catch(e){return[]}};
+const phQset=a=>{try{localStorage.setItem('frigoPhUp'+KS(TEAM),JSON.stringify(a))}catch(e){}};
+async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+ const M=1280,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.72)}finally{URL.revokeObjectURL(url)}}
+async function teamCall(body){const t=TEAM;if(!t)return null;const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,...body})});return r.json()}
+let phBusy=false;
+async function phPush(){if(!TEAM||phBusy)return;phBusy=true;
+ try{for(const id of phQ()){const v=await PDB.get(id);if(!v){phQset(phQ().filter(x=>x!==id));continue}
+  const j=await teamCall({action:'photo_put',id,data:v});
+  if(!j||!j.ok||!j.photo){if(j&&j.ok&&!j.photo)syncMsg('Photos non partagées : le script de la mémoire d\'équipe doit être mis à jour.',false);break}
+  phQset(phQ().filter(x=>x!==id))}}catch(e){}
+ phBusy=false}
+async function phSrc(id){if(PHC.has(id))return PHC.get(id);const v=await PDB.get(id);if(v){PHC.set(id,v);return v}
+ if(!TEAM||phWant.has(id))return null;phWant.add(id);
+ try{const j=await teamCall({action:'photo_get',id});if(j&&j.ok&&j.data){await PDB.put(id,j.data);PHC.set(id,j.data);return j.data}}catch(e){}finally{phWant.delete(id)}
+ return null}
+function phFill(){$$('#nlist img[data-pimg]').forEach(async im=>{if(im.getAttribute('src'))return;const d=await phSrc(im.dataset.pimg);if(d)im.src=d;else{const b=im.parentElement;if(b&&!b.querySelector('span'))b.insertAdjacentHTML('beforeend','<span>Pas sur ce téléphone</span>');im.remove()}})}
+$('#nlist').addEventListener('change',async e=>{const inp=e.target.closest('input[data-phn]');if(!inp||!inp.files||!inp.files[0])return;
+ const n=NT.find(x=>x.id===inp.dataset.phn);if(!n)return;syncMsg('Ajout de la photo…',false);
+ try{const d=await shrink(inp.files[0]),id='ph'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  await PDB.put(id,d);PHC.set(id,d);n.ph=(n.ph||[]).concat({id,t:now()});n.u=now();
+  if(TEAM)phQset(phQ().concat(id));ntSave();ntRender();if(TEAM)phPush();syncMsg('Photo ajoutée',true)}
+ catch(err){syncMsg('Impossible d\'ajouter cette photo.',false)}});
+let phCur=null,phArm=false;
+function phOpen(nid,pid){const n=NT.find(x=>x.id===nid);if(!n)return;phCur={nid,pid};phArm=false;$('#phvd').textContent='Supprimer la photo';
+ const p=(n.ph||[]).find(x=>x.id===pid);$('#phvc').textContent=`Logement ${n.log}${p&&p.t?' · '+new Date(p.t).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'}):''}`;
+ $('#phvi').removeAttribute('src');phSrc(pid).then(d=>{if(d&&phCur&&phCur.pid===pid)$('#phvi').src=d});$('#phv').hidden=false}
+$('#phvx').addEventListener('click',()=>{$('#phv').hidden=true;phCur=null});
+$('#phvd').addEventListener('click',async()=>{if(!phCur)return;if(!phArm){phArm=true;$('#phvd').textContent='Confirmer la suppression';return}
+ const{nid,pid}=phCur,n=NT.find(x=>x.id===nid);if(n){n.ph=(n.ph||[]).filter(p=>p.id!==pid);if(!n.ph.length)delete n.ph;n.u=now();ntSave();ntRender()}
+ PDB.del(pid);PHC.delete(pid);phQset(phQ().filter(x=>x!==pid));if(TEAM)teamCall({action:'photo_del',id:pid}).catch(()=>{});
+ $('#phv').hidden=true;phCur=null});
 $('#nfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.nf=b.dataset.f;save();ntRender()});
 $('#nsearch').addEventListener('input',ntRender);
 $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pv){phOpen(b.dataset.pv,b.dataset.pid);return}
  if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else n.ins[k]=today();n.u=now();ntSave();ntRender();return}
  if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));window.scrollTo({top:0,behavior:'smooth'})}
  else if(b.dataset.np){ntAct={id:b.dataset.np,kind:'pr'};ntDel=null;ntRender();const el=$('#a_p');if(el)el.focus()}
@@ -1216,7 +1411,33 @@ $('#nimpshow').addEventListener('click',()=>{$('#nimp').hidden=!$('#nimp').hidde
 $('#nimpgo').addEventListener('click',()=>{const t=$('#nimpt').value.trim().replace(/^FRIGONOTES\s*/,'');try{const j=JSON.parse(t),a=Array.isArray(j)?j:j.notes;if(!Array.isArray(a))throw 0;let k=0;
  if(!Array.isArray(j)&&Array.isArray(j.projects))j.projects.forEach(p=>{if(p&&p.id&&p.name&&!PJ.some(x=>x.id===p.id))PJ.push({id:String(p.id),name:String(p.name),u:now()})});
  a.forEach(n=>{if(n&&n.log&&!NT.some(x=>x.id===n.id)){NT.push(cleanNote({...n,id:n.id||Date.now().toString(36)+k},now()));k++}});ntSave();ntRender();$('#nmsg').textContent=`${k} logements importés.`;$('#nimpt').value=''}catch(e){$('#nmsg').textContent='Ce texte ne contient pas de notes valides.'}});
-ntLocal();ntRender();if(TEAM)teamStart();else{teamUI();cloudInit()}
+// outil Charge
+st.cg=st.cg||{m:'ms',c:'mit',d:'1/4',v:'dkv'};
+function cgUI(fill){const g=st.cg;$$('#cgmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===g.m));$('#cgms').hidden=g.m!=='ms';$('#cgvrf').hidden=g.m!=='vrf';
+ if(g.m==='ms'){const c=chgOf(g.c);$('#cgm').value=c.id;const ds=Object.keys(c.r).length?Object.keys(c.r):['1/4','3/8','1/2'];if(!ds.includes(g.d))g.d=ds[0];
+  $('#cgd').innerHTML=ds.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===g.d}">${d}"</button>`).join('');
+  if(fill){$('#cgp').value=c.pre??'';$('#cgr').value=c.r[g.d]??''}
+  const L=$('#cgl').value.trim(),oz=addOz(L,$('#cgp').value,$('#cgr').value);$('#cgu').textContent='oz';
+  $('#cgres').innerHTML=!L?'<span>Entre la longueur de ligne.</span>':isFinite(oz)?`<b>${oz>0?frn(oz)+' oz':'0 oz'}</b><span>${oz>0?`${oz>=16?Math.floor(oz/16)+' lb '+frn(oz-16*Math.floor(oz/16))+' oz · ':''}${frn(oz*28.3495,0)} g`:'Aucun ajout : la ligne ne dépasse pas la longueur préchargée.'}</span>`:'<span>Entre la longueur sans ajout et la charge par pied (plaque).</span>';
+  $('#cgs').textContent='Source : '+c.s}
+ else{const v=VRF.find(x=>x.id===g.v)||VRF[0];$('#cgv').value=v.id;$('#cgu').textContent=v.u;
+  const old={};$$('#cgvl input').forEach(i=>old[i.dataset.d]=i.value);
+  if(fill)$('#cgvl').innerHTML=Object.keys(v.r).map(d=>`<div><label class="lab">Liquide ${d}" <small style="color:var(--mute)">× ${String(v.r[d]).replace('.',',')} ${v.u}/pi</small></label><div class="fld"><input data-d="${d}" inputmode="decimal" placeholder="0" value="${esc(old[d]||'')}"><span class="suf">pi</span></div></div>`).join('')+`<div class="full"><label class="lab">${v.a}</label><div class="fld"><input data-d="A" inputmode="decimal" placeholder="0" value="${esc(old.A||'')}"><span class="suf">${v.u}</span></div></div>`;
+  let t=0,any=false;$$('#cgvl input').forEach(i=>{const x=pnum(i.value);if(isFinite(x)){any=true;t+=i.dataset.d==='A'?x:x*v.r[i.dataset.d]}});
+  const oz=v.u==='lb'?t*16:t;
+  $('#cgres').innerHTML=any?`<b>${v.u==='lb'?frn(t)+' lb':frn(t)+' oz'}</b><span>${v.u==='lb'?frn(t*0.45359,1)+' kg':frn(oz/16,2)+' lb · '+frn(oz*0.0283495,2)+' kg'}</span>`:'<span>Entre les longueurs de ligne liquide.</span>';
+  $('#cgs').textContent='Source : '+v.s}
+ save()}
+$('#cgm').innerHTML=CHG.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
+$('#cgv').innerHTML=VRF.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
+$('#cgmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cg.m=b.dataset.m;cgUI(true)});
+$('#cgm').addEventListener('change',e=>{st.cg.c=e.target.value;cgUI(true)});
+$('#cgv').addEventListener('change',e=>{st.cg.v=e.target.value;$('#cgvl').innerHTML='';cgUI(true)});
+$('#cgd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cg.d=b.dataset.d;cgUI(true)});
+['cgl','cgp','cgr'].forEach(i=>$('#'+i).addEventListener('input',()=>cgUI(false)));
+$('#cgvl').addEventListener('input',()=>cgUI(false));
+cgUI(true);
+ntRender();if(JOIN)teamJoin(JOIN.code,JOIN.url);else if(TEAM)teamStart();else{teamUI();cloudInit()}
 $('#vnote').addEventListener('click',()=>vacToNote());
 function vacToNote(){const b=curVB();st.tab='nt';all();window.scrollTo(0,0);ntOpen(null);$('#n_n').value=`Test de vide — ${b.n} : ${$('#va1').value||'—'} microns${$('#vat').value?` après ${$('#vat').value} ${st.du.vat==='h'?'h':'min'}`:''}`}
 // ---------- état / unités ----------

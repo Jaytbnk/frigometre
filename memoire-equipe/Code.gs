@@ -1,13 +1,131 @@
 /**
- * FrigoMètre — mémoire d'équipe (Google Sheets + Apps Script)
+ * FrigoMètre — mémoire d'équipe pour plusieurs compagnies (Google Sheets + Apps Script)
  *
- * 1. Change le code d'équipe ci-dessous (garde-le entre vous).
- * 2. Déployer > Nouveau déploiement > Application Web
- *    - Exécuter en tant que : Moi
- *    - Qui a accès : Tout le monde
- * 3. Copie l'URL du déploiement dans FrigoMètre (Notes > Mémoire d'équipe).
+ * Chaque compagnie a son propre code et son propre fichier Google Sheets.
+ * Une compagnie ne voit jamais les logements d'une autre.
+ *
+ * INSTALLATION (une seule fois)
+ * 1. Crée une feuille Google Sheets vide (ex. « FrigoMètre — Admin »).
+ * 2. Extensions > Apps Script, colle ce fichier, enregistre.
+ * 3. Déployer > Nouveau déploiement > Application Web
+ *      Exécuter en tant que : Moi    ·    Qui a accès : Tout le monde
+ *    Autorise l'accès demandé (le script crée un fichier par compagnie dans ton Drive).
+ * 4. Recharge la feuille : un menu « FrigoMètre » apparaît.
+ *
+ * AJOUTER UNE COMPAGNIE : menu FrigoMètre > Ajouter une compagnie…
+ *   Le script crée son code et son fichier. Donne le code seulement à cette compagnie.
+ * RETIRER L'ACCÈS : onglet Compagnies, colonne « Actif » → Non.
+ * NOUVEAU CODE (code divulgué) : menu FrigoMètre > Changer le code d'une compagnie…
  */
-const CODE_EQUIPE = 'CHANGE-MOI';
+
+const LIEN_APP = 'https://jaytbnk.github.io/frigometre/';
+const ENT_CIE = ['Compagnie', 'Code', 'Actif', 'Fichier', 'Créée le', 'Dossier photos'];
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('FrigoMètre')
+    .addItem('Ajouter une compagnie…', 'ajouterCompagnie')
+    .addItem('Changer le code d\'une compagnie…', 'changerCode')
+    .addToUi();
+}
+
+function normCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+function nouveauCode() {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const octets = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid() + Date.now());
+  let c = '';
+  for (let i = 0; i < 12; i++) c += A[(octets[i] + 256) % A.length] + (i === 3 || i === 7 ? '-' : '');
+  return c;
+}
+
+function feuilleCie() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let f = ss.getSheetByName('Compagnies');
+  if (!f) { f = ss.insertSheet('Compagnies', 0); f.appendRow(ENT_CIE); f.setFrozenRows(1); f.getRange('B:B').setNumberFormat('@'); }
+  return f;
+}
+
+function ajouterCompagnie() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Nouvelle compagnie', 'Nom de la compagnie :', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const nom = r.getResponseText().trim();
+  if (!nom) return;
+  const code = nouveauCode();
+  const fichier = SpreadsheetApp.create('FrigoMètre — ' + nom);
+  feuilleCie().appendRow([nom, code, 'Oui', fichier.getUrl(), new Date()]);
+  ui.alert('Compagnie ajoutée : ' + nom,
+    'Code : ' + code + '\n\nLien d\'invitation :\n' + LIEN_APP + '?code=' + code +
+    '\n\nDonne ce code seulement aux employés de ' + nom + '. Il donne accès à leurs logements.', ui.ButtonSet.OK);
+}
+
+function changerCode() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Changer le code', 'Nom exact de la compagnie :', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const nom = r.getResponseText().trim().toLowerCase();
+  const f = feuilleCie(), v = f.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][0]).trim().toLowerCase() === nom) {
+      const code = nouveauCode();
+      f.getRange(i + 1, 2).setValue(code);
+      ui.alert('Nouveau code pour ' + v[i][0], code + '\n\n' + LIEN_APP + '?code=' + code +
+        '\n\nL\'ancien code ne fonctionne plus. Chaque employé doit entrer le nouveau.', ui.ButtonSet.OK);
+      return;
+    }
+  }
+  ui.alert('Aucune compagnie à ce nom.');
+}
+
+function trouverCie(code) {
+  const c = normCode(code);
+  if (c.length < 6) return null;
+  const v = feuilleCie().getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    if (normCode(v[i][1]) === c) {
+      if (!/^(oui|o|yes|1|vrai|true)$/i.test(String(v[i][2]).trim())) return null;
+      const lien = String(v[i][3]).trim();
+      const m = /\/d\/([\w-]{20,})/.exec(lien);
+      return { nom: String(v[i][0]), rang: i + 1, dossier: String(v[i][5] || ''), ss: SpreadsheetApp.openById(m ? m[1] : lien) };
+    }
+  }
+  return null;
+}
+
+// Photos : un dossier Google Drive par compagnie, une image par photo.
+function dossierPhotos(cie) {
+  if (cie.dossier) { try { return DriveApp.getFolderById(cie.dossier); } catch (e) {} }
+  const d = DriveApp.createFolder('FrigoMètre photos — ' + cie.nom);
+  feuilleCie().getRange(cie.rang, 6).setValue(d.getId());
+  return d;
+}
+
+function photo(cie, corps) {
+  const id = String(corps.id || '');
+  if (!/^[\w-]{4,40}$/.test(id)) return { ok: false, error: 'id' };
+  const nom = id + '.jpg';
+  if (corps.action === 'photo_put') {
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(corps.data || ''));
+    if (!m || m[1].length > 6000000) return { ok: false, error: 'image' };
+    const verrou = LockService.getScriptLock();
+    verrou.waitLock(25000);
+    try {
+      const d = dossierPhotos(cie);
+      if (!d.getFilesByName(nom).hasNext()) d.createFile(Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/jpeg', nom));
+    } finally { verrou.releaseLock(); }
+    return { ok: true, photo: true };
+  }
+  if (corps.action === 'photo_get') {
+    const f = dossierPhotos(cie).getFilesByName(nom);
+    return { ok: true, photo: true, data: f.hasNext() ? 'data:image/jpeg;base64,' + Utilities.base64Encode(f.next().getBlob().getBytes()) : null };
+  }
+  if (corps.action === 'photo_del') {
+    const f = dossierPhotos(cie).getFilesByName(nom);
+    while (f.hasNext()) f.next().setTrashed(true);
+    return { ok: true, photo: true };
+  }
+  return { ok: false, error: 'action' };
+}
 
 function doGet(e) {
   return sortie(traiter({ code: e && e.parameter ? e.parameter.code : '' }));
@@ -24,14 +142,16 @@ function sortie(obj) {
 }
 
 function traiter(corps) {
-  if (!corps || corps.code !== CODE_EQUIPE) return { ok: false, error: 'code' };
+  const cie = corps ? trouverCie(corps.code) : null;
+  if (!cie) return { ok: false, error: 'code' };
+  if (corps.action) return photo(cie, corps);
   const verrou = LockService.getScriptLock();
-  verrou.waitLock(20000);
+  verrou.waitLock(25000);
   try {
-    const actuel = lire();
+    const actuel = lire(cie.ss);
     const fusion = corps.data ? fusionner(actuel, corps.data) : actuel;
-    if (corps.data) ecrire(fusion);
-    return { ok: true, data: fusion };
+    if (corps.data) ecrire(cie.ss, fusion);
+    return { ok: true, nom: cie.nom, data: fusion };
   } finally {
     verrou.releaseLock();
   }
@@ -61,14 +181,13 @@ function fusionner(a, b) {
   };
 }
 
-function feuille(nom, entetes) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+function feuille(ss, nom, entetes) {
   let f = ss.getSheetByName(nom);
   if (!f) { f = ss.insertSheet(nom); f.appendRow(entetes); f.setFrozenRows(1); }
   return f;
 }
 
-const ENT_LOG = ['Projet', 'Logement', 'Étage', 'Condenseur (emplacement)', 'Condenseur posé', 'Tête posée', 'Lignes faites', 'Flares faits', 'Statut', 'Mis sous pression', 'Pression (psig)', 'Vérifié', 'Pression lue (psig)', 'Résultat', 'Vide (microns)', 'Notes', '_id', '_json'];
+const ENT_LOG = ['Projet', 'Logement', 'Étage', 'Condenseur (emplacement)', 'Condenseur posé', 'Tête posée', 'Lignes faites', 'Flares faits', 'Drain', 'Électricité', 'Lignes (pi)', 'Charge add. (oz)', 'Photos', 'Statut', 'Mis sous pression', 'Pression (psig)', 'Vérifié', 'Pression lue (psig)', 'Résultat', 'Vide (microns)', 'Notes', '_id', '_json'];
 const ENT_PJ = ['Nom', '_id', '_json'];
 const ENT_DEL = ['_id', '_u'];
 
@@ -77,11 +196,11 @@ function lignes(f) {
   return n < 2 ? [] : f.getRange(2, 1, n - 1, f.getLastColumn()).getValues();
 }
 
-function lire() {
+function lire(ss) {
   const parse = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
-  const notes = lignes(feuille('Logements', ENT_LOG)).map(function (r) { return parse(r[r.length - 1]); }).filter(Boolean);
-  const projects = lignes(feuille('Projets', ENT_PJ)).map(function (r) { return parse(r[2]); }).filter(Boolean);
-  const del = lignes(feuille('Supprimés', ENT_DEL)).map(function (r) { return { id: String(r[0]), u: +r[1] || 0 }; });
+  const notes = lignes(feuille(ss, 'Logements', ENT_LOG)).map(function (r) { return parse(r[r.length - 1]); }).filter(Boolean);
+  const projects = lignes(feuille(ss, 'Projets', ENT_PJ)).map(function (r) { return parse(r[2]); }).filter(Boolean);
+  const del = lignes(feuille(ss, 'Supprimés', ENT_DEL)).map(function (r) { return { id: String(r[0]), u: +r[1] || 0 }; });
   return { notes: notes, projects: projects, del: del };
 }
 
@@ -95,7 +214,7 @@ function remplacer(f, entetes, rangees) {
   }
 }
 
-function ecrire(d) {
+function ecrire(ss, d) {
   const nomPj = {};
   d.projects.forEach(function (p) { nomPj[p.id] = p.name; });
   const txt = function (v) { const t = v == null ? '' : String(v); return /^[=+\-@]/.test(t) ? "'" + t : t; };
@@ -103,17 +222,20 @@ function ecrire(d) {
     const pr = n.pr || {}, c = n.chk || {}, ins = n.ins || {};
     const LOC = { balcon: 'Balcon', toit: 'Toit', ssol: 'Sous-sol', autre: 'Autre' };
     const m = /^\s*(\d{3,4})\s*[a-z]?\s*$/i.exec(n.log || ''), et = m ? Math.floor(+m[1] / 100) : 0;
+    const lg = n.lg, num = function (x) { return parseFloat(String(x == null ? '' : x).replace(',', '.')); };
+    const oz = lg ? Math.max(0, num(lg.L) - num(lg.pre)) * num(lg.r) : NaN, charge = isFinite(oz) ? Math.round(oz * 10) / 10 : '';
     const fait = ['cond', 'tete', 'lig', 'fl'].filter(function (k) { return ins[k]; }).length;
     const statut = n.chk ? (c.r === 'bad' ? 'Fuite' : 'Vérifié') : n.pr ? 'Sous pression' : fait === 4 ? 'Prêt au test de pression' : 'Installation ' + fait + '/4';
     return [
       txt(nomPj[n.pj] || ''), txt(n.log), et ? (et === 1 ? '1er' : et + 'e') : '',
       txt((LOC[n.loc] || '') + (n.locd ? ' · ' + n.locd : '')),
-      txt(ins.cond), txt(ins.tete), txt(ins.lig), txt(ins.fl), statut, txt(pr.date), txt(pr.p),
+      txt(ins.cond), txt(ins.tete), txt(ins.lig), txt(ins.fl), txt(ins.dr), txt(ins.el),
+      lg ? txt(lg.L) : '', charge, (n.ph || []).length || '', statut, txt(pr.date), txt(pr.p),
       txt(c.date), txt(c.p), c.r === 'ok' ? 'Tient la pression' : c.r === 'bad' ? 'Baisse / fuite' : '',
       txt(c.v), txt(n.n), txt(n.id), JSON.stringify(n)
     ];
   });
-  remplacer(feuille('Logements', ENT_LOG), ENT_LOG, logs);
-  remplacer(feuille('Projets', ENT_PJ), ENT_PJ, d.projects.map(function (p) { return [txt(p.name), txt(p.id), JSON.stringify(p)]; }));
-  remplacer(feuille('Supprimés', ENT_DEL), ENT_DEL, d.del.map(function (x) { return [x.id, x.u]; }));
+  remplacer(feuille(ss, 'Logements', ENT_LOG), ENT_LOG, logs);
+  remplacer(feuille(ss, 'Projets', ENT_PJ), ENT_PJ, d.projects.map(function (p) { return [txt(p.name), txt(p.id), JSON.stringify(p)]; }));
+  remplacer(feuille(ss, 'Supprimés', ENT_DEL), ENT_DEL, d.del.map(function (x) { return [x.id, x.u]; }));
 }
