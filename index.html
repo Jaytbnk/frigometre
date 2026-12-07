@@ -551,6 +551,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
      <div class="full nbtns"><button class="btn pri" type="submit" id="nsave">Enregistrer</button><button class="btn" type="button" id="ncancel">Annuler</button></div>
     </form>
    </div>
+   <div class="nwarn" id="nbak" hidden style="margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hi) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--hi) 35%,transparent);color:var(--ink);font-weight:600"></div>
    <div class="fchips" id="nfilt"></div>
    <p class="nwarn" id="nsync" style="margin:12px 2px 0;font-weight:600"></p>
    <input class="nin" id="nsearch" placeholder="Chercher un logement ou un mot…" style="margin-top:10px">
@@ -567,11 +568,15 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
     <p class="nwarn" id="teammsg"></p>
    </div></details>
    <details class="more box" style="margin-top:12px"><summary>Sauvegarde</summary><div class="in">
-    <p class="nwarn" style="margin-top:0">Ouvert par le lien Claude et connecté à ton compte, tout est gardé dans ton compte et suit sur tes autres appareils. Ailleurs (site GitHub), les notes restent dans ce navigateur : copie-les de temps en temps dans un courriel à toi-même.</p>
-    <div class="nbtns"><button class="btn" type="button" id="ncopy">Copier toutes les notes</button><button class="btn" type="button" id="nimpshow">Importer</button></div>
+    <p class="nwarn" style="margin-top:0" id="nbaktxt"></p>
+    <div class="nbtns"><button class="btn pri" type="button" id="ndl">Télécharger une copie (fichier)</button><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Ouvrir une copie<input type="file" id="nfile" accept=".json,application/json,text/plain" hidden></label></div>
+    <div class="nbtns"><button class="btn" type="button" id="ncopy">Copier en texte</button><button class="btn" type="button" id="nimpshow">Coller un texte</button></div>
     <div id="nimp" hidden style="margin-top:10px"><textarea class="nin" id="nimpt" placeholder="Colle ici le texte copié (commence par FRIGONOTES)"></textarea><div class="nbtns"><button class="btn pri" type="button" id="nimpgo">Importer ces notes</button></div></div>
     <p class="nwarn" id="nmsg"></p>
    </div></details>
+   <details class="more box" style="margin-top:12px" id="ntrd"><summary id="ntrt">Corbeille</summary><div class="in">
+    <p class="nwarn" style="margin-top:0">Les logements supprimés (par toi ou par un collègue) restent ici 1 an. Touche « Restaurer » pour les remettre.</p>
+    <div id="ntrl"></div></div></details>
   </div>
  </section>
  <section class="pane" id="p-hr" hidden>
@@ -1172,13 +1177,16 @@ loadData();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const now=()=>Date.now();
 const ntLocal=()=>{try{const k=KS(TEAM);localStorage.setItem('frigoNotes'+k,JSON.stringify(NT));localStorage.setItem('frigoProjects'+k,JSON.stringify(PJ));localStorage.setItem('frigoDel'+k,JSON.stringify(DEL));return true}catch(e){$('#nmsg').textContent='Impossible d\'enregistrer sur ce navigateur.';return false}};
-const ntSave=()=>{const ok=ntLocal();if(TEAM)teamSync();else cloudPush();return ok};
+const ntSave=()=>{const ok=ntLocal();if(TEAM)try{localStorage.setItem('frigoDirty'+KS(TEAM),String(now()))}catch(e){}if(TEAM)teamSync();else cloudPush();return ok};
+const TRK=()=>'frigoTrash'+KS(TEAM);
+function trashGet(){try{const a=JSON.parse(localStorage.getItem(TRK())||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function trashAdd(n){if(!n||!n.id)return;const yr=365*864e5,a=trashGet().filter(x=>x&&x.n&&x.n.id!==n.id&&now()-x.d<yr);a.push({d:now(),n});try{localStorage.setItem(TRK(),JSON.stringify(a.slice(-1000)))}catch(e){try{localStorage.setItem(TRK(),JSON.stringify(a.slice(-200)))}catch(e2){}}}
 function markDel(id){DEL=DEL.filter(d=>d.id!==id);DEL.push({id,u:now()});if(DEL.length>2000)DEL=DEL.slice(-2000)}
 function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
  (Array.isArray(r.del)?r.del:[]).forEach(d=>{if(!d||!d.id)return;const l=DEL.find(x=>x.id===d.id);if(!l){DEL.push({id:String(d.id),u:+d.u||0});ch=true}else if((+d.u||0)>l.u){l.u=+d.u;ch=true}});
  const dead=(id,u)=>DEL.some(d=>d.id===id&&d.u>=(u||0));
  const mergeList=(loc,rem,clean)=>{(Array.isArray(rem)?rem:[]).forEach(x=>{if(!x||!x.id)return;const c=clean(x),l=loc.find(y=>y.id===c.id);if(!l){if(!dead(c.id,c.u)){loc.push(c);ch=true}}else if((c.u||0)>(l.u||0)){Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,c);ch=true}});
-  for(let i=loc.length-1;i>=0;i--)if(dead(loc[i].id,loc[i].u)){loc.splice(i,1);ch=true}};
+  for(let i=loc.length-1;i>=0;i--)if(dead(loc[i].id,loc[i].u)){if(loc===NT)trashAdd(loc[i]);loc.splice(i,1);ch=true}};
  mergeList(NT,r.notes,x=>cleanNote(x));
  mergeList(PJ,r.projects,x=>({id:String(x.id),name:String(x.name||''),u:+x.u||0}));
  return ch}
@@ -1187,18 +1195,19 @@ let teamTimer=null,teamP=null,teamAgain=false;
 const saveTeam=()=>{try{TEAM?localStorage.setItem('frigoTeam',JSON.stringify(TEAM)):localStorage.removeItem('frigoTeam')}catch(e){}};
 const teamLabel=t=>t&&t.nom?`la mémoire de ${t.nom}`:'la mémoire d\'équipe';
 function setTeam(t){clearInterval(teamTimer);TEAM=t;saveTeam();loadData();st.pj='';save();ntClose();ntRender();teamUI();if(TEAM)teamStart();else{syncMsg('Enregistré sur ce téléphone (dans ce navigateur).',false);cloudInit()}}
-function dropTeamCache(t){try{KEYS.concat('frigoPhUp').forEach(k=>localStorage.removeItem(k+KS(t)))}catch(e){}}
+function dropTeamCache(t){try{KEYS.concat('frigoPhUp','frigoTrash','frigoDirty').forEach(k=>localStorage.removeItem(k+KS(t)))}catch(e){}}
 function teamDenied(t){const had=!!t.nom;dropTeamCache(t);setTeam(null);
  $('#teamd').open=true;$('#teammsg').textContent=had?`L'accès à ${teamLabel(t)} a été retiré ou le code a changé. Demande le nouveau code.`:'Code refusé : vérifie le code (ou il a été désactivé).'}
 function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=true;return teamP}
  const t=TEAM;
  teamP=(async()=>{let ok=false;
+  const t0=now();
   try{do{teamAgain=false;const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,data:{notes:NT,projects:PJ,del:DEL}})});const j=await r.json();
    if(TEAM!==t){ok=false;break}
    if(!j||!j.ok){ok=false;if(j&&j.error==='code')teamDenied(t);else syncMsg('La mémoire d\'équipe a refusé la demande.',false);break}
    if(j.nom&&t.nom!==j.nom){t.nom=String(j.nom);saveTeam();teamUI()}
-   if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg(`Synchronisé avec ${teamLabel(t)}`,true)}while(teamAgain);if(ok)phPush()}
-  catch(e){ok=false;if(TEAM===t)syncMsg(inArtifact()?'La mémoire d\'équipe fonctionne seulement sur le site (jaytbnk.github.io/frigometre).':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false)}
+   if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg(`Synchronisé avec ${teamLabel(t)}`,true)}while(teamAgain);if(ok){try{const d=+localStorage.getItem('frigoDirty'+KS(t))||0;if(d<=t0)localStorage.removeItem('frigoDirty'+KS(t))}catch(e){}phPush();bakUI()}}
+  catch(e){ok=false;bakUI();if(TEAM===t)syncMsg(inArtifact()?'La mémoire d\'équipe fonctionne seulement sur le site (jaytbnk.github.io/frigometre).':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false)}
   finally{teamP=null}
   return ok})();
  return teamP}
@@ -1350,7 +1359,7 @@ function ntRender(){
  const hay=n=>[n.log,n.n,n.locd,LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
  const inPj=NT.filter(n=>st.pj===''||(st.pj==='_none'?!pjName(n.pj):n.pj===st.pj)).filter(n=>!q||hay(n).includes(q));
  $('#nfilt').innerHTML=FILT.map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}">${l}<b>${v===''?inPj.length:inPj.filter(n=>stage(n)===+v).length}</b></button>`).join('');
- sumUI(inPj);
+ sumUI(inPj);bakUI();
  const list=inPj.filter(n=>st.nf===''||stage(n)===+st.nf).sort(byLog);
  const grp=(k,t,a)=>{if(!a.length)return'';const open=!st.ngc[k]||(q&&a.length<=30);return `<button type="button" class="ngrp" data-gk="${k}" aria-expanded="${open}">${t} <span class="cnt">${a.length}</span><span class="chev">▾</span></button>${open?a.map(card).join(''):''}`};
  if(q&&list.length===1)st.nx=list[0].id;
@@ -1427,13 +1436,34 @@ $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-
  else if(b.dataset.prs){const n=NT.find(x=>x.id===ntAct.id);n.pr={date:$('#a_date').value,p:$('#a_p').value.trim(),ta:$('#a_ta').value.trim()};n.u=now();ntAct=null;ntSave();ntRender()}
  else if(b.dataset.cr){const n=NT.find(x=>x.id===ntAct.id);n.chk={date:$('#c_date').value,p:$('#c_p').value.trim(),v:$('#c_v').value.trim(),n:$('#c_n').value.trim(),r:b.dataset.cr};n.u=now();ntAct=null;ntSave();ntRender()}
  else if(b.dataset.nd){ntDel=b.dataset.nd;ntAct=null;ntRender()}
- else if(b.dataset.ny){NT=NT.filter(x=>x.id!==b.dataset.ny);markDel(b.dataset.ny);ntDel=null;ntSave();ntRender()}
+ else if(b.dataset.ny){trashAdd(NT.find(x=>x.id===b.dataset.ny));NT=NT.filter(x=>x.id!==b.dataset.ny);markDel(b.dataset.ny);ntDel=null;ntSave();ntRender()}
  else if(b.dataset.nn){ntDel=null;ntRender()}});
-$('#ncopy').addEventListener('click',async()=>{const txt='FRIGONOTES '+JSON.stringify({v:5,projects:PJ,notes:NT});try{await navigator.clipboard.writeText(txt);$('#nmsg').textContent=`${NT.length} logements et ${PJ.length} projets copiés. Colle-les dans un texto ou un courriel à toi-même.`}catch(e){$('#nimp').hidden=false;$('#nimpt').value=txt;$('#nimpt').select();$('#nmsg').textContent='Copie automatique refusée : le texte est sélectionné ci-dessus, copie-le à la main.'}});
-$('#nimpshow').addEventListener('click',()=>{$('#nimp').hidden=!$('#nimp').hidden});
-$('#nimpgo').addEventListener('click',()=>{const t=$('#nimpt').value.trim().replace(/^FRIGONOTES\s*/,'');try{const j=JSON.parse(t),a=Array.isArray(j)?j:j.notes;if(!Array.isArray(a))throw 0;let k=0;
+function bakUI(){const el=$('#nbak');if(!el)return;let m='';
+ const dirty=TEAM&&+localStorage.getItem('frigoDirty'+KS(TEAM));
+ if(dirty&&now()-dirty>15*60e3)m=`⚠ Des changements faits ${since(new Date(dirty).toISOString().slice(0,10)).replace(/^ · /,'')||'récemment'} ne sont pas encore envoyés à ${teamLabel(TEAM)}. Ils sont gardés sur ce téléphone : ouvre l'app avec du réseau pour les envoyer.`;
+ else if(!TEAM&&!inArtifact()&&NT.length){const l=+st.lastBak||0;if(now()-l>14*864e5)m=`Tes ${NT.length} logements sont seulement sur ce téléphone. Rejoins la mémoire de ta compagnie, ou télécharge une copie (section Sauvegarde, plus bas). ${l?'Dernière copie : '+fd(new Date(l).toISOString().slice(0,10))+'.':'Aucune copie faite.'}`}
+ el.textContent=m;el.hidden=!m;
+ $('#nbaktxt').textContent=TEAM?`Tes logements sont gardés dans ${teamLabel(TEAM)} (Google Sheets, avec une copie automatique chaque nuit) et sur ce téléphone. Une copie en fichier de temps en temps reste une bonne idée.`:inArtifact()?'Ouvert dans Claude et connecté à ton compte, tout est gardé dans ton compte. Une copie en fichier de temps en temps reste une bonne idée.':'Sur le site, sans mémoire d\'équipe, les notes sont seulement dans ce navigateur. Télécharge une copie régulièrement (envoie-la par courriel ou garde-la dans tes fichiers).';
+ const tr=trashGet().filter(x=>x&&x.n&&now()-x.d<365*864e5).sort((a,b)=>b.d-a.d);$('#ntrt').textContent=`Corbeille${tr.length?' ('+tr.length+')':''}`;
+ $('#ntrl').innerHTML=tr.length?tr.slice(0,100).map(x=>`<div class="srow" style="grid-template-columns:1fr auto"><span><b>${esc(x.n.log)}</b> <span style="color:var(--mute);font-size:13px">${esc(pjName(x.n.pj)||'')}${pjName(x.n.pj)?' · ':''}supprimé le ${fd(new Date(x.d).toISOString().slice(0,10))}</span></span><button class="btn" type="button" data-rs="${esc(x.n.id)}" style="min-height:38px">Restaurer</button></div>`).join(''):'<p class="tnote" style="margin:0">Vide.</p>'}
+$('#ntrl').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;const a=trashGet(),x=a.find(y=>y.n&&y.n.id===b.dataset.rs);if(!x)return;
+ const n=cleanNote(x.n,now());if(NT.some(y=>y.id===n.id)){bakUI();return}
+ if(NT.some(y=>normLog(y.log)===normLog(n.log)&&(y.pj||'')===(n.pj||'')))n.log=n.log+' (restauré)';
+ if(n.pj&&!pjName(n.pj))n.pj='';DEL=DEL.filter(d=>d.id!==n.id);NT.push(n);
+ try{localStorage.setItem(TRK(),JSON.stringify(a.filter(y=>y!==x)))}catch(e){}ntSave();ntRender();$('#nmsg').textContent=`Logement ${n.log} restauré.`});
+const bakName=()=>`FrigoMetre-sauvegarde-${today()}${TEAM&&TEAM.nom?'-'+TEAM.nom.replace(/[^\w-]+/g,'_'):''}.json`;
+$('#ndl').addEventListener('click',()=>{const txt=JSON.stringify({app:'FrigoMetre',v:6,date:new Date().toISOString(),cie:TEAM&&TEAM.nom||'',projects:PJ,notes:NT,trash:trashGet()});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=bakName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ st.lastBak=now();save();bakUI();$('#nmsg').textContent=`Copie téléchargée : ${NT.length} logements, ${PJ.length} projets (photos non incluses).`});
+function importData(j){const a=Array.isArray(j)?j:j&&j.notes;if(!Array.isArray(a))throw 0;let k=0,u=0;
  if(!Array.isArray(j)&&Array.isArray(j.projects))j.projects.forEach(p=>{if(p&&p.id&&p.name&&!PJ.some(x=>x.id===p.id))PJ.push({id:String(p.id),name:String(p.name),u:now()})});
- a.forEach(n=>{if(n&&n.log&&!NT.some(x=>x.id===n.id)){NT.push(cleanNote({...n,id:n.id||Date.now().toString(36)+k},now()));k++}});ntSave();ntRender();$('#nmsg').textContent=`${k} logements importés.`;$('#nimpt').value=''}catch(e){$('#nmsg').textContent='Ce texte ne contient pas de notes valides.'}});
+ a.forEach(n=>{if(!n||n.log==null)return;const c=cleanNote({...n,id:n.id||Date.now().toString(36)+k+Math.random().toString(36).slice(2,5)}),ex=NT.find(x=>x.id===c.id);
+  if(!ex){c.u=now();DEL=DEL.filter(d=>d.id!==c.id);NT.push(c);k++}else if((c.u||0)>(ex.u||0)){Object.assign(ex,c,{u:now()});u++}});
+ ntSave();ntRender();return `${k} logement${k>1?'s':''} ajouté${k>1?'s':''}${u?`, ${u} mis à jour`:''}. Les logements déjà présents et plus récents sont gardés.`}
+$('#nfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const t=(await f.text()).trim().replace(/^FRIGONOTES\s*/,'');$('#nmsg').textContent=importData(JSON.parse(t))}catch(err){$('#nmsg').textContent='Ce fichier ne contient pas de notes FrigoMètre.'}e.target.value=''});
+$('#ncopy').addEventListener('click',async()=>{const txt='FRIGONOTES '+JSON.stringify({v:6,projects:PJ,notes:NT});st.lastBak=now();save();bakUI();try{await navigator.clipboard.writeText(txt);$('#nmsg').textContent=`${NT.length} logements et ${PJ.length} projets copiés. Colle-les dans un texto ou un courriel à toi-même.`}catch(e){$('#nimp').hidden=false;$('#nimpt').value=txt;$('#nimpt').select();$('#nmsg').textContent='Copie automatique refusée : le texte est sélectionné ci-dessus, copie-le à la main.'}});
+$('#nimpshow').addEventListener('click',()=>{$('#nimp').hidden=!$('#nimp').hidden});
+$('#nimpgo').addEventListener('click',()=>{const t=$('#nimpt').value.trim().replace(/^FRIGONOTES\s*/,'');try{$('#nmsg').textContent=importData(JSON.parse(t));$('#nimpt').value=''}catch(e){$('#nmsg').textContent='Ce texte ne contient pas de notes valides.'}});
 // outil Charge
 st.cg=st.cg||{m:'ms',c:'mit',d:'1/4',v:'dkv'};
 function cgUI(fill){const g=st.cg;$$('#cgmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===g.m));$('#cgms').hidden=g.m!=='ms';$('#cgvrf').hidden=g.m!=='vrf';

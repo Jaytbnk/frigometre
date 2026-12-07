@@ -16,6 +16,14 @@
  *   Le script crée son code et son fichier. Donne le code seulement à cette compagnie.
  * RETIRER L'ACCÈS : onglet Compagnies, colonne « Actif » → Non.
  * NOUVEAU CODE (code divulgué) : menu FrigoMètre > Changer le code d'une compagnie…
+ *
+ * SÉCURITÉ DES NOTES
+ * - Copie automatique de chaque compagnie chaque nuit (vers 2 h) dans le dossier
+ *   « FrigoMètre sauvegardes » de ton Drive. On garde les 60 derniers jours, puis
+ *   une copie par mois pour toujours. Elle s'active toute seule à la première compagnie ;
+ *   sinon : menu FrigoMètre > Activer la sauvegarde chaque nuit.
+ * - Pour revenir en arrière : ouvre la copie voulue dans le dossier de sauvegardes.
+ * - Google Sheets garde aussi l'historique des versions (Fichier > Historique des versions).
  */
 
 const LIEN_APP = 'https://jaytbnk.github.io/frigometre/';
@@ -25,6 +33,9 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('FrigoMètre')
     .addItem('Ajouter une compagnie…', 'ajouterCompagnie')
     .addItem('Changer le code d\'une compagnie…', 'changerCode')
+    .addSeparator()
+    .addItem('Activer la sauvegarde chaque nuit', 'activerSauvegarde')
+    .addItem('Sauvegarder maintenant', 'sauvegarderMaintenant')
     .addToUi();
 }
 
@@ -54,6 +65,7 @@ function ajouterCompagnie() {
   const code = nouveauCode();
   const fichier = SpreadsheetApp.create('FrigoMètre — ' + nom);
   feuilleCie().appendRow([nom, code, 'Oui', fichier.getUrl(), new Date()]);
+  installerSauvegarde();
   ui.alert('Compagnie ajoutée : ' + nom,
     'Code : ' + code + '\n\nLien d\'invitation :\n' + LIEN_APP + '?code=' + code +
     '\n\nDonne ce code seulement aux employés de ' + nom + '. Il donne accès à leurs logements.', ui.ButtonSet.OK);
@@ -75,6 +87,51 @@ function changerCode() {
     }
   }
   ui.alert('Aucune compagnie à ce nom.');
+}
+
+// ---------- sauvegardes ----------
+function installerSauvegarde() {
+  const existe = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'sauvegarde'; });
+  if (!existe) ScriptApp.newTrigger('sauvegarde').timeBased().everyDays(1).atHour(2).create();
+  return !existe;
+}
+function activerSauvegarde() {
+  const nouv = installerSauvegarde();
+  SpreadsheetApp.getUi().alert(nouv ? 'Sauvegarde activée : une copie de chaque compagnie sera faite chaque nuit.' : 'La sauvegarde chaque nuit est déjà active.');
+}
+function sauvegarderMaintenant() {
+  const n = sauvegarde();
+  SpreadsheetApp.getUi().alert(n + ' compagnie(s) sauvegardée(s) dans le dossier « FrigoMètre sauvegardes ».');
+}
+function sousDossier(parent, nom) {
+  const it = parent.getFoldersByName(nom);
+  return it.hasNext() ? it.next() : parent.createFolder(nom);
+}
+function sauvegarde() {
+  const racine = sousDossier(DriveApp.getRootFolder(), 'FrigoMètre sauvegardes');
+  const jour = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const limite = Date.now() - 60 * 864e5;
+  const v = feuilleCie().getDataRange().getValues();
+  let n = 0;
+  for (let i = 1; i < v.length; i++) {
+    const lien = String(v[i][3]).trim();
+    if (!lien) continue;
+    try {
+      const m = /\/d\/([\w-]{20,})/.exec(lien);
+      const f = DriveApp.getFileById(m ? m[1] : lien);
+      const d = sousDossier(racine, String(v[i][0]));
+      const nomCopie = String(v[i][0]) + ' — ' + jour;
+      if (!d.getFilesByName(nomCopie).hasNext()) f.makeCopy(nomCopie, d);
+      n++;
+      // ménage : garder 60 jours, puis seulement la copie du 1er de chaque mois
+      const it = d.getFiles();
+      while (it.hasNext()) {
+        const c = it.next(), dm = /(\d{4})-(\d{2})-(\d{2})$/.exec(c.getName());
+        if (dm && dm[3] !== '01' && new Date(+dm[1], +dm[2] - 1, +dm[3]).getTime() < limite) c.setTrashed(true);
+      }
+    } catch (e) { console.error('Sauvegarde ' + v[i][0] + ' : ' + e); }
+  }
+  return n;
 }
 
 function trouverCie(code) {
@@ -150,11 +207,16 @@ function traiter(corps) {
   try {
     const actuel = lire(cie.ss);
     const fusion = corps.data ? fusionner(actuel, corps.data) : actuel;
-    if (corps.data) ecrire(cie.ss, fusion);
+    if (corps.data && signature(fusion) !== signature(actuel)) ecrire(cie.ss, fusion);
     return { ok: true, nom: cie.nom, data: fusion };
   } finally {
     verrou.releaseLock();
   }
+}
+
+function signature(d) {
+  const tri = function (a) { return (a || []).map(function (o) { return JSON.stringify(o); }).sort().join('\n'); };
+  return tri(d.notes) + '\u0001' + tri(d.projects) + '\u0001' + tri(d.del);
 }
 
 function fusionner(a, b) {
@@ -204,14 +266,18 @@ function lire(ss) {
   return { notes: notes, projects: projects, del: del };
 }
 
+// Écrit d'abord les nouvelles lignes, puis efface seulement ce qui dépasse :
+// la feuille n'est jamais vide, même si le script est interrompu.
 function remplacer(f, entetes, rangees) {
-  f.clearContents();
+  const vieux = f.getLastRow(), vieuxCol = f.getLastColumn();
   f.getRange(1, 1, 1, entetes.length).setValues([entetes]);
   if (rangees.length) {
     const r = f.getRange(2, 1, rangees.length, entetes.length);
     r.setNumberFormat('@');
     r.setValues(rangees);
   }
+  if (vieux > rangees.length + 1) f.getRange(rangees.length + 2, 1, vieux - rangees.length - 1, Math.max(vieuxCol, entetes.length)).clearContent();
+  if (vieuxCol > entetes.length) f.getRange(1, entetes.length + 1, Math.max(vieux, rangees.length + 1), vieuxCol - entetes.length).clearContent();
 }
 
 function ecrire(ss, d) {
