@@ -1568,13 +1568,13 @@ function progUI(list){
  const pts=n=>STEPS.filter(([k])=>n.ins[k]).length+(n.pr?1:0)+(n.chk&&n.chk.r!=='bad'?1:0)+(n.mm&&n.chk&&n.chk.r!=='bad'?1:0);
  const pct=Math.round(list.reduce((a,n)=>a+pts(n),0)/(N*7)*100);
  const leak=list.filter(n=>stage(n)===3&&n.chk.r==='bad').length;
- const c=[4,3,2,1,0].map(i=>[i,list.filter(n=>stage(n)===i&&!(i===3&&n.chk.r==='bad')).length]);c.splice(2,0,['L',leak]);
- const S=48,raw=c.map(([i,x])=>[i,x/N*S]);const seg=raw.map(([i,x])=>[i,Math.floor(x),x-Math.floor(x)]);let left=S-seg.reduce((a,x)=>a+x[1],0);
- [...seg].sort((a,b)=>b[2]-a[2]).forEach(x=>{if(left>0&&x[2]>0){x[1]++;left--}});
- let cells=[];seg.forEach(([i,k])=>{for(let j=0;j<k;j++)cells.push(i)});
+ // la barre = ligne du temps du chantier, allumée jusqu'au pourcentage fait ; couleur de chaque phase
+ const S=48,lit=Math.round(pct/100*S);
+ const phase=f=>f<4/7?0:f<5/7?2:f<6/7?3:4;
+ let cells=[];for(let j=0;j<S;j++)cells.push([phase((j+.5)/S),j<lit]);
  const run=list.filter(n=>stage(n)===4).length,key=st.pj+'|'+N,anim=key!==progKey;progKey=key;
  el.innerHTML=`<div class="pg-top"><b class="pg-pct">${pct}<small>%</small></b><span class="pg-txt"><strong>${run} sur ${N}</strong> logement${N>1?'s':''} en marche${leak?` · <em>${leak} fuite${leak>1?'s':''}</em>`:''}</span></div>
-  <div class="pg-bar${anim?' anim':''}" role="img" aria-label="Avancement du chantier : ${pct} pour cent">${cells.map((i,j)=>`<i style="--c:${i==='L'?'var(--hi)':SCOL[i]};--d:${j*14}ms"${i===0?' class="off"':''}></i>`).join('')}</div>`}
+  <div class="pg-bar${anim?' anim':''}" role="img" aria-label="Avancement du chantier : ${pct} pour cent">${cells.map(([i,on],j)=>`<i style="--c:${SCOL[i]};--d:${j*14}ms"${on?'':' class="off"'}></i>`).join('')}</div>`}
 $('#nmoiok').addEventListener('click',()=>{const v=$('#nmoin').value.trim().slice(0,30);if(!v){$('#nmoin').focus();return}MOI=v;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();teamHead();ntRender()});
 $('#nmoin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nmoiok').click()}});
 $('#moich').addEventListener('click',()=>{MOI='';try{localStorage.removeItem('frigoMoi')}catch(e){}moiUI();teamHead();$('#nmoin').value='';window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nmoin').focus(),300)});
