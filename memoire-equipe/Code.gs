@@ -17,6 +17,9 @@
  *   Anti-devinette : 5 mauvais codes par heure (20 par jour) au maximum, puis blocage temporaire
  *   des nouvelles connexions et courriel d'alerte. Les téléphones déjà connectés ne sont jamais bloqués.
  * RETIRER L'ACCÈS : onglet Compagnies, colonne « Actif » → Non.
+ * PATRON D'UNE AUTRE COMPAGNIE : menu FrigoMètre > Inviter un patron… → envoie-lui le lien.
+ *   Il crée lui-même sa compagnie dans l'app (nom + mot de passe patron) et reçoit son code.
+ *   Avec son mot de passe patron, il peut changer le code de sa compagnie depuis l'app.
  * NOUVEAU CODE (code divulgué) : menu FrigoMètre > Changer le code d'une compagnie…
  *
  * SÉCURITÉ DES NOTES
@@ -29,12 +32,14 @@
  */
 
 const LIEN_APP = 'https://jaytbnk.github.io/frigometre/';
-const ENT_CIE = ['Compagnie', 'Code', 'Actif', 'Fichier', 'Créée le', 'Dossier photos', 'Jeton (ne pas modifier)'];
+const ENT_CIE = ['Compagnie', 'Code', 'Actif', 'Fichier', 'Créée le', 'Dossier photos', 'Jeton (ne pas modifier)', 'Mot de passe patron (chiffré)'];
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('FrigoMètre')
     .addItem('Ajouter une compagnie…', 'ajouterCompagnie')
     .addItem('Changer le code d\'une compagnie…', 'changerCode')
+    .addItem('Inviter un patron (il crée sa compagnie)…', 'inviterPatron')
+    .addItem('Définir le mot de passe patron d\'une compagnie…', 'definirMdp')
     .addSeparator()
     .addItem('Activer la sauvegarde chaque nuit', 'activerSauvegarde')
     .addItem('Sauvegarder maintenant', 'sauvegarderMaintenant')
@@ -65,7 +70,82 @@ function feuilleCie() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let f = ss.getSheetByName('Compagnies');
   if (!f) { f = ss.insertSheet('Compagnies', 0); f.appendRow(ENT_CIE); f.setFrozenRows(1); f.getRange('B:B').setNumberFormat('@'); f.getRange('G:G').setNumberFormat('@'); }
+  else if (f.getRange(1, ENT_CIE.length).getValue() !== ENT_CIE[ENT_CIE.length - 1]) f.getRange(1, 1, 1, ENT_CIE.length).setValues([ENT_CIE]);
   return f;
+}
+
+// ---------- patrons ----------
+function hacher(mdp, sel) {
+  sel = sel || nouveauJeton().slice(0, 16);
+  return sel + ':' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sel + '|' + mdp));
+}
+function verifierMdp(stocke, mdp) {
+  const s = String(stocke || ''), i = s.indexOf(':');
+  return i > 0 && hacher(String(mdp || ''), s.slice(0, i)) === s;
+}
+function cidDe(id) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, 'frigo|' + id).slice(0, 8).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+function feuilleInv() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let f = ss.getSheetByName('Invitations');
+  if (!f) { f = ss.insertSheet('Invitations'); f.appendRow(['Clé d\'invitation', 'Créée le', 'Utilisée le', 'Compagnie créée']); f.setFrozenRows(1); f.getRange('A:A').setNumberFormat('@'); }
+  return f;
+}
+function inviterPatron() {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', o = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Date.now());
+  let c = '';
+  for (let i = 0; i < 8; i++) c += A[(o[i] + 256) % A.length] + (i === 3 ? '-' : '');
+  feuilleInv().appendRow([c, new Date(), '', '']);
+  SpreadsheetApp.getUi().alert('Clé d\'invitation : ' + c,
+    'Envoie ce lien au patron de la compagnie :\n' + LIEN_APP + '?inv=' + c +
+    '\n\nIl choisit le nom de sa compagnie et son mot de passe patron, puis reçoit le code à 4 chiffres pour ses employés.' +
+    '\nLa clé ne sert qu\'une seule fois.', SpreadsheetApp.getUi().ButtonSet.OK);
+}
+function definirMdp() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Mot de passe patron', 'Nom exact de la compagnie :', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const nom = r.getResponseText().trim().toLowerCase(), f = feuilleCie(), v = f.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][0]).trim().toLowerCase() === nom) {
+      const m = ui.prompt('Mot de passe patron', 'Nouveau mot de passe (6 caractères ou plus) :', ui.ButtonSet.OK_CANCEL);
+      if (m.getSelectedButton() !== ui.Button.OK) return;
+      const mdp = m.getResponseText();
+      if (mdp.length < 6) { ui.alert('Trop court : 6 caractères minimum.'); return; }
+      f.getRange(i + 1, 8).setValue(hacher(mdp));
+      ui.alert('Mot de passe patron enregistré pour ' + v[i][0] + '.');
+      return;
+    }
+  }
+  ui.alert('Aucune compagnie à ce nom.');
+}
+// Création par le patron, depuis l'app (avec une clé d'invitation).
+function creerParPatron(c) {
+  if (bloque()) return { ok: false, error: 'bloque' };
+  const nom = String(c.nom || '').trim().replace(/\s+/g, ' ').slice(0, 60), mdp = String(c.mdp || '');
+  if (nom.length < 2) return { ok: false, error: 'nom' };
+  if (mdp.length < 6) return { ok: false, error: 'mdp' };
+  const fi = feuilleInv(), vi = fi.getDataRange().getValues(), cle = normCode(c.inv);
+  let r = -1;
+  for (let i = 1; i < vi.length; i++) if (cle.length >= 6 && normCode(vi[i][0]) === cle && !vi[i][2]) r = i;
+  if (r < 0) { noterEchec(); return { ok: false, error: 'invitation' }; }
+  const fc = feuilleCie();
+  const pris = fc.getDataRange().getValues().slice(1).some(function (x) { return String(x[0]).trim().toLowerCase() === nom.toLowerCase(); });
+  if (pris) return { ok: false, error: 'existe' };
+  const code = nouveauCode(), jeton = nouveauJeton(), fichier = SpreadsheetApp.create('FrigoMètre — ' + nom);
+  fc.getRange('B:B').setNumberFormat('@');
+  fc.appendRow([nom, code, 'Oui', fichier.getUrl(), new Date(), '', jeton, hacher(mdp)]);
+  fi.getRange(r + 1, 3, 1, 2).setValues([[new Date(), nom]]);
+  try { installerSauvegarde(); } catch (e) {}
+  return { ok: true, nom: nom, code: code, jeton: jeton, cid: cidDe(fichier.getId()) };
+}
+function changerParPatron(cie, c) {
+  if (!verifierMdp(cie.mdp, c.mdp)) { noterEchec(); return { ok: false, error: 'mdp' }; }
+  const code = nouveauCode(), jeton = nouveauJeton(), f = feuilleCie();
+  f.getRange(cie.rang, 2).setNumberFormat('@').setValue(code);
+  f.getRange(cie.rang, 7).setValue(jeton);
+  return { ok: true, nom: cie.nom, code: code, jeton: jeton, cid: cie.cid };
 }
 
 function ajouterCompagnie() {
@@ -184,7 +264,8 @@ function ligneCie(v, i) {
   if (!/^(oui|o|yes|1|vrai|true)$/i.test(String(v[i][2]).trim())) return null;
   const lien = String(v[i][3]).trim();
   const m = /\/d\/([\w-]{20,})/.exec(lien);
-  return { nom: String(v[i][0]), rang: i + 1, dossier: String(v[i][5] || ''), jeton: String(v[i][6] || ''), ss: SpreadsheetApp.openById(m ? m[1] : lien) };
+  const fid = m ? m[1] : lien;
+  return { nom: String(v[i][0]), rang: i + 1, dossier: String(v[i][5] || ''), jeton: String(v[i][6] || ''), mdp: String(v[i][7] || ''), cid: cidDe(fid), ss: SpreadsheetApp.openById(fid) };
 }
 
 function trouverCie(code, jeton) {
@@ -259,7 +340,11 @@ function traiter(corps) {
   const v0 = LockService.getScriptLock();
   v0.waitLock(25000);
   let cie;
-  try { cie = corps ? trouverCie(corps.code, corps.jeton) : null; } finally { v0.releaseLock(); }
+  try {
+    if (corps && corps.action === 'creer') return creerParPatron(corps);
+    cie = corps ? trouverCie(corps.code, corps.jeton) : null;
+    if (cie && !cie.bloque && corps.action === 'changer_code') return changerParPatron(cie, corps);
+  } finally { v0.releaseLock(); }
   if (cie && cie.bloque) return { ok: false, error: 'bloque' };
   if (!cie) return { ok: false, error: 'code' };
   if (corps.action) return photo(cie, corps);
@@ -269,7 +354,7 @@ function traiter(corps) {
     const actuel = lire(cie.ss);
     const fusion = corps.data ? fusionner(actuel, corps.data) : actuel;
     if (corps.data && signature(fusion) !== signature(actuel)) ecrire(cie.ss, fusion);
-    return { ok: true, nom: cie.nom, jeton: cie.jeton, data: fusion };
+    return { ok: true, nom: cie.nom, jeton: cie.jeton, cid: cie.cid, data: fusion };
   } finally {
     verrou.releaseLock();
   }
