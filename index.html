@@ -449,7 +449,15 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <p class="nwarn" id="nsync" style="margin:12px 2px 0;font-weight:600"></p>
    <input class="nin" id="nsearch" placeholder="Chercher un logement ou un mot…" style="margin-top:10px">
    <div id="nlist"></div>
-   <details class="more box" style="margin-top:16px"><summary>Sauvegarde</summary><div class="in">
+   <details class="more box" id="teamd" style="margin-top:16px"><summary>Mémoire d'équipe</summary><div class="in">
+    <p class="nwarn" style="margin-top:0" id="teamtxt">Pour que toute l'équipe voie les mêmes projets et logements. Colle l'adresse du script et le code d'équipe, ou ouvre le lien d'invitation reçu.</p>
+    <div id="teamf"><label class="lab" for="team_url" style="min-height:0">Adresse du script (https://script.google.com/…)</label><input class="nin" id="team_url" placeholder="https://script.google.com/macros/s/…/exec">
+    <label class="lab" for="team_code" style="min-height:0;margin-top:10px">Code d'équipe</label><input class="nin" id="team_code" placeholder="ex. FRIGO-2026">
+    <div class="nbtns"><button class="btn pri" type="button" id="team_on">Connecter</button></div></div>
+    <div id="teamc" hidden><p style="margin:0 0 6px;font-weight:600;color:var(--ok)">Connecté à la mémoire d'équipe.</p><div class="nbtns"><button class="btn pri" type="button" id="team_inv">Copier le lien d'invitation</button><button class="btn" type="button" id="team_now">Synchroniser maintenant</button><button class="btn dan" type="button" id="team_off">Déconnecter</button></div></div>
+    <p class="nwarn" id="teammsg"></p>
+   </div></details>
+   <details class="more box" style="margin-top:12px"><summary>Sauvegarde</summary><div class="in">
     <p class="nwarn" style="margin-top:0">Ouvert par le lien Claude et connecté à ton compte, tout est gardé dans ton compte et suit sur tes autres appareils. Ailleurs (site GitHub), les notes restent dans ce navigateur : copie-les de temps en temps dans un courriel à toi-même.</p>
     <div class="nbtns"><button class="btn" type="button" id="ncopy">Copier toutes les notes</button><button class="btn" type="button" id="nimpshow">Importer</button></div>
     <div id="nimp" hidden style="margin-top:10px"><textarea class="nin" id="nimpt" placeholder="Colle ici le texte copié (commence par FRIGONOTES)"></textarea><div class="nbtns"><button class="btn pri" type="button" id="nimpgo">Importer ces notes</button></div></div>
@@ -1016,7 +1024,7 @@ let DEL=[];try{DEL=JSON.parse(localStorage.getItem('frigoDel')||'[]');if(!Array.
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const now=()=>Date.now();
 const ntLocal=()=>{try{localStorage.setItem('frigoNotes',JSON.stringify(NT));localStorage.setItem('frigoProjects',JSON.stringify(PJ));localStorage.setItem('frigoDel',JSON.stringify(DEL));return true}catch(e){$('#nmsg').textContent='Impossible d\'enregistrer sur ce navigateur.';return false}};
-const ntSave=()=>{const ok=ntLocal();cloudPush();return ok};
+const ntSave=()=>{const ok=ntLocal();if(TEAM)teamSync();else cloudPush();return ok};
 function markDel(id){DEL=DEL.filter(d=>d.id!==id);DEL.push({id,u:now()});if(DEL.length>2000)DEL=DEL.slice(-2000)}
 function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
  (Array.isArray(r.del)?r.del:[]).forEach(d=>{if(!d||!d.id)return;const l=DEL.find(x=>x.id===d.id);if(!l){DEL.push({id:String(d.id),u:+d.u||0});ch=true}else if((+d.u||0)>l.u){l.u=+d.u;ch=true}});
@@ -1026,6 +1034,26 @@ function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
  mergeList(NT,r.notes,x=>cleanNote(x));
  mergeList(PJ,r.projects,x=>({id:String(x.id),name:String(x.name||''),u:+x.u||0}));
  return ch}
+let TEAM=null;try{TEAM=JSON.parse(localStorage.getItem('frigoTeam')||'null')}catch(e){TEAM=null}
+try{const q=new URLSearchParams(location.search).get('equipe');if(q){const t=JSON.parse(decodeURIComponent(escape(atob(q))));if(t&&/^https:\/\/script\.google(usercontent)?\.com\//.test(t.url)&&t.code){TEAM={url:t.url,code:String(t.code)};localStorage.setItem('frigoTeam',JSON.stringify(TEAM))}history.replaceState(null,'',location.pathname)}}catch(e){}
+const inArtifact=()=>!!(window.claude&&typeof claude.use==='function');
+let teamBusy=false,teamAgain=false,teamTimer=null;
+async function teamSync(){if(!TEAM)return;if(teamBusy){teamAgain=true;return}teamBusy=true;
+ try{do{teamAgain=false;const r=await fetch(TEAM.url,{method:'POST',body:JSON.stringify({code:TEAM.code,data:{notes:NT,projects:PJ,del:DEL}})});const j=await r.json();
+  if(!j||!j.ok){syncMsg(j&&j.error==='code'?'Code d\'équipe refusé : vérifie le code.':'La mémoire d\'équipe a refusé la demande.',false);break}
+  if(mergeIn(j.data)){ntLocal();ntRender()}syncMsg('Synchronisé avec la mémoire d\'équipe',true)}while(teamAgain)}
+ catch(e){syncMsg(inArtifact()?'La mémoire d\'équipe fonctionne seulement sur le site GitHub (jaytbnk.github.io/frigometre).':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false)}
+ teamBusy=false}
+function teamUI(){$('#teamf').hidden=!!TEAM;$('#teamc').hidden=!TEAM}
+function teamStart(){teamUI();clearInterval(teamTimer);if(!TEAM)return;teamSync();teamTimer=setInterval(()=>{if(document.visibilityState==='visible')teamSync()},60000)}
+$('#team_on').addEventListener('click',()=>{const url=$('#team_url').value.trim(),code=$('#team_code').value.trim();
+ if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){$('#teammsg').textContent='L\'adresse doit commencer par https://script.google.com/';return}
+ if(!code){$('#teammsg').textContent='Entre le code d\'équipe.';return}
+ TEAM={url,code};try{localStorage.setItem('frigoTeam',JSON.stringify(TEAM))}catch(e){}$('#teammsg').textContent='Tes logements actuels sont ajoutés à la mémoire d\'équipe.';teamStart()});
+$('#team_off').addEventListener('click',()=>{TEAM=null;try{localStorage.removeItem('frigoTeam')}catch(e){}clearInterval(teamTimer);teamUI();$('#teammsg').textContent='Déconnecté. Les logements déjà reçus restent sur ce téléphone.';cloudInit()});
+$('#team_now').addEventListener('click',()=>teamSync());
+$('#team_inv').addEventListener('click',async()=>{const link='https://jaytbnk.github.io/frigometre/?equipe='+btoa(unescape(encodeURIComponent(JSON.stringify(TEAM))));
+ try{await navigator.clipboard.writeText(link);$('#teammsg').textContent='Lien copié. Envoie-le seulement à ton équipe : il donne accès à la mémoire commune.'}catch(e){$('#teammsg').textContent=link}});
 let cloudRef=null,cloudBusy=false,cloudAgain=false;
 function syncMsg(t,ok){const el=$('#nsync');if(el){el.textContent=t;el.style.color=ok?'var(--ok)':'var(--mute)'}}
 async function cloudPush(){if(!cloudRef)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
@@ -1033,7 +1061,7 @@ async function cloudPush(){if(!cloudRef)return;if(cloudBusy){cloudAgain=true;ret
   await cloudRef.set({v:5,notes:NT,projects:PJ,del:DEL});syncMsg('Synchronisé avec ton compte Claude',true)}while(cloudAgain)}
  catch(e){syncMsg(e&&e.code==='quota_exceeded'?'Mémoire en ligne pleine : supprime de vieux logements.':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false);cloudAgain=false}
  cloudBusy=false}
-async function cloudInit(){
+async function cloudInit(){if(TEAM)return;
  if(!window.claude||typeof claude.use!=='function'){syncMsg('Enregistré sur ce téléphone (dans ce navigateur).',false);return}
  syncMsg('Connexion à ton compte Claude…',false);
  try{const db=await claude.use('db'),u=await claude.use('user');const id=db&&u?await u.id():null;
@@ -1043,7 +1071,7 @@ async function cloudInit(){
   cloudRef=ref;if(sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}
   await cloudPush();
  }catch(e){syncMsg('Mémoire en ligne inaccessible pour l\'instant : enregistré sur ce téléphone.',false)}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudRef)cloudPush()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(TEAM)teamSync();else if(cloudRef)cloudPush()});
 st.pj=st.pj??'';if(st.pj&&st.pj!=='_none'&&!PJ.some(p=>p.id===st.pj))st.pj='';
 const pjName=id=>(PJ.find(p=>p.id===id)||{}).name||'';
 const realPj=()=>st.pj&&st.pj!=='_none'?st.pj:'';
@@ -1138,7 +1166,7 @@ $('#nimpshow').addEventListener('click',()=>{$('#nimp').hidden=!$('#nimp').hidde
 $('#nimpgo').addEventListener('click',()=>{const t=$('#nimpt').value.trim().replace(/^FRIGONOTES\s*/,'');try{const j=JSON.parse(t),a=Array.isArray(j)?j:j.notes;if(!Array.isArray(a))throw 0;let k=0;
  if(!Array.isArray(j)&&Array.isArray(j.projects))j.projects.forEach(p=>{if(p&&p.id&&p.name&&!PJ.some(x=>x.id===p.id))PJ.push({id:String(p.id),name:String(p.name),u:now()})});
  a.forEach(n=>{if(n&&n.log&&!NT.some(x=>x.id===n.id)){NT.push(cleanNote({...n,id:n.id||Date.now().toString(36)+k},now()));k++}});ntSave();ntRender();$('#nmsg').textContent=`${k} logements importés.`;$('#nimpt').value=''}catch(e){$('#nmsg').textContent='Ce texte ne contient pas de notes valides.'}});
-ntLocal();ntRender();cloudInit();
+ntLocal();ntRender();if(TEAM)teamStart();else{teamUI();cloudInit()}
 $('#vnote').addEventListener('click',()=>vacToNote());
 function vacToNote(){const b=curVB();st.tab='nt';all();window.scrollTo(0,0);ntOpen(null);$('#n_n').value=`Test de vide — ${b.n} : ${$('#va1').value||'—'} microns${$('#vat').value?` après ${$('#vat').value} ${st.du.vat==='h'?'h':'min'}`:''}`}
 // ---------- état / unités ----------
