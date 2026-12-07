@@ -551,6 +551,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
      <div class="full nbtns"><button class="btn pri" type="submit" id="nsave">Enregistrer</button><button class="btn" type="button" id="ncancel">Annuler</button></div>
     </form>
    </div>
+   <div class="card" id="nmoi" hidden style="margin-top:12px;padding:14px;border:1.5px solid var(--cu)"><label class="lab" for="nmoin" style="min-height:0;font-weight:700;color:var(--ink);font-size:16px">Ton prénom ?</label><p class="tnote" style="margin:2px 0 8px">Il sera noté à côté de ce que tu coches (condenseur, tête, pression…), pour savoir qui a fait quoi.</p><div style="display:flex;gap:8px"><input class="nin" id="nmoin" autocomplete="given-name" placeholder="ex. Jay" style="flex:1"><button class="btn pri" type="button" id="nmoiok">OK</button></div></div>
    <div class="nwarn" id="nbak" hidden style="margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hi) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--hi) 35%,transparent);color:var(--ink);font-weight:600"></div>
    <div class="fchips" id="nfilt"></div>
    <p class="nwarn" id="nsync" style="margin:12px 2px 0;font-weight:600"></p>
@@ -558,6 +559,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div id="nlist"></div>
    <div class="phv" id="phv" hidden><p class="cap" id="phvc"></p><img id="phvi" alt="Photo du logement"><div class="bar"><button type="button" id="phvx">Fermer</button><button type="button" class="dz" id="phvd">Supprimer la photo</button></div></div>
    <details class="more box" id="teamd" style="margin-top:16px"><summary>Mémoire d'équipe</summary><div class="in">
+    <p class="tnote" style="margin:0 0 10px">Ton prénom : <b id="moiw">—</b> <button type="button" id="moich" style="border:0;background:none;color:var(--vio);font-weight:700;text-decoration:underline;padding:4px">changer</button></p>
     <div id="teamf"><p class="nwarn" style="margin-top:0">Entre le code de ta compagnie pour partager les projets et logements avec tes collègues. Chaque compagnie a sa propre mémoire, séparée des autres.</p>
     <label class="lab" for="team_code" style="min-height:0">Code de compagnie</label><input class="nin" id="team_code" placeholder="ex. 4827" inputmode="numeric" autocomplete="off" spellcheck="false" style="font-size:24px;letter-spacing:.2em;font-weight:700">
     <div id="teamurlw"><label class="lab" for="team_url" style="min-height:0;margin-top:10px">Adresse du serveur (https://script.google.com/…)</label><input class="nin" id="team_url" placeholder="https://script.google.com/macros/s/…/exec"></div>
@@ -1150,6 +1152,7 @@ const cleanPr=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||'
 const cleanChk=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||''),v:String(x.v||''),n:String(x.n||''),r:x.r==='ok'||x.r==='bad'?x.r:''}:null;
 function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:String(x.pj||''),log:String(x.log??''),n:String(x.n||''),loc:LOCS[x.loc]?x.loc:'',locd:String(x.locd||''),ins:{}};
  if(x.mm)o.mm=String(x.mm);
+ if(x.by&&typeof x.by==='object'){const b={};Object.keys(x.by).slice(0,20).forEach(k=>{if(/^\w{1,6}$/.test(k)&&x.by[k])b[k]=String(x.by[k]).slice(0,30)});if(Object.keys(b).length)o.by=b}
  let pr=cleanPr(x.pr);if(!pr&&(x.p||x.date||x.ta))pr={date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')};if(pr)o.pr=pr;
  let c=cleanChk(x.chk);if(!c&&(x.r||x.v))c=cleanChk({v:x.v,r:x.r});if(c)o.chk=c;
  if(x.ins&&typeof x.ins==='object')STEPS.concat(OPT).forEach(([k])=>{if(x.ins[k])o.ins[k]=String(x.ins[k])});
@@ -1163,6 +1166,8 @@ const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const KS=t=>t?':'+t.code:'';
 const LG=(k,t)=>{try{const v=JSON.parse(localStorage.getItem(k+KS(t))||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
 const KEYS=['frigoNotes','frigoProjects','frigoDel'];
+let MOI='';try{MOI=(localStorage.getItem('frigoMoi')||'').slice(0,30)}catch(e){}
+const moiUI=()=>{const c=$('#nmoi');if(c)c.hidden=!!MOI;const w=$('#moiw');if(w)w.textContent=MOI||'—'};
 let TEAM=null;try{TEAM=JSON.parse(localStorage.getItem('frigoTeam')||'null');if(TEAM&&!(GURL.test(TEAM.url)&&TEAM.code))TEAM=null}catch(e){TEAM=null}
 // ancienne version : les logements de l'équipe étaient rangés avec les notes personnelles
 try{if(TEAM&&localStorage.getItem('frigoNotes'+KS(TEAM))===null)KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null){localStorage.setItem(k+KS(TEAM),v);localStorage.removeItem(k)}})}catch(e){}
@@ -1313,15 +1318,18 @@ $('#n_log').addEventListener('input',ntDup);$('#n_pj').addEventListener('change'
 $('#ndupopen').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;ntClose();$('#nsearch').value='';st.nf='';const n=NT.find(x=>x.id===id);if(n){st.pj=pjName(n.pj)?n.pj:'_none';save()}ntRender();const el=document.querySelector(`[data-card="${id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})});
 $('#nf').addEventListener('submit',e=>{e.preventDefault();const log=$('#n_log').value.trim();if(!log){$('#n_log').focus();return}if(ntDup()){$('#n_log').focus();return}
  const L=$('#n_lgn').value.trim();
- const o={log,n:$('#n_n').value.trim(),pj:$('#n_pj').value,loc:fLoc,locd:$('#n_locd').value.trim(),ins:{...fIns},lg:L?{m:$('#n_chm').value,d:fD,L,pre:$('#n_cpre').value.trim(),r:$('#n_crt').value.trim()}:undefined,u:now()};
- if(ntEdit){const x=NT.find(y=>y.id===ntEdit);Object.assign(x,o);if(!o.lg)delete x.lg}
- else NT.push({...(o.lg?o:(delete o.lg,o)),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:now()});
+ const old=ntEdit?NT.find(y=>y.id===ntEdit):null,by={...(old&&old.by||{})};STEPS.concat(OPT).forEach(([k])=>{if(fIns[k]&&!(old&&old.ins[k])&&MOI)by[k]=MOI;if(!fIns[k])delete by[k]});
+ const o={by:Object.keys(by).length?by:undefined,log,n:$('#n_n').value.trim(),pj:$('#n_pj').value,loc:fLoc,locd:$('#n_locd').value.trim(),ins:{...fIns},lg:L?{m:$('#n_chm').value,d:fD,L,pre:$('#n_cpre').value.trim(),r:$('#n_crt').value.trim()}:undefined,u:now()};
+ if(ntEdit){const x=NT.find(y=>y.id===ntEdit);Object.assign(x,o);if(!o.lg)delete x.lg;if(!o.by)delete x.by}
+ if(!o.by)delete o.by;if(!ntEdit)NT.push({...(o.lg?o:(delete o.lg,o)),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:now()});
  ntSave();ntClose();ntRender();$('#nmsg').textContent=''});
 // rendu
 const installed=n=>STEPS.every(([k])=>n.ins&&n.ins[k]);
 const stage=n=>n.chk?(n.mm&&n.chk.r!=='bad'?4:3):n.pr?2:installed(n)?1:0;
 const floorOf=l=>{const m=/^\s*(\d{3,4})\s*[a-z]?\s*$/i.exec(l||'');if(!m)return'';const f=Math.floor(+m[1]/100);return f<1?'':f===1?'1er étage':`${f}e étage`};
 const fdo=v=>v==='?'?'fait':fd(v);
+const setBy=(n,k,on)=>{n.by=n.by||{};if(on&&MOI)n.by[k]=MOI;else delete n.by[k];if(!Object.keys(n.by).length)delete n.by};
+const byT=(n,k)=>n.by&&n.by[k]?` · ${esc(n.by[k])}`:'';
 function card(n){
  const c=n.chk,pr=n.pr,sg=stage(n),done=STEPS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
  const pill=sg===0?`<span class="spill sp0">Non complété ${done}/4</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':'<span class="spill sp3">Prêt pour la mise en marche</span>';
@@ -1331,14 +1339,14 @@ function card(n){
  let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>`;
  h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}</div>`;
  if(n.lg){const oz=addOz(n.lg.L,n.lg.pre,n.lg.r);h+=`<div class="cloc">Lignes : <b>${esc(n.lg.L)} pi</b> (${esc(n.lg.d)}") · charge add. : <b style="color:var(--cu)">${isFinite(oz)?ozTxt(oz):'à calculer'}</b></div>`}
- h+=`<div class="ck4">${STEPS.concat(OPT.filter(([k])=>st.xopt.includes(k)||n.ins[k])).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}</small>`:''}</span></button>`).join('')}</div>`;
+ h+=`<div class="ck4">${STEPS.concat(OPT.filter(([k])=>st.xopt.includes(k)||n.ins[k])).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
  if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
  if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">Test de pression : quand les 4 étapes sont faites.</div>`}
- else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}</div></div>`;
-  h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
+ else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}${byT(n,'pr')}</div></div>`;
+  h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${byT(n,'chk')}${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
    :`<div class="step s2"><i>V</i><div class="wait">À vérifier${since(pr.date)}</div></div>`;
-  if(c&&c.r!=='bad')h+=n.mm?`<div class="step s2"><i style="background:#0b6b3a">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}</div></div>`:`<div class="step s2"><i style="background:#0b6b3a">M</i><div class="wait">Prêt pour la mise en marche</div></div>`;
+  if(c&&c.r!=='bad')h+=n.mm?`<div class="step s2"><i style="background:#0b6b3a">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}${byT(n,'mm')}</div></div>`:`<div class="step s2"><i style="background:#0b6b3a">M</i><div class="wait">Prêt pour la mise en marche</div></div>`;
   h+='</div>'}
  h+='</div>';
  if(n.n)h+=`<div class="sub" style="margin-top:8px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.n)}</div>`;
@@ -1356,10 +1364,10 @@ const byLog=(a,b)=>String(a.log).localeCompare(String(b.log),'fr',{numeric:true}
 function ntRender(){
  pjUI();
  const q=$('#nsearch').value.trim().toLowerCase();
- const hay=n=>[n.log,n.n,n.locd,LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
+ const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
  const inPj=NT.filter(n=>st.pj===''||(st.pj==='_none'?!pjName(n.pj):n.pj===st.pj)).filter(n=>!q||hay(n).includes(q));
  $('#nfilt').innerHTML=FILT.map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}">${l}<b>${v===''?inPj.length:inPj.filter(n=>stage(n)===+v).length}</b></button>`).join('');
- sumUI(inPj);bakUI();
+ sumUI(inPj);bakUI();moiUI();
  const list=inPj.filter(n=>st.nf===''||stage(n)===+st.nf).sort(byLog);
  const grp=(k,t,a)=>{if(!a.length)return'';const open=!st.ngc[k]||(q&&a.length<=30);return `<button type="button" class="ngrp" data-gk="${k}" aria-expanded="${open}">${t} <span class="cnt">${a.length}</span><span class="chev">▾</span></button>${open?a.map(card).join(''):''}`};
  if(q&&list.length===1)st.nx=list[0].id;
@@ -1382,6 +1390,9 @@ function sumUI(list){
  $('#nsumt').textContent=`Résumé · ${list.length} logement${list.length>1?'s':''}${ready?` · ${ready} prêt${ready>1?'s':''}`:''}${todo?` · ${todo} à vérifier`:''}`;
  $('#nopt').innerHTML='Cases en plus :'+OPT.map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${st.xopt.includes(k)}">${l}</button>`).join('');
 }
+$('#nmoiok').addEventListener('click',()=>{const v=$('#nmoin').value.trim().slice(0,30);if(!v){$('#nmoin').focus();return}MOI=v;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();ntRender()});
+$('#nmoin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nmoiok').click()}});
+$('#moich').addEventListener('click',()=>{MOI='';try{localStorage.removeItem('frigoMoi')}catch(e){}moiUI();$('#nmoin').value='';window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nmoin').focus(),300)});
 $('#nopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.o;st.xopt=st.xopt.includes(k)?st.xopt.filter(x=>x!==k):[...st.xopt,k];save();ntRender()});
 // photos (gardées dans ce téléphone ; partagées par la mémoire d'équipe si elle est active)
 const PDB=(()=>{let p=null;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('frigoPhotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -1427,21 +1438,21 @@ $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-
  if(b.dataset.gk){st.ngc[b.dataset.gk]=b.getAttribute('aria-expanded')==='true';save();ntRender();return}
  if(b.dataset.pv){phOpen(b.dataset.pv,b.dataset.pid);return}
  if(b.dataset.x){st.nx=st.nx===b.dataset.x?null:b.dataset.x;ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
- if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm)n.mm=today();else delete n.mm;n.u=now();ntSave();ntRender();return}
- if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else n.ins[k]=today();n.u=now();ntSave();ntRender();return}
+ if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm)n.mm=today();else delete n.mm;setBy(n,'mm',!!b.dataset.mm);n.u=now();ntSave();ntRender();return}
+ if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else n.ins[k]=today();setBy(n,k,!!n.ins[k]);n.u=now();ntSave();ntRender();return}
  if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));window.scrollTo({top:0,behavior:'smooth'})}
  else if(b.dataset.np){ntAct={id:b.dataset.np,kind:'pr'};ntDel=null;ntRender();const el=$('#a_p');if(el)el.focus()}
  else if(b.dataset.nc){ntAct={id:b.dataset.nc,kind:'chk'};ntDel=null;ntRender();const el=$('#c_p');if(el)el.focus()}
  else if(b.dataset.cx){ntAct=null;ntRender()}
- else if(b.dataset.prs){const n=NT.find(x=>x.id===ntAct.id);n.pr={date:$('#a_date').value,p:$('#a_p').value.trim(),ta:$('#a_ta').value.trim()};n.u=now();ntAct=null;ntSave();ntRender()}
- else if(b.dataset.cr){const n=NT.find(x=>x.id===ntAct.id);n.chk={date:$('#c_date').value,p:$('#c_p').value.trim(),v:$('#c_v').value.trim(),n:$('#c_n').value.trim(),r:b.dataset.cr};n.u=now();ntAct=null;ntSave();ntRender()}
+ else if(b.dataset.prs){const n=NT.find(x=>x.id===ntAct.id);n.pr={date:$('#a_date').value,p:$('#a_p').value.trim(),ta:$('#a_ta').value.trim()};setBy(n,'pr',true);n.u=now();ntAct=null;ntSave();ntRender()}
+ else if(b.dataset.cr){const n=NT.find(x=>x.id===ntAct.id);n.chk={date:$('#c_date').value,p:$('#c_p').value.trim(),v:$('#c_v').value.trim(),n:$('#c_n').value.trim(),r:b.dataset.cr};setBy(n,'chk',true);n.u=now();ntAct=null;ntSave();ntRender()}
  else if(b.dataset.nd){ntDel=b.dataset.nd;ntAct=null;ntRender()}
  else if(b.dataset.ny){trashAdd(NT.find(x=>x.id===b.dataset.ny));NT=NT.filter(x=>x.id!==b.dataset.ny);markDel(b.dataset.ny);ntDel=null;ntSave();ntRender()}
  else if(b.dataset.nn){ntDel=null;ntRender()}});
 function bakUI(){const el=$('#nbak');if(!el)return;let m='';
  const dirty=TEAM&&+localStorage.getItem('frigoDirty'+KS(TEAM));
  if(dirty&&now()-dirty>15*60e3)m=`⚠ Des changements faits ${since(new Date(dirty).toISOString().slice(0,10)).replace(/^ · /,'')||'récemment'} ne sont pas encore envoyés à ${teamLabel(TEAM)}. Ils sont gardés sur ce téléphone : ouvre l'app avec du réseau pour les envoyer.`;
- else if(!TEAM&&!inArtifact()&&NT.length){const l=+st.lastBak||0;if(now()-l>14*864e5)m=`Tes ${NT.length} logements sont seulement sur ce téléphone. Rejoins la mémoire de ta compagnie, ou télécharge une copie (section Sauvegarde, plus bas). ${l?'Dernière copie : '+fd(new Date(l).toISOString().slice(0,10))+'.':'Aucune copie faite.'}`}
+ else if(!TEAM&&!inArtifact()&&NT.length){const l=+st.lastBak||0;if(now()-l>14*864e5)m=`${NT.length>1?`Tes ${NT.length} logements sont`:'Ton logement est'} seulement sur ce téléphone. Rejoins la mémoire de ta compagnie, ou télécharge une copie (section Sauvegarde, plus bas). ${l?'Dernière copie : '+fd(new Date(l).toISOString().slice(0,10))+'.':'Aucune copie faite.'}`}
  el.textContent=m;el.hidden=!m;
  $('#nbaktxt').textContent=TEAM?`Tes logements sont gardés dans ${teamLabel(TEAM)} (Google Sheets, avec une copie automatique chaque nuit) et sur ce téléphone. Une copie en fichier de temps en temps reste une bonne idée.`:inArtifact()?'Ouvert dans Claude et connecté à ton compte, tout est gardé dans ton compte. Une copie en fichier de temps en temps reste une bonne idée.':'Sur le site, sans mémoire d\'équipe, les notes sont seulement dans ce navigateur. Télécharge une copie régulièrement (envoie-la par courriel ou garde-la dans tes fichiers).';
  const tr=trashGet().filter(x=>x&&x.n&&now()-x.d<365*864e5).sort((a,b)=>b.d-a.d);$('#ntrt').textContent=`Corbeille${tr.length?' ('+tr.length+')':''}`;

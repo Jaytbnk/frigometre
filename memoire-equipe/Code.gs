@@ -351,14 +351,15 @@ function ecrire(ss, d) {
     const m = /^\s*(\d{3,4})\s*[a-z]?\s*$/i.exec(n.log || ''), et = m ? Math.floor(+m[1] / 100) : 0;
     const lg = n.lg, num = function (x) { return parseFloat(String(x == null ? '' : x).replace(',', '.')); };
     const oz = lg ? Math.max(0, num(lg.L) - num(lg.pre)) * num(lg.r) : NaN, charge = isFinite(oz) ? Math.round(oz * 10) / 10 : '';
+    const by = n.by || {}, qui = function (k) { return txt((ins[k] || '') + (ins[k] && by[k] ? ' (' + by[k] + ')' : '')); };
     const fait = ['cond', 'tete', 'lig', 'fl'].filter(function (k) { return ins[k]; }).length;
     const statut = n.chk ? (c.r === 'bad' ? 'Fuite' : n.mm ? 'Mise en marche faite' : 'Pression vérifiée') : n.pr ? 'Sous pression' : fait === 4 ? 'Prêt à mettre en pression' : 'Non complété ' + fait + '/4';
     return [
       txt(nomPj[n.pj] || ''), txt(n.log), et ? (et === 1 ? '1er' : et + 'e') : '',
       txt((LOC[n.loc] || '') + (n.locd ? ' · ' + n.locd : '')),
-      txt(ins.cond), txt(ins.tete), txt(ins.lig), txt(ins.fl), txt(ins.dr), txt(ins.el),
-      lg ? txt(lg.L) : '', charge, (n.ph || []).length || '', statut, txt(pr.date), txt(pr.p),
-      txt(c.date), txt(c.p), c.r === 'ok' ? 'Tient la pression' : c.r === 'bad' ? 'Baisse / fuite' : '', txt(n.mm),
+      qui('cond'), qui('tete'), qui('lig'), qui('fl'), qui('dr'), qui('el'),
+      lg ? txt(lg.L) : '', charge, (n.ph || []).length || '', statut, txt((pr.date || '') + (by.pr ? ' (' + by.pr + ')' : '')), txt(pr.p),
+      txt((c.date || '') + (by.chk ? ' (' + by.chk + ')' : '')), txt(c.p), c.r === 'ok' ? 'Tient la pression' : c.r === 'bad' ? 'Baisse / fuite' : '', txt((n.mm || '') + (n.mm && by.mm ? ' (' + by.mm + ')' : '')),
       txt(c.v), txt(n.n), txt(n.id), JSON.stringify(n)
     ];
   });
