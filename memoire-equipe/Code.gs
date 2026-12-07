@@ -397,7 +397,7 @@ function feuille(ss, nom, entetes) {
   return f;
 }
 
-const ENT_LOG = ['Projet', 'Logement', 'Étage', 'Condenseur (emplacement)', 'Condenseur posé', 'Tête posée', 'Lignes faites', 'Flares faits', 'Filage', 'Drain', 'Électricité', 'Lignes (pi)', 'Charge add. (oz)', 'Photos', 'Statut', 'Mis sous pression', 'Pression (psig)', 'Vérifié', 'Pression lue (psig)', 'Résultat', 'Mise en marche', 'Vide (microns)', 'Notes', '_id', '_json'];
+const ENT_LOG = ['Projet', 'Logement', 'Étage', 'Condenseur (emplacement)', 'Condenseur posé', 'Tête posée', 'Lignes faites', 'Flares faits', 'Filage', 'Drain', 'Finition', 'Lignes (pi)', 'Charge add. (oz)', 'Photos', 'Statut', 'Mis sous pression', 'Pression (psig)', 'Vérifié', 'Pression lue (psig)', 'Résultat', 'Mise en marche', 'Vide (microns)', 'Notes', '_id', '_json'];
 const ENT_PJ = ['Nom', '_id', '_json'];
 const ENT_DEL = ['_id', '_u'];
 
@@ -444,7 +444,7 @@ function ecrire(ss, d) {
     return [
       txt(nomPj[n.pj] || ''), txt(n.log), et ? (et === 1 ? '1er' : et + 'e') : '',
       txt((LOC[n.loc] || '') + (n.locd ? ' · ' + n.locd : '')),
-      qui('cond'), qui('tete'), qui('lig'), qui('fl'), qui('fil'), qui('dr'), qui('el'),
+      qui('cond'), qui('tete'), qui('lig'), qui('fl'), qui('fil'), qui('dr'), qui('fin'),
       lg ? txt(lg.L) : '', charge, (n.ph || []).length || '', statut, txt((pr.date || '') + (by.pr ? ' (' + by.pr + ')' : '')), txt(pr.p),
       txt((c.date || '') + (by.chk ? ' (' + by.chk + ')' : '')), txt(c.p), c.r === 'ok' ? 'Tient la pression' : c.r === 'bad' ? 'Baisse / fuite' : '', txt((n.mm || '') + (n.mm && by.mm ? ' (' + by.mm + ')' : '')),
       txt(c.v), txt(n.n), txt(n.id), JSON.stringify(n)
