@@ -2,9 +2,17 @@
 <html lang="fr-CA">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071120">
-<title>FrigoMètre</title>
+<title>TaillonPro</title>
+<meta name="application-name" content="TaillonPro">
+<meta name="apple-mobile-web-app-title" content="TaillonPro">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
 <style>
@@ -705,7 +713,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-betw
 footer b{color:var(--ink);font-family:Figtree,sans-serif;font-size:18px}
 footer b span{color:var(--cu)}
 </style>
-<footer><div class="wrap"><div><b>Frigo<span>Mètre</span></b> · conçu par <strong style="color:var(--ink)">Taillon</strong></div><div>Développé avec Claude (Anthropic) · données P-T : Arkema, Chemours</div></div></footer>
+<footer><div class="wrap"><div><b>Taillon<span>Pro</span></b> · conçu par <strong style="color:var(--ink)">Taillon</strong></div><div>Développé avec Claude (Anthropic) · données P-T : Arkema, Chemours</div></div></footer>
 
 <style id="theme">
 /* FrigoMètre — « cadran LCD de nuit » : panneau d'un manifold numérique dans une salle mécanique sombre.
@@ -821,6 +829,8 @@ h1 span{color:var(--cu);text-shadow:none;margin-left:1px}
 .dot{box-shadow:none}
 @media(max-width:720px){.tab[aria-selected=true] svg{filter:none}}
 /* mémoire d'équipe : barre compacte en haut */
+header .top{padding-top:max(12px,env(safe-area-inset-top))}
+@media(max-width:720px){nav{padding-bottom:max(6px,env(safe-area-inset-bottom))}body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
 details.teamd{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 details.teamd>summary{min-height:46px;padding:8px 14px;gap:9px;font-size:15px}
 details.teamd>summary b{font-weight:700;white-space:nowrap}
@@ -1604,7 +1614,7 @@ $('#ntrl').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if
  if(NT.some(y=>normLog(y.log)===normLog(n.log)&&(y.pj||'')===(n.pj||'')))n.log=n.log+' (restauré)';
  if(n.pj&&!pjName(n.pj))n.pj='';DEL=DEL.filter(d=>d.id!==n.id);NT.push(n);
  try{localStorage.setItem(TRK(),JSON.stringify(a.filter(y=>y!==x)))}catch(e){}ntSave();ntRender();$('#nmsg').textContent=`Logement ${n.log} restauré.`});
-const bakName=()=>`FrigoMetre-sauvegarde-${today()}${TEAM&&TEAM.nom?'-'+TEAM.nom.replace(/[^\w-]+/g,'_'):''}.json`;
+const bakName=()=>`TaillonPro-sauvegarde-${today()}${TEAM&&TEAM.nom?'-'+TEAM.nom.replace(/[^\w-]+/g,'_'):''}.json`;
 $('#ndl').addEventListener('click',async()=>{const txt=JSON.stringify({app:'FrigoMetre',v:6,date:new Date().toISOString(),cie:TEAM&&TEAM.nom||'',projects:PJ,notes:NT,trash:trashGet()});
  if(inArtifact()){try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:bakName(),data:txt});st.lastBak=now();save();bakUI();$('#nmsg').textContent=`Copie enregistrée : ${NT.length} logements, ${PJ.length} projets (photos non incluses).`;return}}catch(e){$('#nmsg').textContent='Copie annulée ou refusée. Essaie « Copier en texte ».';return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=bakName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
