@@ -441,10 +441,11 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
      <div class="full nbtns"><button class="btn pri" type="submit" id="nsave">Enregistrer</button><button class="btn" type="button" id="ncancel">Annuler</button></div>
     </form>
    </div>
-   <input class="nin" id="nsearch" placeholder="Chercher un logement ou un mot…" style="margin-top:14px">
+   <p class="nwarn" id="nsync" style="margin:12px 2px 0;font-weight:600"></p>
+   <input class="nin" id="nsearch" placeholder="Chercher un logement ou un mot…" style="margin-top:10px">
    <div id="nlist"></div>
    <details class="more box" style="margin-top:16px"><summary>Sauvegarde</summary><div class="in">
-    <p class="nwarn" style="margin-top:0">Les notes sont gardées dans ce navigateur, sur ce téléphone seulement. Elles peuvent être perdues si tu vides les données du navigateur. Copie-les de temps en temps (dans un texto ou un courriel à toi-même).</p>
+    <p class="nwarn" style="margin-top:0">Ouvert par le lien Claude et connecté à ton compte, tout est gardé dans ton compte et suit sur tes autres appareils. Ailleurs (site GitHub), les notes restent dans ce navigateur : copie-les de temps en temps dans un courriel à toi-même.</p>
     <div class="nbtns"><button class="btn" type="button" id="ncopy">Copier toutes les notes</button><button class="btn" type="button" id="nimpshow">Importer</button></div>
     <div id="nimp" hidden style="margin-top:10px"><textarea class="nin" id="nimpt" placeholder="Colle ici le texte copié (commence par FRIGONOTES)"></textarea><div class="nbtns"><button class="btn pri" type="button" id="nimpgo">Importer ces notes</button></div></div>
     <p class="nwarn" id="nmsg"></p>
@@ -998,9 +999,40 @@ const fd=ds=>{if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new 
 let NT=[];try{NT=JSON.parse(localStorage.getItem('frigoNotes')||'[]');if(!Array.isArray(NT))NT=[]}catch(e){NT=[]}
 // migration de l'ancien format (un seul bloc)
 NT.forEach(n=>{if(!n.chk&&(n.r||n.v)){n.chk={date:'',p:'',v:n.v||'',r:n.r||'',n:''}}if(n.d){n.n=(n.n?n.n+'\n':'')+'Durée : '+n.d}delete n.r;delete n.v;delete n.d});
-const ntSave=()=>{try{localStorage.setItem('frigoNotes',JSON.stringify(NT));return true}catch(e){$('#nmsg').textContent='Impossible d\'enregistrer sur ce navigateur.';return false}};
+let DEL=[];try{DEL=JSON.parse(localStorage.getItem('frigoDel')||'[]');if(!Array.isArray(DEL))DEL=[]}catch(e){DEL=[]}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const now=()=>Date.now();
+const ntLocal=()=>{try{localStorage.setItem('frigoNotes',JSON.stringify(NT));localStorage.setItem('frigoProjects',JSON.stringify(PJ));localStorage.setItem('frigoDel',JSON.stringify(DEL));return true}catch(e){$('#nmsg').textContent='Impossible d\'enregistrer sur ce navigateur.';return false}};
+const ntSave=()=>{const ok=ntLocal();cloudPush();return ok};
+function markDel(id){DEL=DEL.filter(d=>d.id!==id);DEL.push({id,u:now()});if(DEL.length>2000)DEL=DEL.slice(-2000)}
+function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
+ const rd=Array.isArray(r.del)?r.del.filter(d=>d&&d.id):[];rd.forEach(d=>{const l=DEL.find(x=>x.id===d.id);if(!l){DEL.push({id:String(d.id),u:+d.u||0});ch=true}else if((+d.u||0)>l.u){l.u=+d.u;ch=true}});
+ const dead=(id,u)=>DEL.some(d=>d.id===id&&d.u>=(u||0));
+ const mergeList=(loc,rem,clean)=>{(Array.isArray(rem)?rem:[]).forEach(x=>{if(!x||!x.id)return;const c=clean(x),l=loc.find(y=>y.id===c.id);if(!l){if(!dead(c.id,c.u)){loc.push(c);ch=true}}else if((c.u||0)>(l.u||0)){Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,c);ch=true}});
+  for(let i=loc.length-1;i>=0;i--)if(dead(loc[i].id,loc[i].u)){loc.splice(i,1);ch=true}};
+ mergeList(NT,r.notes,x=>{const o={id:String(x.id),t:+x.t||0,u:+x.u||0,pj:String(x.pj||'')};F.forEach(f=>o[f]=String(x[f]??''));if(x.chk&&typeof x.chk==='object')o.chk={date:String(x.chk.date||''),p:String(x.chk.p||''),v:String(x.chk.v||''),n:String(x.chk.n||''),r:x.chk.r==='ok'||x.chk.r==='bad'?x.chk.r:''};return o});
+ mergeList(PJ,r.projects,x=>({id:String(x.id),name:String(x.name||''),u:+x.u||0}));
+ return ch}
+let cloudRef=null,cloudBusy=false,cloudAgain=false;
+function syncMsg(t,ok){const el=$('#nsync');if(el){el.textContent=t;el.style.color=ok?'var(--ok)':'var(--mute)'}}
+async function cloudPush(){if(!cloudRef)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
+ try{do{cloudAgain=false;try{const sn=await cloudRef.get();if(sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}}catch(e){}
+  await cloudRef.set({v:4,notes:NT,projects:PJ,del:DEL});syncMsg('Synchronisé avec ton compte Claude',true)}while(cloudAgain)}
+ catch(e){syncMsg(e&&e.code==='quota_exceeded'?'Mémoire en ligne pleine : supprime de vieux logements.':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false);cloudAgain=false}
+ cloudBusy=false}
+async function cloudInit(){
+ if(!window.claude||typeof claude.use!=='function'){syncMsg('Enregistré sur ce téléphone (dans ce navigateur).',false);return}
+ syncMsg('Connexion à ton compte Claude…',false);
+ try{const db=await claude.use('db'),u=await claude.use('user');const id=db&&u?await u.id():null;
+  if(!id){syncMsg('Enregistré sur ce téléphone. Connecte-toi à Claude pour garder tes notes dans ton compte.',false);return}
+  const ref=db.doc('data/users/'+id+'/frigo');
+  const sn=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),10000))]);
+  cloudRef=ref;if(sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}
+  await cloudPush();
+ }catch(e){syncMsg('Mémoire en ligne inaccessible pour l\'instant : enregistré sur ce téléphone.',false)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudRef)cloudPush()});
 let PJ=[];try{PJ=JSON.parse(localStorage.getItem('frigoProjects')||'[]');if(!Array.isArray(PJ))PJ=[]}catch(e){PJ=[]}
-const pjSave=()=>{try{localStorage.setItem('frigoProjects',JSON.stringify(PJ))}catch(e){}};
+const pjSave=()=>ntSave();
 st.pj=st.pj??'';if(st.pj&&st.pj!=='_none'&&!PJ.some(p=>p.id===st.pj))st.pj='';
 const pjName=id=>(PJ.find(p=>p.id===id)||{}).name||'';
 const realPj=()=>st.pj&&st.pj!=='_none'?st.pj:'';
@@ -1019,12 +1051,12 @@ $('#npjadd').addEventListener('click',()=>{pjMode='add';$('#npjname').value='';$
 $('#npjren').addEventListener('click',()=>{pjMode='ren';$('#npjname').value=pjName(st.pj);$('#npjok').textContent='Renommer';$('#npjf').hidden=false;$('#npjc').hidden=true;$('#npjname').focus()});
 $('#npjno').addEventListener('click',()=>{$('#npjf').hidden=true});
 $('#npjok').addEventListener('click',()=>{const n=$('#npjname').value.trim();if(!n){$('#npjname').focus();return}
- if(pjMode==='add'){const id='p'+Date.now().toString(36);PJ.push({id,name:n});st.pj=id}else{const p=PJ.find(x=>x.id===st.pj);if(p)p.name=n}
+ if(pjMode==='add'){const id='p'+Date.now().toString(36);PJ.push({id,name:n,u:now()});st.pj=id}else{const p=PJ.find(x=>x.id===st.pj);if(p){p.name=n;p.u=now()}}
  pjSave();save();$('#npjf').hidden=true;ntRender()});
 $('#npjname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#npjok').click()}});
 $('#npjdel').addEventListener('click',()=>{const k=NT.filter(n=>n.pj===st.pj).length;$('#npjct').textContent=`Supprimer le projet « ${pjName(st.pj)} » ? ${k?`Ses ${k} logement${k>1?'s':''} seront gardés dans « Sans projet ».`:''}`;$('#npjc').hidden=false;$('#npjf').hidden=true});
 $('#npjnot').addEventListener('click',()=>{$('#npjc').hidden=true});
-$('#npjyes').addEventListener('click',()=>{const id=st.pj;PJ=PJ.filter(p=>p.id!==id);NT.forEach(n=>{if(n.pj===id)n.pj=''});pjSave();ntSave();st.pj='';save();$('#npjc').hidden=true;ntRender()});
+$('#npjyes').addEventListener('click',()=>{const id=st.pj;PJ=PJ.filter(p=>p.id!==id);markDel(id);NT.forEach(n=>{if(n.pj===id){n.pj='';n.u=now()}});ntSave();st.pj='';save();$('#npjc').hidden=true;ntRender()});
 // étape 1
 function ntOpen(n){ntEdit=n?n.id:null;F.forEach(k=>$('#n_'+k).value=n?(n[k]||''):'');if(!n)$('#n_date').value=today();pjUI();$('#n_pj').value=n?(pjName(n.pj)?n.pj:''):realPj();
  $('#ntt').textContent=n?'Modifier · Mise sous pression':'Étape 1 · Mise sous pression';$('#nsave').textContent=n?'Mettre à jour':'Enregistrer';$('#nformc').hidden=false;$('#nnew').hidden=true;ntDup();$('#n_log').focus()}
@@ -1040,7 +1072,7 @@ $('#n_log').addEventListener('input',ntDup);$('#n_pj').addEventListener('change'
 $('#ndupopen').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;ntClose();$('#nsearch').value='';const n=NT.find(x=>x.id===id);if(n){st.pj=pjName(n.pj)?n.pj:'_none';save()}ntRender();const el=document.querySelector(`[data-card="${id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})});
 $('#nf').addEventListener('submit',e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$('#n_'+k).value.trim());o.pj=$('#n_pj').value;if(!o.log){$('#n_log').focus();return}
  if(ntDup()){$('#n_log').focus();return}
- if(ntEdit){Object.assign(NT.find(x=>x.id===ntEdit),o)}else NT.push({...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now()});
+ o.u=now();if(ntEdit){Object.assign(NT.find(x=>x.id===ntEdit),o)}else NT.push({...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now()});
  ntSave();ntClose();ntRender();$('#nmsg').textContent=''});
 // rendu
 function card(n){
@@ -1071,19 +1103,19 @@ $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(b.dataset.ne){ntOpen(NT.find(x=>x.id===b.dataset.ne));window.scrollTo({top:0,behavior:'smooth'})}
  else if(b.dataset.nc){ntChk=b.dataset.nc;ntDel=null;ntRender();const el=$('#c_p');if(el)el.focus()}
  else if(b.dataset.cx){ntChk=null;ntRender()}
- else if(b.dataset.cr){const n=NT.find(x=>x.id===ntChk);n.chk={date:$('#c_date').value,p:$('#c_p').value.trim(),v:$('#c_v').value.trim(),n:$('#c_n').value.trim(),r:b.dataset.cr};ntChk=null;ntSave();ntRender()}
+ else if(b.dataset.cr){const n=NT.find(x=>x.id===ntChk);n.chk={date:$('#c_date').value,p:$('#c_p').value.trim(),v:$('#c_v').value.trim(),n:$('#c_n').value.trim(),r:b.dataset.cr};n.u=now();ntChk=null;ntSave();ntRender()}
  else if(b.dataset.nd){ntDel=b.dataset.nd;ntChk=null;ntRender()}
- else if(b.dataset.ny){NT=NT.filter(x=>x.id!==b.dataset.ny);ntDel=null;ntSave();ntRender()}
+ else if(b.dataset.ny){NT=NT.filter(x=>x.id!==b.dataset.ny);markDel(b.dataset.ny);ntDel=null;ntSave();ntRender()}
  else if(b.dataset.nn){ntDel=null;ntRender()}});
-$('#ncopy').addEventListener('click',async()=>{const txt='FRIGONOTES '+JSON.stringify({v:3,projects:PJ,notes:NT});try{await navigator.clipboard.writeText(txt);$('#nmsg').textContent=`${NT.length} logements et ${PJ.length} projets copiés. Colle-les dans un texto ou un courriel à toi-même.`}catch(e){$('#nimp').hidden=false;$('#nimpt').value=txt;$('#nimpt').select();$('#nmsg').textContent='Copie automatique refusée : le texte est sélectionné ci-dessus, copie-le à la main.'}});
+$('#ncopy').addEventListener('click',async()=>{const txt='FRIGONOTES '+JSON.stringify({v:4,projects:PJ,notes:NT});try{await navigator.clipboard.writeText(txt);$('#nmsg').textContent=`${NT.length} logements et ${PJ.length} projets copiés. Colle-les dans un texto ou un courriel à toi-même.`}catch(e){$('#nimp').hidden=false;$('#nimpt').value=txt;$('#nimpt').select();$('#nmsg').textContent='Copie automatique refusée : le texte est sélectionné ci-dessus, copie-le à la main.'}});
 $('#nimpshow').addEventListener('click',()=>{$('#nimp').hidden=!$('#nimp').hidden});
 $('#nimpgo').addEventListener('click',()=>{const t=$('#nimpt').value.trim().replace(/^FRIGONOTES\s*/,'');try{const j=JSON.parse(t),a=Array.isArray(j)?j:j.notes;if(!Array.isArray(a))throw 0;let k=0;
- if(!Array.isArray(j)&&Array.isArray(j.projects))j.projects.forEach(p=>{if(p&&p.id&&p.name&&!PJ.some(x=>x.id===p.id))PJ.push({id:String(p.id),name:String(p.name)})});pjSave();
- a.forEach(n=>{if(n&&n.log&&!NT.some(x=>x.id===n.id)){const o={id:String(n.id||Date.now().toString(36)+k),t:+n.t||Date.now(),pj:String(n.pj||''),...Object.fromEntries(F.map(f=>[f,String(n[f]??'')]))};
+ if(!Array.isArray(j)&&Array.isArray(j.projects))j.projects.forEach(p=>{if(p&&p.id&&p.name&&!PJ.some(x=>x.id===p.id))PJ.push({id:String(p.id),name:String(p.name),u:now()})});
+ a.forEach(n=>{if(n&&n.log&&!NT.some(x=>x.id===n.id)){const o={id:String(n.id||Date.now().toString(36)+k),t:+n.t||Date.now(),u:now(),pj:String(n.pj||''),...Object.fromEntries(F.map(f=>[f,String(n[f]??'')]))};
   if(n.chk&&typeof n.chk==='object')o.chk={date:String(n.chk.date||''),p:String(n.chk.p||''),v:String(n.chk.v||''),n:String(n.chk.n||''),r:n.chk.r==='ok'||n.chk.r==='bad'?n.chk.r:''};
   else if(n.r||n.v)o.chk={date:'',p:'',v:String(n.v||''),n:'',r:n.r==='ok'||n.r==='bad'?n.r:''};
   if(n.d)o.n=(o.n?o.n+'\n':'')+'Durée : '+n.d;NT.push(o);k++}});ntSave();ntRender();$('#nmsg').textContent=`${k} logements importés.`;$('#nimpt').value=''}catch(e){$('#nmsg').textContent='Ce texte ne contient pas de notes valides.'}});
-ntSave();ntRender();
+ntLocal();ntRender();cloudInit();
 $('#vnote').addEventListener('click',()=>vacToNote());
 function vacToNote(){const b=curVB();st.tab='nt';all();window.scrollTo(0,0);ntOpen(null);$('#n_n').value=`Test de vide — ${b.n} : ${$('#va1').value||'—'} microns${$('#vat').value?` après ${$('#vat').value} ${st.du.vat==='h'?'h':'min'}`:''}`}
 // ---------- état / unités ----------
