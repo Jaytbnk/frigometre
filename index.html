@@ -799,6 +799,7 @@ select.nin,select.thsel{background-image:none}
 .q:active{transform:scale(.95)}
 .q.pop{animation:pop .38s cubic-bezier(.3,1.6,.5,1)}
 .trow:active{transform:none}.trh:active{opacity:.8}
+.slk{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.slk button{border:0;background:none;padding:4px 6px;font:600 13px Figtree,sans-serif;color:var(--mute);text-decoration:underline;text-underline-offset:2px}.slk button[data-rk]{color:var(--hi)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
 /* lignes de logement */
 .trow{--c:var(--st0);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,#0d1a2d),#0d1a2d 38%);border-color:var(--line);border-left:4px solid var(--c);transition:transform .12s,border-color .2s}
@@ -1454,7 +1455,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 st.pj=st.pj??'';if(st.pj&&st.pj!=='_none'&&!PJ.some(p=>p.id===st.pj))st.pj='';
 const pjName=id=>(PJ.find(p=>p.id===id)||{}).name||'';
 const realPj=()=>st.pj&&st.pj!=='_none'?st.pj:'';
-let ntPop='',ntOpenA='';
+let ntPop='',ntOpenA='',ntRm=null; // ntRm = {id, kind:'pr'|'chk'|'mm'}
 let pjMode='',ntEdit=null,ntDel=null,ntAct=null; // ntAct = {id, kind:'pr'|'chk'}
 function pjFix(){if(st.pj&&st.pj!=='_none'&&PJ.some(p=>p.id===st.pj))return;
  if(st.pj==='_none'&&(!PJ.length||NT.some(n=>!pjName(n.pj))))return;
@@ -1524,16 +1525,17 @@ function card(n){
  if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
  if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">Test de pression : quand les 4 étapes sont faites.</div>`}
- else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}${byT(n,'pr')}</div></div>`;
-  h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${byT(n,'chk')}${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
+ else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}${byT(n,'pr')}<span class="slk"><button type="button" data-pe="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="pr">Enlever</button></span></div></div>`;
+  h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${byT(n,'chk')}<span class="slk"><button type="button" data-nc="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="chk">Enlever</button></span>${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
    :`<div class="step s2"><i>V</i><div class="wait">À vérifier${since(pr.date)}</div></div>`;
-  if(c&&c.r!=='bad')h+=n.mm?`<div class="step s2"><i style="background:var(--st4)">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}${byT(n,'mm')}</div></div>`:`<div class="step s2"><i style="background:var(--st4)">M</i><div class="wait">Prêt pour la mise en marche</div></div>`;
+  if(c&&c.r!=='bad')h+=n.mm?`<div class="step s2"><i style="background:var(--st4)">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}${byT(n,'mm')}<span class="slk"><button type="button" data-rm="${n.id}" data-rk="mm">Enlever</button></span></div></div>`:`<div class="step s2"><i style="background:var(--st4)">M</i><div class="wait">Prêt pour la mise en marche</div></div>`;
   h+='</div>'}
  h+='</div>';
  if(n.n)h+=`<div class="sub" style="margin-top:8px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.n)}</div>`;
  const act=ntAct&&ntAct.id===n.id?ntAct.kind:null,t=today();
- if(act==='pr')h+=`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${t}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C"></div><div class="full rbtns"><button class="btn" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">Enregistrer la mise sous pression</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
+ if(act==='pr')h+=`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${pr&&pr.date?esc(pr.date):t}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400" value="${pr?esc(pr.p):''}"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C" value="${pr?esc(pr.ta):''}"></div><div class="full rbtns"><button class="btn" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">${pr?'Enregistrer les changements':'Enregistrer la mise sous pression'}</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(act==='chk')h+=`<div class="vform"><div><label class="lab" for="c_date">Date de vérification</label><input class="nin" id="c_date" type="date" value="${c&&c.date?esc(c.date):t}"></div><div><label class="lab" for="c_p">Pression lue (psig)</label><input class="nin" id="c_p" inputmode="decimal" value="${c?esc(c.p):''}" placeholder="—"></div><div class="full vdiff" id="c_diff"></div><div><label class="lab" for="c_v">Vide final (optionnel)</label><input class="nin" id="c_v" inputmode="decimal" value="${c?esc(c.v):''}" placeholder="microns"></div><div><label class="lab" for="c_n">Note (optionnel)</label><input class="nin" id="c_n" value="${c?esc(c.n):''}"></div><div class="full rbtns"><button class="btn okb" type="button" data-cr="ok">Tient la pression</button><button class="btn badb" type="button" data-cr="bad">Baisse / fuite</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
+ else if(ntRm&&ntRm.id===n.id)h+=`<div class="tact"><span class="nconf">${(a=>'Enlever '+(a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0])+' ?')(ntRm.kind==='pr'?['la mise sous pression',...(c?['la vérification']:[]),...(n.mm?['la mise en marche']:[])]:ntRm.kind==='chk'?['la vérification',...(n.mm?['la mise en marche']:[])]:['la mise en marche'])}</span><button data-rmy="${n.id}">Oui, enlever</button><button data-rmn="1">Non</button></div>`;
  else if(ntDel===n.id)h+=`<div class="tact"><span class="nconf">Supprimer ce logement ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button></div>`;
  else h+=`<div class="tact">${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`<button class="pri" data-mm="${n.id}" style="background:var(--st4);border-color:var(--st4)">Mise en marche faite</button><button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button data-nc="${n.id}">Refaire la vérification</button>`:sg===4?`<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label><button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button></div>`;
  return h+'</div>';
@@ -1621,10 +1623,18 @@ $('#nfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#nsearch').addEventListener('input',ntRender);
 $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-x]');if(!b)return;
  if(b.dataset.pv){phOpen(b.dataset.pv,b.dataset.pid);return}
- if(b.dataset.x){st.nx=st.nx===b.dataset.x?null:b.dataset.x;ntOpenA=st.nx||'';ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(b.dataset.x){ntRm=null;st.nx=st.nx===b.dataset.x?null:b.dataset.x;ntOpenA=st.nx||'';ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm)n.mm=today();else delete n.mm;setBy(n,'mm',!!b.dataset.mm);n.u=now();ntSave();ntRender();return}
  if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else{n.ins[k]=today();ntPop=n.id+'|'+k}setBy(n,k,!!n.ins[k]);n.u=now();ntSave();ntRender();return}
  if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));window.scrollTo({top:0,behavior:'smooth'})}
+ else if(b.dataset.pe){ntAct={id:b.dataset.pe,kind:'pr'};ntDel=null;ntRm=null;ntRender();const el=$('#a_p');if(el)el.focus()}
+ else if(b.dataset.rm){ntRm={id:b.dataset.rm,kind:b.dataset.rk};ntAct=null;ntDel=null;ntRender()}
+ else if(b.dataset.rmn){ntRm=null;ntRender()}
+ else if(b.dataset.rmy){const n=NT.find(x=>x.id===b.dataset.rmy),k=ntRm&&ntRm.kind;if(n&&k){
+   if(k==='pr'){delete n.pr;delete n.chk;delete n.mm;['pr','chk','mm'].forEach(x=>setBy(n,x,false))}
+   else if(k==='chk'){delete n.chk;delete n.mm;['chk','mm'].forEach(x=>setBy(n,x,false))}
+   else{delete n.mm;setBy(n,'mm',false)}
+   n.u=now();ntSave()}ntRm=null;ntRender()}
  else if(b.dataset.np){ntAct={id:b.dataset.np,kind:'pr'};ntDel=null;ntRender();const el=$('#a_p');if(el)el.focus()}
  else if(b.dataset.nc){ntAct={id:b.dataset.nc,kind:'chk'};ntDel=null;ntRender();const el=$('#c_p');if(el)el.focus()}
  else if(b.dataset.cx){ntAct=null;ntRender()}
