@@ -555,25 +555,14 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div class="phv" id="phv" hidden><p class="cap" id="phvc"></p><img id="phvi" alt="Photo du logement"><div class="bar"><button type="button" id="phvx">Fermer</button><button type="button" class="dz" id="phvd">Supprimer la photo</button></div></div>
    <details class="more box" id="teamd" style="margin-top:16px"><summary>Mémoire d'équipe</summary><div class="in">
     <p class="tnote" style="margin:0 0 10px">Ton prénom : <b id="moiw">—</b> <button type="button" id="moich" style="border:0;background:none;color:var(--vio);font-weight:700;text-decoration:underline;padding:4px">changer</button></p>
-    <div id="teamf"><p class="nwarn" style="margin-top:0">Entre le code de ta compagnie pour partager les projets et logements avec tes collègues. Chaque compagnie a sa propre mémoire, séparée des autres.</p>
-    <label class="lab" for="team_code" style="min-height:0">Code de compagnie</label><input class="nin" id="team_code" placeholder="ex. 4827" inputmode="numeric" autocomplete="off" spellcheck="false" style="font-size:24px;letter-spacing:.2em;font-weight:700">
+    <div id="teamf"><p class="nwarn" style="margin-top:0">Entre un numéro d'équipe (4 chiffres ou plus). Tous ceux qui entrent le même numéro partagent les mêmes chantiers et logements. Un nouveau numéro crée une nouvelle mémoire.</p>
+    <label class="lab" for="team_code" style="min-height:0">Numéro d'équipe</label><input class="nin" id="team_code" placeholder="ex. 2345" inputmode="numeric" autocomplete="off" spellcheck="false" style="font-size:24px;letter-spacing:.2em;font-weight:700">
     <div id="teamurlw"><label class="lab" for="team_url" style="min-height:0;margin-top:10px">Adresse du serveur (https://script.google.com/…)</label><input class="nin" id="team_url" placeholder="https://script.google.com/macros/s/…/exec"></div>
     <div class="nbtns"><button class="btn pri" type="button" id="team_on">Rejoindre</button></div>
-    <details class="more" id="teamcr" style="margin-top:14px"><summary>Je suis patron : créer la mémoire de ma compagnie</summary><div class="in">
-     <p class="tnote" style="margin-top:0">Il te faut une clé d'invitation de FrigoMètre (elle ne sert qu'une fois). Tu recevras ensuite le code à 4 chiffres pour tes employés.</p>
-     <label class="lab" for="cr_nom" style="min-height:0">Nom de la compagnie</label><input class="nin" id="cr_nom" autocomplete="organization" placeholder="ex. Climatisation Rive-Sud">
-     <label class="lab" for="cr_inv" style="min-height:0;margin-top:10px">Clé d'invitation</label><input class="nin" id="cr_inv" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ex. K7QM-3RTA">
-     <label class="lab" for="cr_mdp" style="min-height:0;margin-top:10px">Mot de passe patron (6 caractères ou plus)</label><input class="nin" id="cr_mdp" type="password" autocomplete="new-password">
-     <label class="lab" for="cr_mdp2" style="min-height:0;margin-top:10px">Confirme le mot de passe</label><input class="nin" id="cr_mdp2" type="password" autocomplete="new-password">
-     <p class="tnote">Garde ce mot de passe : il sert à changer le code de ta compagnie plus tard.</p>
-     <div class="nbtns"><button class="btn pri" type="button" id="cr_go">Créer la mémoire de ma compagnie</button></div></div></details></div>
-    <div id="teamc" hidden><p style="margin:0 0 6px;font-weight:600;color:var(--ok)" id="teamname">Connecté à la mémoire d'équipe.</p><p class="nwarn" style="margin-top:0">Tu vois maintenant les logements de ta compagnie. Tes notes personnelles reviennent quand tu quittes.</p>
-     <p style="margin:8px 0">Code de la compagnie : <b id="teamcode" style="font:700 28px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:var(--cu)"></b></p>
+</div>
+    <div id="teamc" hidden><p style="margin:0 0 6px;font-weight:600;color:var(--ok)" id="teamname">Connecté à la mémoire d'équipe.</p><p class="nwarn" style="margin-top:0">Tu vois maintenant les logements de ton équipe. Tes notes personnelles reviennent quand tu quittes.</p>
+     <p style="margin:8px 0">Numéro d'équipe : <b id="teamcode" style="font:700 28px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:var(--cu)"></b></p>
      <div class="nbtns"><button class="btn pri" type="button" id="team_inv">Copier le lien d'invitation</button><button class="btn" type="button" id="team_now">Synchroniser maintenant</button><button class="btn" type="button" id="team_imp" hidden></button><button class="btn dan" type="button" id="team_off">Quitter</button></div>
-     <details class="more" id="teampa" style="margin-top:12px"><summary>Patron : changer le code</summary><div class="in">
-      <p class="tnote" style="margin-top:0">Un nouveau code est créé ; tous les autres téléphones de la compagnie devront l'entrer de nouveau. Leurs logements ne sont pas perdus.</p>
-      <label class="lab" for="pa_mdp" style="min-height:0">Mot de passe patron</label><input class="nin" id="pa_mdp" type="password" autocomplete="current-password">
-      <div class="nbtns"><button class="btn dan" type="button" id="pa_chg">Changer le code</button></div></div></details>
      <div id="teamoffc" hidden class="tact" style="margin-top:10px"><span class="nconf" id="teamofft"></span><button data-off="1">Quitter quand même</button><button data-off="0">Annuler</button></div></div>
     <p class="nwarn" id="teammsg"></p>
    </div></details>
@@ -1308,7 +1297,7 @@ function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
 const inArtifact=()=>!!(window.claude&&typeof claude.use==='function');
 let teamTimer=null,teamP=null,teamAgain=false;
 const saveTeam=()=>{try{TEAM?localStorage.setItem('frigoTeam',JSON.stringify(TEAM)):localStorage.removeItem('frigoTeam')}catch(e){}};
-const teamLabel=t=>t&&t.nom?`la mémoire de ${t.nom}`:'la mémoire d\'équipe';
+const teamLabel=t=>!t?'la mémoire d\'équipe':t.nom&&!/^Équipe \S+$/.test(t.nom)?`la mémoire de ${t.nom}`:`l'équipe ${t.code}`;
 function setTeam(t){clearInterval(teamTimer);TEAM=t;saveTeam();loadData();st.pj='';save();ntClose();ntRender();teamUI();if(TEAM)teamStart();else{syncMsg('Enregistré sur ce téléphone (dans ce navigateur).',false);cloudInit()}}
 function dropTeamCache(t){try{KEYS.concat('frigoPhUp','frigoTrash','frigoDirty').forEach(k=>localStorage.removeItem(k+KS(t)))}catch(e){}}
 function teamDenied(t){const had=!!t.nom,dirty=+localStorage.getItem('frigoDirty'+KS(t))||0;if(!dirty)dropTeamCache(t);setTeam(null);
@@ -1327,7 +1316,8 @@ function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=t
   const t0=now();
   try{do{teamAgain=false;const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,jeton:t.jeton||'',data:{notes:NT,projects:PJ,del:DEL}})});const j=await r.json();
    if(TEAM!==t){ok=false;break}
-   if(!j||!j.ok){ok=false;if(j&&j.error==='code')teamDenied(t);else if(j&&j.error==='bloque'){if(!t.nom){setTeam(null);$('#teamd').open=true;$('#teammsg').textContent='Trop de codes essayés : réessaie dans une heure.'}else syncMsg('Serveur occupé, réessai plus tard.',false)}else syncMsg('La mémoire d\'équipe a refusé la demande.',false);break}
+   if(!j||!j.ok){ok=false;if(j&&j.error==='code')teamDenied(t);else if(j&&j.error==='bloque'){if(!t.nom){setTeam(null);$('#teamd').open=true;$('#teammsg').textContent='Trop de nouvelles équipes créées aujourd\'hui : réessaie plus tard ou utilise un numéro qui existe déjà.'}else syncMsg('Serveur occupé, réessai plus tard.',false)}else syncMsg('La mémoire d\'équipe a refusé la demande.',false);break}
+   if(j.nouveau)t.nouv=true;
    if(j.cid&&t.cid!==j.cid){if(teamRekey(t,j.cid))teamAgain=true;ntRender()}
    if((j.nom&&t.nom!==j.nom)||(j.jeton&&t.jeton!==j.jeton)){t.nom=String(j.nom||t.nom||'');if(j.jeton)t.jeton=String(j.jeton);saveTeam();teamUI()}
    if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg(`Synchronisé avec ${teamLabel(t)}`,true)}while(teamAgain);if(ok){try{const d=+localStorage.getItem('frigoDirty'+KS(t))||0;if(d<=t0)localStorage.removeItem('frigoDirty'+KS(t))}catch(e){}phPush();bakUI()}}
@@ -1342,32 +1332,15 @@ function teamUI(){if($('#teamcode'))$('#teamcode').textContent=TEAM?TEAM.code:''
 function teamStart(){teamUI();clearInterval(teamTimer);if(!TEAM)return;teamSync();teamTimer=setInterval(()=>{if(document.visibilityState==='visible')teamSync()},60000)}
 async function teamJoin(code,url){code=normCode(code);url=(url||SERVEUR||'').trim();
  if(!GURL.test(url)){$('#teammsg').textContent='L\'adresse du serveur doit commencer par https://script.google.com/';return}
- if(code.length<4){$('#teammsg').textContent='Entre le code de ta compagnie.';return}
+ if(code.length<4){$('#teammsg').textContent='Entre un numéro d\'au moins 4 chiffres.';return}
  if(TEAM&&TEAM.code===code&&TEAM.url===url){teamStart();return}
  $('#teamd').open=true;$('#teammsg').textContent='Connexion…';setTeam({url,code});
- const ok=await teamSync();if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?`Bienvenue dans ${teamLabel(TEAM)}. Tes notes personnelles sont mises de côté et reviennent si tu quittes.`:'Pas encore synchronisé : vérifie la connexion.';teamUI()}
+ const ok=await teamSync();const nv=TEAM&&TEAM.nouv;if(TEAM)delete TEAM.nouv;if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?(nv?`Nouvelle mémoire créée pour l'équipe ${code}. Donne ce numéro à tes collègues.`:`Bienvenue dans ${teamLabel(TEAM)}.`)+' Tes notes personnelles sont mises de côté et reviennent si tu quittes.':'Pas encore synchronisé : vérifie la connexion.';teamUI()}
 $('#team_on').addEventListener('click',()=>teamJoin($('#team_code').value,SERVEUR||$('#team_url').value));
 $('#team_code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#team_on').click()}});
 $('#team_now').addEventListener('click',()=>teamSync());
-const CRERR={invitation:'Clé d\'invitation invalide ou déjà utilisée.',existe:'Ce nom de compagnie existe déjà. Choisis un autre nom.',nom:'Entre le nom de la compagnie.',mdp:'Le mot de passe doit avoir au moins 6 caractères.',bloque:'Trop d\'essais : réessaie dans une heure.'};
-$('#cr_go').addEventListener('click',async()=>{const nom=$('#cr_nom').value.trim(),inv=$('#cr_inv').value.trim(),m1=$('#cr_mdp').value,m2=$('#cr_mdp2').value,url=SERVEUR||$('#team_url').value.trim(),msg=t=>$('#teammsg').textContent=t;
- if(!GURL.test(url))return msg('Adresse du serveur manquante.');if(nom.length<2)return msg(CRERR.nom);if(!inv)return msg('Entre la clé d\'invitation.');if(m1.length<6)return msg(CRERR.mdp);if(m1!==m2)return msg('Les deux mots de passe ne sont pas pareils.');
- msg('Création de la mémoire…');$('#cr_go').disabled=true;
- try{const r=await fetch(url,{method:'POST',body:JSON.stringify({action:'creer',nom,inv,mdp:m1})}),j=await r.json();
-  if(!j||!j.ok)return msg(CRERR[j&&j.error]||'Le serveur a refusé la demande. Vérifie que le script est à jour.');
-  $('#cr_mdp').value=$('#cr_mdp2').value='';$('#teamcr').open=false;
-  setTeam({url,code:String(j.code),jeton:j.jeton,nom:j.nom,cid:j.cid});await teamSync();
-  msg(`« ${j.nom} » est créée. Code de tes employés : ${j.code}. Envoie-leur le lien avec « Copier le lien d'invitation ».`)}
- catch(e){msg(inArtifact()?'La mémoire d\'équipe fonctionne seulement sur le site (jaytbnk.github.io/frigometre).':'Pas de connexion : réessaie avec du réseau.')}
- finally{$('#cr_go').disabled=false}});
-let paArm=false;
-$('#pa_chg').addEventListener('click',async()=>{if(!TEAM)return;const mdp=$('#pa_mdp').value,msg=t=>$('#teammsg').textContent=t;if(!mdp)return msg('Entre le mot de passe patron.');
- if(!paArm){paArm=true;$('#pa_chg').textContent='Confirmer : changer le code';return}
- paArm=false;$('#pa_chg').textContent='Changer le code';msg('Changement du code…');
- try{const t=TEAM,j=await teamCall({action:'changer_code',mdp});if(!j||!j.ok)return msg(j&&j.error==='mdp'?'Mot de passe patron incorrect.':j&&j.error==='bloque'?CRERR.bloque:'Le serveur a refusé. Vérifie que le script est à jour.');
-  if(TEAM!==t)return;t.code=String(j.code);t.jeton=j.jeton;if(j.cid&&t.cid!==j.cid)teamRekey(t,j.cid);saveTeam();teamUI();$('#pa_mdp').value='';
-  msg(`Nouveau code : ${j.code}. Les autres téléphones devront l'entrer. Envoie le nouveau lien avec « Copier le lien d'invitation ».`)}
- catch(e){msg('Pas de connexion : réessaie avec du réseau.')}});
+
+
 $('#team_imp').addEventListener('click',()=>{if(!TEAM)return;
  const pn=personal(),pp=LG('frigoProjects',null).filter(x=>x&&x.id),pd=LG('frigoDel',null),u=now();
  mergeIn({notes:pn.map(x=>({...x,u})),projects:pp.map(x=>({...x,u}))});phQset(phQ().concat(pn.flatMap(x=>(x.ph||[]).map(p=>p.id))));ntSave();ntRender();phPush();
@@ -1382,7 +1355,7 @@ $('#team_off').addEventListener('click',async()=>{if(!TEAM)return;$('#teammsg').
 $('#teamoffc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.off==='1')teamLeave();else $('#teamoffc').hidden=true});
 $('#team_inv').addEventListener('click',async()=>{if(!TEAM)return;
  const link='https://jaytbnk.github.io/frigometre/?'+(SERVEUR&&TEAM.url===SERVEUR?'code='+encodeURIComponent(TEAM.code):'equipe='+btoa(unescape(encodeURIComponent(JSON.stringify({url:TEAM.url,code:TEAM.code})))));
- try{await navigator.clipboard.writeText(link);$('#teammsg').textContent=`Lien copié. Envoie-le seulement aux employés de ta compagnie : il donne accès à ses logements.`}catch(e){$('#teammsg').textContent=link}});
+ try{await navigator.clipboard.writeText(link);$('#teammsg').textContent=`Lien copié. Envoie-le à tes collègues : il les connecte directement à l'équipe.`}catch(e){$('#teammsg').textContent=link}});
 let cloudRef=null,cloudBusy=false,cloudAgain=false;
 function syncMsg(t,ok){const el=$('#nsync');if(el){el.textContent=t;el.style.color=ok?'var(--ok)':'var(--mute)'}}
 async function cloudPush(){if(!cloudRef)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
@@ -1637,7 +1610,6 @@ $('#cgd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 ['cgl','cgp','cgr'].forEach(i=>$('#'+i).addEventListener('input',()=>cgUI(false)));
 $('#cgvl').addEventListener('input',()=>cgUI(false));
 cgUI(true);
-if(INV&&!TEAM){$('#teamd').open=true;$('#teamcr').open=true;$('#cr_inv').value=INV;setTimeout(()=>$('#teamd').scrollIntoView({behavior:'smooth'}),300)}
 ntRender();if(JOIN)teamJoin(JOIN.code,JOIN.url);else if(TEAM)teamStart();else{teamUI();cloudInit()}
 $('#vnote').addEventListener('click',()=>vacToNote());
 function vacToNote(){const b=curVB();st.tab='nt';all();window.scrollTo(0,0);ntOpen(null);$('#n_n').value=`Test de vide — ${b.n} : ${$('#va1').value||'—'} microns${$('#vat').value?` après ${$('#vat').value} ${st.du.vat==='h'?'h':'min'}`:''}`}

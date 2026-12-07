@@ -12,14 +12,12 @@
  *    Autorise l'accès demandé (le script crée un fichier par compagnie dans ton Drive).
  * 4. Recharge la feuille : un menu « FrigoMètre » apparaît.
  *
- * AJOUTER UNE COMPAGNIE : menu FrigoMètre > Ajouter une compagnie…
+ * NUMÉRO D'ÉQUIPE : n'importe qui entre un numéro (4 à 10 chiffres) dans l'app ; tous ceux qui entrent
+ *   le même numéro partagent la même mémoire. Un numéro jamais vu est créé tout seul (ligne ajoutée
+ *   dans l'onglet Compagnies). Pour fermer un numéro : colonne « Actif » → Non.
+ * AJOUTER UNE COMPAGNIE (facultatif) : menu FrigoMètre > Ajouter une compagnie…
  *   Le script crée son code à 4 chiffres et son fichier. Donne le code seulement à cette compagnie.
- *   Anti-devinette : 5 mauvais codes par heure (20 par jour) au maximum, puis blocage temporaire
- *   des nouvelles connexions et courriel d'alerte. Les téléphones déjà connectés ne sont jamais bloqués.
  * RETIRER L'ACCÈS : onglet Compagnies, colonne « Actif » → Non.
- * PATRON D'UNE AUTRE COMPAGNIE : menu FrigoMètre > Inviter un patron… → envoie-lui le lien.
- *   Il crée lui-même sa compagnie dans l'app (nom + mot de passe patron) et reçoit son code.
- *   Avec son mot de passe patron, il peut changer le code de sa compagnie depuis l'app.
  * NOUVEAU CODE (code divulgué) : menu FrigoMètre > Changer le code d'une compagnie…
  *
  * SÉCURITÉ DES NOTES
@@ -38,8 +36,6 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('FrigoMètre')
     .addItem('Ajouter une compagnie…', 'ajouterCompagnie')
     .addItem('Changer le code d\'une compagnie…', 'changerCode')
-    .addItem('Inviter un patron (il crée sa compagnie)…', 'inviterPatron')
-    .addItem('Définir le mot de passe patron d\'une compagnie…', 'definirMdp')
     .addSeparator()
     .addItem('Activer la sauvegarde chaque nuit', 'activerSauvegarde')
     .addItem('Sauvegarder maintenant', 'sauvegarderMaintenant')
@@ -228,9 +224,10 @@ function sauvegarde() {
   return n;
 }
 
-// ---------- anti-devinette ----------
-// Au plus 5 codes erronés par heure et 20 par jour (toutes compagnies confondues).
-// Au-delà, les nouveaux codes sont refusés pour un moment et tu reçois un courriel.
+// ---------- limite de création ----------
+// N'importe quel numéro de 4 à 10 chiffres ouvre la mémoire de cette équipe (créée au premier usage).
+// Pour éviter qu'on remplisse ton Drive : au plus 5 nouvelles équipes par heure et 20 par jour.
+// Au-delà, les nouveaux numéros attendent un peu et tu reçois un courriel. Les équipes existantes marchent toujours.
 const MAX_HEURE = 5, MAX_JOUR = 20;
 function echecs() {
   const p = PropertiesService.getScriptProperties();
@@ -251,10 +248,9 @@ function noterEchec() {
     if (Date.now() - dernier > 864e5) {
       p.setProperty('alerte', String(Date.now()));
       try {
-        MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'FrigoMètre : trop de codes erronés',
-          'Plusieurs mauvais codes ont été essayés dans FrigoMètre. Les nouvelles connexions sont bloquées pour un moment ; ' +
-          'les téléphones déjà connectés continuent de fonctionner.\n\nSi ça se répète, quelqu\'un essaie peut-être de deviner un code : ' +
-          'change les codes (menu FrigoMètre > Changer le code d\'une compagnie…).');
+        MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'FrigoMètre : beaucoup de nouvelles équipes',
+          'Beaucoup de nouveaux numéros d\'équipe ont été créés dans FrigoMètre. Les nouvelles équipes attendent un moment ; ' +
+          'les équipes existantes continuent de fonctionner.\n\nRegarde l\'onglet Compagnies de ta feuille Admin : tu peux mettre « Non » dans « Actif » pour fermer un numéro.');
       } catch (e) {}
     }
   }
@@ -276,15 +272,21 @@ function trouverCie(code, jeton) {
   }
   const c = normCode(code);
   if (c.length < 4) return null;
-  if (bloque()) return { bloque: true };
   for (let i = 1; i < v.length; i++) {
     if (normCode(v[i][1]) === c) {
       if (!v[i][6]) { v[i][6] = nouveauJeton(); f.getRange(i + 1, 7).setValue(v[i][6]); }
       return ligneCie(v, i);
     }
   }
+  // Numéro jamais vu : on crée la mémoire de cette équipe tout de suite.
+  if (!/^\d{4,10}$/.test(c)) return null;
+  if (bloque()) return { bloque: true };
   noterEchec();
-  return null;
+  const nom = 'Équipe ' + c, jet = nouveauJeton(), fichier = SpreadsheetApp.create('FrigoMètre — ' + nom);
+  f.getRange('B:B').setNumberFormat('@');
+  f.appendRow([nom, c, 'Oui', fichier.getUrl(), new Date(), '', jet, '']);
+  try { installerSauvegarde(); } catch (e) {}
+  return { nom: nom, rang: f.getLastRow(), dossier: '', jeton: jet, mdp: '', cid: cidDe(fichier.getId()), ss: fichier, nouveau: true };
 }
 
 // Photos : un dossier Google Drive par compagnie, une image par photo.
@@ -354,7 +356,7 @@ function traiter(corps) {
     const actuel = lire(cie.ss);
     const fusion = corps.data ? fusionner(actuel, corps.data) : actuel;
     if (corps.data && signature(fusion) !== signature(actuel)) ecrire(cie.ss, fusion);
-    return { ok: true, nom: cie.nom, jeton: cie.jeton, cid: cie.cid, data: fusion };
+    return { ok: true, nom: cie.nom, jeton: cie.jeton, cid: cie.cid, nouveau: !!cie.nouveau, data: fusion };
   } finally {
     verrou.releaseLock();
   }
