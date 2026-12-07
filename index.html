@@ -362,7 +362,7 @@ details a{color:var(--cu)}
  <section class="pane" id="p-chg" hidden>
   <div class="card gcard" style="--c:var(--cu);max-width:640px">
    <div class="ghead"><h2>Charge additionnelle</h2><span class="side" id="cgu">oz</span></div>
-   <div class="seg" id="cgmode" style="margin-top:10px"><button type="button" data-m="ms">Mini-split</button><button type="button" data-m="vrf">VRF / VRV</button></div>
+   <div class="seg" id="cgmode" style="margin-top:10px"><button type="button" data-m="ms">Split (1 ligne)</button><button type="button" data-m="vrf">VRF / VRV</button></div>
    <div id="cgms">
     <label class="lab" for="cgm" style="min-height:0;margin-top:12px">Fabricant</label><select class="thsel" id="cgm"></select>
     <span class="lab" style="margin-top:12px">Ligne liquide</span><div class="seg" id="cgd" style="margin:0"></div>
@@ -1293,13 +1293,16 @@ $('#tqb').addEventListener('change',e=>{st.tqb=+e.target.value;save();tq()});
 // ---------- charge additionnelle ----------
 const DIAS=['1/4','3/8','1/2','5/8','3/4','7/8'];
 const CHG=[
- {id:'mit',n:'Mitsubishi (M-Series)',pre:25,r:{'1/4':0.216,'3/8':0.592},s:'Manuels Mitsubishi MUZ-FS06–18NA(H) (1/4") et MUZ-D30/36NA (3/8") : 1,08 oz et 2,96 oz par 5 pi au-delà de 25 pi. Série GX : 0,22 oz/pi, sans ajout jusqu\'à 25 ou 50 pi selon le modèle.'},
- {id:'dk',n:'Daikin mini-split R-32 (Oterra)',pre:33,r:{'1/4':0.18},s:'Catalogue Daikin Oterra (RXC) : charge additionnelle au-delà de 33 pi, 0,18 oz/pi.'},
- {id:'lg',n:'LG (simple zone)',pre:25,r:{'1/4':0.22,'3/8':0.32},s:'Manuels d\'installation LG : 20 g/m (0,22 oz/pi) en 1/4" et 30 g/m (0,32 oz/pi) en 3/8", au-delà de 7,5 m (25 pi).'},
- {id:'fj',n:'Fujitsu',pre:null,r:{'1/4':0.21},s:'Manuel technique Fujitsu : 20 g/m (0,21 oz/pi). La longueur sans ajout change selon le modèle : prends-la sur la plaque ou dans le manuel.'},
- {id:'ou4',n:'Ouellet / Midea / Carrier mural, R-410A',pre:25,r:{'1/4':0.16,'3/8':0.32,'1/2':0.69},s:'Manuel Ouellet SLIM24-HH, « Note relative à l\'ajout de réfrigérant » : 15, 30 et 65 g/m (0,16 / 0,32 / 0,69 oz/pi) au-delà de 7,5 m (25 pi), détendeur dans l\'unité extérieure. Si le détendeur est dans l\'unité intérieure : 30, 65 et 115 g/m.'},
- {id:'ou3',n:'Ouellet / Midea / Carrier mural, R-32',pre:25,r:{'1/4':0.13,'3/8':0.26,'1/2':0.42},s:'Manuel Ouellet SLIM24-HH : R-32, 12, 24 et 40 g/m (0,13 / 0,26 / 0,42 oz/pi) au-delà de 7,5 m (25 pi).'},
- {id:'aut',n:'Autre (valeurs de la plaque)',pre:null,r:{},s:'Entre la longueur sans ajout et la charge par pied indiquées sur la plaque ou dans le manuel.'}];
+ {id:'mit454',g:'R-454B',n:'Mitsubishi M-Series (MUZ-HX)',pre:25,r:{'1/4':0.22},s:'Manuel technique Mitsubishi MUZ-HX•NL (R-454B) : 0,22 oz/pi (20 g/m) au-delà de 25 pi. Le MUZ-HX24 est sans ajout jusqu\'à 50 pi.'},
+ {id:'len454',g:'R-454B',n:'Lennox central 3/8"',pre:30,neg:true,r:{'3/8':0.6},s:'Lennox, unités R-454B : la charge de la plaque est pour une ligne de 30 pi ; ajouter 3 oz par 5 pi de plus (0,6 oz/pi) et retirer la même quantité si la ligne est plus courte. Certaines unités donnent aussi une charge pour 15 pi : vérifie la plaque.'},
+ {id:'mit',g:'R-410A',n:'Mitsubishi M-Series',pre:25,r:{'1/4':0.216,'3/8':0.592},s:'Manuels Mitsubishi MUZ-FS06–18NA(H) (1/4") et MUZ-D30/36NA (3/8") : 1,08 oz et 2,96 oz par 5 pi au-delà de 25 pi. Série GX : 0,22 oz/pi, sans ajout jusqu\'à 25 ou 50 pi selon le modèle.'},
+ {id:'lg',g:'R-410A',n:'LG (simple zone)',pre:25,r:{'1/4':0.22,'3/8':0.32},s:'Manuels d\'installation LG : 20 g/m (0,22 oz/pi) en 1/4" et 30 g/m (0,32 oz/pi) en 3/8", au-delà de 7,5 m (25 pi).'},
+ {id:'fj',g:'R-410A',n:'Fujitsu',pre:null,r:{'1/4':0.21},s:'Manuel technique Fujitsu : 20 g/m (0,21 oz/pi). La longueur sans ajout change selon le modèle : prends-la sur la plaque ou dans le manuel.'},
+ {id:'ou4',g:'R-410A',n:'Ouellet / Midea / Carrier mural',pre:25,r:{'1/4':0.16,'3/8':0.32,'1/2':0.69},s:'Manuel Ouellet SLIM24-HH, « Note relative à l\'ajout de réfrigérant » : 15, 30 et 65 g/m (0,16 / 0,32 / 0,69 oz/pi) au-delà de 7,5 m (25 pi), détendeur dans l\'unité extérieure. Si le détendeur est dans l\'unité intérieure : 30, 65 et 115 g/m.'},
+ {id:'dk',g:'R-32',n:'Daikin mini-split (Oterra)',pre:33,r:{'1/4':0.18},s:'Catalogue Daikin Oterra (RXC) : charge additionnelle au-delà de 33 pi, 0,18 oz/pi.'},
+ {id:'ou3',g:'R-32',n:'Ouellet / Midea / Carrier mural',pre:25,r:{'1/4':0.13,'3/8':0.26,'1/2':0.42},s:'Manuel Ouellet SLIM24-HH : R-32, 12, 24 et 40 g/m (0,13 / 0,26 / 0,42 oz/pi) au-delà de 7,5 m (25 pi).'},
+ {id:'aut',g:'Autre',n:'Autre (valeurs de la plaque)',pre:null,r:{},s:'Entre la longueur sans ajout et la charge par pied indiquées sur la plaque ou dans le manuel.'}];
+const chgOpts=()=>['R-454B','R-410A','R-32','Autre'].map(g=>`<optgroup label="${g}">${CHG.filter(c=>c.g===g).map(c=>`<option value="${c.id}">${esc(c.n)}${g!=='Autre'?' · '+g:''}</option>`).join('')}</optgroup>`).join('');
 const VRF=[
  {id:'dkv',n:'Daikin VRV (Emerion RXYQ-A)',u:'lb',r:{'7/8':0.249,'3/4':0.175,'5/8':0.121,'1/2':0.081,'3/8':0.040,'1/4':0.015},a:'Ajout fixe A (lb)',s:'Manuel Daikin VRV 3P657316-2F : somme (longueur de ligne liquide × coefficient) + A. A : RXYQ72 à 120 = 0 lb ; 144 = 3,4 lb ; 168 = 3,9 lb ; 192 = 18,5 lb ; 216 = 18,7 lb ; 240 = 19,0 lb (additionner les modules). Arrondir à 0,1 lb.'},
  {id:'cm',n:'Mitsubishi City Multi (série Y)',u:'oz',r:{'3/4':3.12,'5/8':2.16,'1/2':1.30,'3/8':0.65,'1/4':0.26},a:'Ajout α (oz)',s:'Manuel City Multi série Y : longueur de ligne liquide × coefficient + α (selon la capacité totale des unités intérieures, voir le tableau du manuel). Coefficients valides jusqu\'à 30,5 m (100 pi) vers l\'unité la plus loin ; au-delà, le manuel en donne d\'autres.'}];
@@ -1680,8 +1683,8 @@ function cgUI(fill){const g=st.cg;$$('#cgmode button').forEach(b=>b.setAttribute
  if(g.m==='ms'){const c=chgOf(g.c);$('#cgm').value=c.id;const ds=Object.keys(c.r).length?Object.keys(c.r):['1/4','3/8','1/2'];if(!ds.includes(g.d))g.d=ds[0];
   $('#cgd').innerHTML=ds.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===g.d}">${d}"</button>`).join('');
   if(fill){$('#cgp').value=c.pre??'';$('#cgr').value=c.r[g.d]??''}
-  const L=$('#cgl').value.trim(),oz=addOz(L,$('#cgp').value,$('#cgr').value);$('#cgu').textContent='oz';
-  $('#cgres').innerHTML=!L?'<span>Entre la longueur de ligne.</span>':isFinite(oz)?`<b>${oz>0?frn(oz)+' oz':'0 oz'}</b><span>${oz>0?`${oz>=16?Math.floor(oz/16)+' lb '+frn(oz-16*Math.floor(oz/16))+' oz · ':''}${frn(oz*28.3495,0)} g`:'Aucun ajout : la ligne ne dépasse pas la longueur préchargée.'}</span>`:'<span>Entre la longueur sans ajout et la charge par pied (plaque).</span>';
+  const L=$('#cgl').value.trim(),oz=addOz(L,$('#cgp').value,$('#cgr').value),rawOz=(pnum(L)-pnum($('#cgp').value))*pnum($('#cgr').value);$('#cgu').textContent='oz';
+  $('#cgres').innerHTML=!L?'<span>Entre la longueur de ligne.</span>':c.neg&&isFinite(rawOz)&&rawOz<0?`<b>− ${frn(-rawOz)} oz</b><span>À retirer : la ligne est plus courte que ${frn(pnum($('#cgp').value),0)} pi · ${frn(-rawOz*28.3495,0)} g</span>`:isFinite(oz)?`<b>${oz>0?frn(oz)+' oz':'0 oz'}</b><span>${oz>0?`${oz>=16?Math.floor(oz/16)+' lb '+frn(oz-16*Math.floor(oz/16))+' oz · ':''}${frn(oz*28.3495,0)} g`:'Aucun ajout : la ligne ne dépasse pas la longueur préchargée.'}</span>`:'<span>Entre la longueur sans ajout et la charge par pied (plaque).</span>';
   $('#cgs').textContent='Source : '+c.s}
  else{const v=VRF.find(x=>x.id===g.v)||VRF[0];$('#cgv').value=v.id;$('#cgu').textContent=v.u;
   const old={};$$('#cgvl input').forEach(i=>old[i.dataset.d]=i.value);
@@ -1691,7 +1694,7 @@ function cgUI(fill){const g=st.cg;$$('#cgmode button').forEach(b=>b.setAttribute
   $('#cgres').innerHTML=any?`<b>${v.u==='lb'?frn(t)+' lb':frn(t)+' oz'}</b><span>${v.u==='lb'?frn(t*0.45359,1)+' kg':frn(oz/16,2)+' lb · '+frn(oz*0.0283495,2)+' kg'}</span>`:'<span>Entre les longueurs de ligne liquide.</span>';
   $('#cgs').textContent='Source : '+v.s}
  save()}
-$('#cgm').innerHTML=CHG.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
+$('#cgm').innerHTML=chgOpts();
 $('#cgv').innerHTML=VRF.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
 $('#cgmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cg.m=b.dataset.m;cgUI(true)});
 $('#cgm').addEventListener('change',e=>{st.cg.c=e.target.value;cgUI(true)});
