@@ -531,7 +531,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   .btn.okb{background:var(--ok);border-color:var(--ok);color:#fff}.btn.badb{background:var(--hi);border-color:var(--hi);color:#fff}
   </style>
   <div style="max-width:720px">
-   <details class="more teamd" id="teamd"><summary><i class="tdot" id="tdot"></i><b id="tsumn">Mémoire d'équipe</b><span class="tsync" id="nsync"></span></summary><div class="in">
+   <details class="more teamd" id="teamd"><summary><i class="tdot" id="tdot"></i><b id="tsumn">Mémoire d'équipe</b><span class="tsync" id="nsync"></span><span class="tpills" id="tpills"></span></summary><div class="in">
     <p class="tnote" style="margin:0 0 10px">Ton prénom : <b id="moiw">—</b> <button type="button" id="moich" style="border:0;background:none;color:var(--vio);font-weight:700;text-decoration:underline;padding:4px">changer</button></p>
     <div id="teamf"><p class="nwarn" style="margin-top:0">Entre le numéro de ton équipe (4 chiffres ou plus). Même numéro = mêmes chantiers sur tous les téléphones.</p>
     <div class="tjoin"><input class="nin" id="team_code" aria-label="Numéro d'équipe" placeholder="ex. 2345" inputmode="numeric" autocomplete="off" spellcheck="false"><button class="btn pri" type="button" id="team_on">Rejoindre</button></div>
@@ -838,6 +838,11 @@ header .top{padding-top:max(12px,env(safe-area-inset-top))}
 .ptr.arm svg{transform:rotate(180deg)}
 .ptr.busy svg{animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
+.tpills{display:flex;gap:6px;flex:none;margin-left:auto}
+.tpill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap;max-width:9.5em;overflow:hidden;text-overflow:ellipsis}
+.tpill svg{width:15px;height:15px;flex:none;color:var(--mute)}
+.tpill.tp2{color:var(--cu);border-color:rgba(73,225,240,.35);background:rgba(73,225,240,.08)}.tpill.tp2 svg{color:var(--cu)}
+details.teamd[open] .tpills{display:none}
 details.teamd{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 details.teamd>summary{min-height:46px;padding:8px 14px;gap:9px;font-size:15px}
 details.teamd>summary b{font-weight:700;white-space:nowrap}
@@ -1371,13 +1376,20 @@ function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=t
    if(j.nouveau)t.nouv=true;
    if(j.cid&&t.cid!==j.cid){if(teamRekey(t,j.cid))teamAgain=true;ntRender()}
    if((j.nom&&t.nom!==j.nom)||(j.jeton&&t.jeton!==j.jeton)){t.nom=String(j.nom||t.nom||'');if(j.jeton)t.jeton=String(j.jeton);saveTeam();teamUI()}
-   if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg('synchronisé',true)}while(teamAgain);if(ok){try{const d=+localStorage.getItem('frigoDirty'+KS(t))||0;if(d<=t0)localStorage.removeItem('frigoDirty'+KS(t))}catch(e){}phPush();bakUI()}}
+   if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg('',true)}while(teamAgain);if(ok){try{const d=+localStorage.getItem('frigoDirty'+KS(t))||0;if(d<=t0)localStorage.removeItem('frigoDirty'+KS(t))}catch(e){}phPush();bakUI()}}
   catch(e){ok=false;bakUI();if(TEAM===t)syncMsg(inArtifact()?'Ici (app Claude), la mémoire d\'équipe ne peut pas joindre le serveur : ouvre jaytbnk.github.io/frigometre dans Safari.':'Pas de connexion au serveur : tes changements restent sur ce téléphone et partiront au retour du réseau.',false)}
   finally{teamP=null}
   return ok})();
  return teamP}
 const personal=()=>LG('frigoNotes',null).filter(x=>x&&x.id);
-function teamUI(){$('#tsumn').textContent=TEAM?(TEAM.nom&&!/^Équipe \S+$/.test(TEAM.nom)?TEAM.nom:`Équipe ${TEAM.code}`):'Mémoire d\'équipe';$('#tdot').className='tdot'+(TEAM?' on':'');
+const ICP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+const ICT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c1-3.4 3.3-5 6-5s5 1.6 6 5M15 15.5c2.6 0 4.6 1.4 5.5 4.5"/></svg>';
+function teamHead(){const d=$('#teamd'),err=d&&d.classList.contains('err');
+ const tn=TEAM?(TEAM.nom&&!/^Équipe \S+$/.test(TEAM.nom)?TEAM.nom:`Équipe ${TEAM.code}`):'';
+ $('#tsumn').textContent=!TEAM?'Mémoire d\'équipe':err?tn:'Connecté';
+ $('#tdot').className='tdot'+(TEAM?' on':'');
+ $('#tpills').innerHTML=TEAM&&!err?`${MOI?`<span class="tpill">${ICP}${esc(MOI)}</span>`:''}<span class="tpill tp2">${ICT}${esc(tn)}</span>`:''}
+function teamUI(){teamHead();
  if($('#teamcode'))$('#teamcode').textContent=TEAM?TEAM.code:'';$('#teamf').hidden=!!TEAM;$('#teamc').hidden=!TEAM;$('#teamurlw').hidden=!!SERVEUR;$('#teamoffc').hidden=true;
  if(!TEAM)return;$('#teamname').textContent=TEAM.nom?`Connecté à ${teamLabel(TEAM)}.`:'Connexion à la mémoire d\'équipe…';
  const n=personal().length,ib=$('#team_imp');ib.hidden=!n||!TEAM.nom;ib.textContent=`Ajouter mes ${n} logement${n>1?'s':''} personnel${n>1?'s':''} à ${teamLabel(TEAM)}`}
@@ -1387,7 +1399,8 @@ async function teamJoin(code,url){code=normCode(code);url=(url||SERVEUR||'').tri
  if(code.length<4){$('#teammsg').textContent='Entre un numéro d\'au moins 4 chiffres.';return}
  if(TEAM&&TEAM.code===code&&TEAM.url===url){teamStart();return}
  $('#teamd').open=true;$('#teammsg').textContent='Connexion…';setTeam({url,code});
- const ok=await teamSync();const nv=TEAM&&TEAM.nouv;if(TEAM)delete TEAM.nouv;if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?(nv?`Nouvelle mémoire créée pour l'équipe ${code}. Donne ce numéro à tes collègues.`:`Bienvenue dans ${teamLabel(TEAM)}.`)+' Tes notes personnelles sont mises de côté et reviennent si tu quittes.':'Pas encore synchronisé : vérifie la connexion.';teamUI()}
+ const ok=await teamSync();const nv=TEAM&&TEAM.nouv;if(TEAM)delete TEAM.nouv;if(ok&&TEAM&&TEAM.code===code)$('#teamd').open=false;
+ if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?(nv?`Nouvelle mémoire créée pour l'équipe ${code}. Donne ce numéro à tes collègues.`:`Bienvenue dans ${teamLabel(TEAM)}.`)+' Tes notes personnelles sont mises de côté et reviennent si tu quittes.':'Pas encore synchronisé : vérifie la connexion.';teamUI()}
 $('#team_on').addEventListener('click',()=>teamJoin($('#team_code').value,SERVEUR||$('#team_url').value));
 $('#team_code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#team_on').click()}});
 $('#team_now').addEventListener('click',()=>teamSync());
@@ -1409,7 +1422,7 @@ $('#team_inv').addEventListener('click',async()=>{if(!TEAM)return;
  const link='https://jaytbnk.github.io/frigometre/?'+(SERVEUR&&TEAM.url===SERVEUR?'code='+encodeURIComponent(TEAM.code):'equipe='+btoa(unescape(encodeURIComponent(JSON.stringify({url:TEAM.url,code:TEAM.code})))));
  try{await navigator.clipboard.writeText(link);$('#teammsg').textContent=`Lien copié. Envoie-le à tes collègues : il les connecte directement à l'équipe.`}catch(e){$('#teammsg').textContent=link}});
 let cloudRef=null,cloudBusy=false,cloudAgain=false;
-function syncMsg(t,ok){const el=$('#nsync');if(el){el.textContent=t;el.style.color=ok?'var(--ok)':'var(--mute)'}const d=$('#teamd');if(d)d.classList.toggle('err',!!TEAM&&!ok)}
+function syncMsg(t,ok,info){const el=$('#nsync');if(el){el.textContent=t;el.style.color=ok?'var(--ok)':'var(--mute)'}const d=$('#teamd');if(d&&!info)d.classList.toggle('err',!!TEAM&&!ok);if(typeof teamUI==='function'&&TEAM)teamHead()}
 async function cloudPush(){if(!cloudRef)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
  try{do{cloudAgain=false;if(TEAM)break;try{const sn=await cloudRef.get();if(!TEAM&&sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}}catch(e){}if(TEAM)break;
   await cloudRef.set({v:5,notes:NT,projects:PJ,del:DEL});syncMsg('gardé dans ton compte Claude',true)}while(cloudAgain)}
@@ -1550,9 +1563,9 @@ function progUI(list){
  const run=list.filter(n=>stage(n)===4).length,key=st.pj+'|'+N,anim=key!==progKey;progKey=key;
  el.innerHTML=`<div class="pg-top"><b class="pg-pct">${pct}<small>%</small></b><span class="pg-txt"><strong>${run} sur ${N}</strong> logement${N>1?'s':''} en marche${leak?` · <em>${leak} fuite${leak>1?'s':''}</em>`:''}</span></div>
   <div class="pg-bar${anim?' anim':''}" role="img" aria-label="Avancement du chantier : ${pct} pour cent">${cells.map((i,j)=>`<i style="--c:${i==='L'?'var(--hi)':SCOL[i]};--d:${j*14}ms"${i===0?' class="off"':''}></i>`).join('')}</div>`}
-$('#nmoiok').addEventListener('click',()=>{const v=$('#nmoin').value.trim().slice(0,30);if(!v){$('#nmoin').focus();return}MOI=v;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();ntRender()});
+$('#nmoiok').addEventListener('click',()=>{const v=$('#nmoin').value.trim().slice(0,30);if(!v){$('#nmoin').focus();return}MOI=v;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();teamHead();ntRender()});
 $('#nmoin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nmoiok').click()}});
-$('#moich').addEventListener('click',()=>{MOI='';try{localStorage.removeItem('frigoMoi')}catch(e){}moiUI();$('#nmoin').value='';window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nmoin').focus(),300)});
+$('#moich').addEventListener('click',()=>{MOI='';try{localStorage.removeItem('frigoMoi')}catch(e){}moiUI();teamHead();$('#nmoin').value='';window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nmoin').focus(),300)});
 $('#nopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.o;st.xopt=st.xopt.includes(k)?st.xopt.filter(x=>x!==k):[...st.xopt,k];save();ntRender()});
 // photos (gardées dans ce téléphone ; partagées par la mémoire d'équipe si elle est active)
 const PDB=(()=>{let p=null;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('frigoPhotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -1578,11 +1591,11 @@ async function phSrc(id){if(PHC.has(id))return PHC.get(id);const v=await PDB.get
  return null}
 function phFill(){$$('#nlist img[data-pimg]').forEach(async im=>{if(im.getAttribute('src'))return;const d=await phSrc(im.dataset.pimg);if(d)im.src=d;else{const b=im.parentElement;if(b&&!b.querySelector('span'))b.insertAdjacentHTML('beforeend','<span>Pas sur ce téléphone</span>');im.remove()}})}
 $('#nlist').addEventListener('change',async e=>{const inp=e.target.closest('input[data-phn]');if(!inp||!inp.files||!inp.files[0])return;
- const n=NT.find(x=>x.id===inp.dataset.phn);if(!n)return;syncMsg('Ajout de la photo…',false);
+ const n=NT.find(x=>x.id===inp.dataset.phn);if(!n)return;syncMsg('Ajout de la photo…',false,true);
  try{const d=await shrink(inp.files[0]),id='ph'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   await PDB.put(id,d);PHC.set(id,d);n.ph=(n.ph||[]).concat({id,t:now()});n.u=now();
   if(TEAM)phQset(phQ().concat(id));ntSave();ntRender();if(TEAM)phPush();syncMsg('Photo ajoutée',true)}
- catch(err){syncMsg('Impossible d\'ajouter cette photo.',false)}});
+ catch(err){syncMsg('Impossible d\'ajouter cette photo.',false,true)}});
 let phCur=null,phArm=false;
 function phOpen(nid,pid){const n=NT.find(x=>x.id===nid);if(!n)return;phCur={nid,pid};phArm=false;$('#phvd').textContent='Supprimer la photo';
  const p=(n.ph||[]).find(x=>x.id===pid);$('#phvc').textContent=`Logement ${n.log}${p&&p.t?' · '+new Date(p.t).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'}):''}`;
