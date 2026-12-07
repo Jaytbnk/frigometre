@@ -1157,7 +1157,7 @@ function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:Str
  if(Array.isArray(x.ph))o.ph=x.ph.filter(p=>p&&/^[\w-]{4,40}$/.test(p.id)).slice(0,30).map(p=>({id:String(p.id),t:+p.t||0}));
  else if(x.idate||pr){const d=String(x.idate||(pr&&pr.date)||'?');STEPS.forEach(([k])=>o.ins[k]=d)}
  if(x.d)o.n=(o.n?o.n+'\n':'')+'Durée : '+x.d;return o}
-const SERVEUR='';
+const SERVEUR='https://script.google.com/macros/s/AKfycbxTaJLDnez92z-zCJeBjN-vlwNRIxtuMOK7tXCAXmFkmDfuyKtUyTgRRCiZAgwD_zRbIg/exec';
 const GURL=/^https:\/\/script\.google(usercontent)?\.com\//;
 const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const KS=t=>t?':'+t.code:'';
