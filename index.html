@@ -467,9 +467,22 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 .fchips button b{margin-left:6px;font-size:12.5px;padding:1px 7px;border-radius:999px;background:var(--line)}
 .fchips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .fchips button[aria-pressed=true] b{background:rgba(255,255,255,.2)}
-.ck4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.ck{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);text-align:left;font-weight:600;font-size:14.5px;line-height:1.15}
-.ck .bx{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center;color:#fff;font-size:15px}
+.ck4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.ck{font-size:13.5px!important}.ck small{font-size:11.5px!important;margin-top:0!important}
+.trow{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 12px;margin-top:6px;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--vio);background:var(--card);text-align:left;color:inherit}
+.trow.s1{border-left-color:var(--cu)}.trow.s2{border-left-color:var(--lo)}.trow.s3{border-left-color:var(--ok)}.trow.s4{border-left-color:#0b6b3a}.trow.bad{border-left-color:var(--hi)}
+.trow>b{font:700 22px/1 "Barlow Condensed",sans-serif;min-width:48px}
+.trow .tsub{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .spill{margin-left:0;font-size:12px;padding:3px 8px}
+.dots{display:flex;gap:3px;flex:none}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--vio)}
+.tcard .th{cursor:pointer}
+.ngrp{width:100%;border:0;background:none;padding:0;text-align:left;color:inherit;cursor:pointer}
+.ngrp .chev{margin-left:auto;font-size:14px;color:var(--mute);transition:transform .15s}
+.ngrp[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.sp5{background:color-mix(in srgb,#0b6b3a 16%,transparent);color:#0b6b3a}
+@media (prefers-color-scheme:dark){.sp5{color:#5fd39a}}
+.ck{display:flex;align-items:center;gap:8px;min-height:42px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);text-align:left;font-weight:600;font-size:14.5px;line-height:1.15}
+.ck .bx{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--mute);display:grid;place-items:center;color:#fff;font-size:15px}
 .ck small{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:2px}
 .ck.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
 .ck.on .bx{background:var(--ok);border-color:var(--ok)}
@@ -1131,6 +1144,7 @@ const LOCS={balcon:'Balcon',toit:'Toit',ssol:'Sous-sol',autre:'Autre'};
 const cleanPr=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')}:null;
 const cleanChk=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||''),v:String(x.v||''),n:String(x.n||''),r:x.r==='ok'||x.r==='bad'?x.r:''}:null;
 function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:String(x.pj||''),log:String(x.log??''),n:String(x.n||''),loc:LOCS[x.loc]?x.loc:'',locd:String(x.locd||''),ins:{}};
+ if(x.mm)o.mm=String(x.mm);
  let pr=cleanPr(x.pr);if(!pr&&(x.p||x.date||x.ta))pr={date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')};if(pr)o.pr=pr;
  let c=cleanChk(x.chk);if(!c&&(x.r||x.v))c=cleanChk({v:x.v,r:x.r});if(c)o.chk=c;
  if(x.ins&&typeof x.ins==='object')STEPS.concat(OPT).forEach(([k])=>{if(x.ins[k])o.ins[k]=String(x.ins[k])});
@@ -1296,33 +1310,38 @@ $('#nf').addEventListener('submit',e=>{e.preventDefault();const log=$('#n_log').
  ntSave();ntClose();ntRender();$('#nmsg').textContent=''});
 // rendu
 const installed=n=>STEPS.every(([k])=>n.ins&&n.ins[k]);
-const stage=n=>n.chk?3:n.pr?2:installed(n)?1:0;
+const stage=n=>n.chk?(n.mm&&n.chk.r!=='bad'?4:3):n.pr?2:installed(n)?1:0;
 const floorOf=l=>{const m=/^\s*(\d{3,4})\s*[a-z]?\s*$/i.exec(l||'');if(!m)return'';const f=Math.floor(+m[1]/100);return f<1?'':f===1?'1er étage':`${f}e étage`};
 const fdo=v=>v==='?'?'fait':fd(v);
 function card(n){
  const c=n.chk,pr=n.pr,sg=stage(n),done=STEPS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
- const pill=sg===0?`<span class="spill sp0">Installation ${done}/4</span>`:sg===1?'<span class="spill sp1">Prêt au test</span>':sg===2?'<span class="spill sp2">Sous pression</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':'<span class="spill sp3">Vérifié</span>';
+ const pill=sg===0?`<span class="spill sp0">Non complété ${done}/4</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':'<span class="spill sp3">Prêt pour la mise en marche</span>';
+ if(st.nx!==n.id){const sub=[floorOf(n.log).replace(' étage',''),n.loc?LOCS[n.loc]:'',st.pj===''?pjName(n.pj):'',n.ph&&n.ph.length?n.ph.length+' photo'+(n.ph.length>1?'s':''):''].filter(Boolean).join(' · ');
+  return `<button type="button" class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}" data-x="${n.id}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}</span>${sg===0?`<span class="dots">${STEPS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:pill}</button>`}
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
- let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}" data-card="${n.id}"><div class="th"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>`;
+ let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>`;
  h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}</div>`;
  if(n.lg){const oz=addOz(n.lg.L,n.lg.pre,n.lg.r);h+=`<div class="cloc">Lignes : <b>${esc(n.lg.L)} pi</b> (${esc(n.lg.d)}") · charge add. : <b style="color:var(--cu)">${isFinite(oz)?ozTxt(oz):'à calculer'}</b></div>`}
  h+=`<div class="ck4">${STEPS.concat(OPT.filter(([k])=>st.xopt.includes(k)||n.ins[k])).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}</small>`:''}</span></button>`).join('')}</div>`;
  if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
- if(!pr){h+=sg===1?`<div class="ready">● Prêt au test de pression</div>`:`<div style="color:var(--mute);font-size:14.5px">Test de pression : quand les 4 étapes sont faites.</div>`}
+ if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">Test de pression : quand les 4 étapes sont faites.</div>`}
  else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}</div></div>`;
   h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
-   :`<div class="step s2"><i>V</i><div class="wait">À vérifier${since(pr.date)}</div></div>`;h+='</div>'}
+   :`<div class="step s2"><i>V</i><div class="wait">À vérifier${since(pr.date)}</div></div>`;
+  if(c&&c.r!=='bad')h+=n.mm?`<div class="step s2"><i style="background:#0b6b3a">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}</div></div>`:`<div class="step s2"><i style="background:#0b6b3a">M</i><div class="wait">Prêt pour la mise en marche</div></div>`;
+  h+='</div>'}
  h+='</div>';
  if(n.n)h+=`<div class="sub" style="margin-top:8px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.n)}</div>`;
  const act=ntAct&&ntAct.id===n.id?ntAct.kind:null,t=today();
  if(act==='pr')h+=`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${t}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C"></div><div class="full rbtns"><button class="btn" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">Enregistrer la mise sous pression</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(act==='chk')h+=`<div class="vform"><div><label class="lab" for="c_date">Date de vérification</label><input class="nin" id="c_date" type="date" value="${c&&c.date?esc(c.date):t}"></div><div><label class="lab" for="c_p">Pression lue (psig)</label><input class="nin" id="c_p" inputmode="decimal" value="${c?esc(c.p):''}" placeholder="—"></div><div class="full vdiff" id="c_diff"></div><div><label class="lab" for="c_v">Vide final (optionnel)</label><input class="nin" id="c_v" inputmode="decimal" value="${c?esc(c.v):''}" placeholder="microns"></div><div><label class="lab" for="c_n">Note (optionnel)</label><input class="nin" id="c_n" value="${c?esc(c.n):''}"></div><div class="full rbtns"><button class="btn okb" type="button" data-cr="ok">Tient la pression</button><button class="btn badb" type="button" data-cr="bad">Baisse / fuite</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(ntDel===n.id)h+=`<div class="tact"><span class="nconf">Supprimer ce logement ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button></div>`;
- else h+=`<div class="tact">${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3?`<button data-nc="${n.id}">Refaire la vérification</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label><button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button></div>`;
+ else h+=`<div class="tact">${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`<button class="pri" data-mm="${n.id}" style="background:#0b6b3a;border-color:#0b6b3a">Mise en marche faite</button><button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button data-nc="${n.id}">Refaire la vérification</button>`:sg===4?`<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label><button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button></div>`;
  return h+'</div>';
 }
-const FILT=[['','Tous'],['0','En installation'],['1','Prêts au test'],['2','Sous pression'],['3','Vérifiés']];
+const FILT=[['','Tous'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
+st.ngc=st.ngc||{g4:true};
 st.nf=st.nf??'';
 const byLog=(a,b)=>String(a.log).localeCompare(String(b.log),'fr',{numeric:true});
 function ntRender(){
@@ -1333,24 +1352,25 @@ function ntRender(){
  $('#nfilt').innerHTML=FILT.map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}">${l}<b>${v===''?inPj.length:inPj.filter(n=>stage(n)===+v).length}</b></button>`).join('');
  sumUI(inPj);
  const list=inPj.filter(n=>st.nf===''||stage(n)===+st.nf).sort(byLog);
- const grp=(t,a)=>a.length?`<div class="ngrp">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
+ const grp=(k,t,a)=>{if(!a.length)return'';const open=!st.ngc[k]||(q&&a.length<=30);return `<button type="button" class="ngrp" data-gk="${k}" aria-expanded="${open}">${t} <span class="cnt">${a.length}</span><span class="chev">▾</span></button>${open?a.map(card).join(''):''}`};
+ if(q&&list.length===1)st.nx=list[0].id;
  $('#nlist').innerHTML=!list.length?`<div class="nempty">${NT.length?'Aucun logement ici.':'Aucun logement pour l\'instant. Commence par « Ajouter un logement ».'}</div>`:
-  st.nf!==''?list.map(card).join(''):grp('Prêts au test de pression',list.filter(n=>stage(n)===1))+grp('Sous pression, à vérifier',list.filter(n=>stage(n)===2))+grp('En installation',list.filter(n=>stage(n)===0))+grp('Vérifiés',list.filter(n=>stage(n)===3));
+  st.nf!==''?list.map(card).join(''):grp('g1','Prêts à mettre en pression',list.filter(n=>stage(n)===1))+grp('g2','Sous pression, à vérifier',list.filter(n=>stage(n)===2))+grp('g3','Pression vérifiée, prêts pour la mise en marche',list.filter(n=>stage(n)===3))+grp('g0','Non complétés',list.filter(n=>stage(n)===0))+grp('g4','Mise en marche faite',list.filter(n=>stage(n)===4));
  phFill();
  if(ntAct&&ntAct.kind==='chk'){const n=NT.find(x=>x.id===ntAct.id),upd=()=>{const p0=num(n&&n.pr&&n.pr.p),p1=num($('#c_p').value),d=p1-p0;$('#c_diff').innerHTML=isFinite(d)?`Écart depuis la mise sous pression : <span style="color:${d<0?'var(--hi)':'var(--ok)'}">${d>0?'+':''}${String(Math.round(d*10)/10).replace('.',',')} psig</span>`:''};const el=$('#c_p');if(el){el.addEventListener('input',upd);upd()}}
 }
 // résumé (par étage ou par projet)
-const SCOL=['var(--vio)','var(--cu)','var(--lo)','var(--ok)'];
+const SCOL=['var(--vio)','var(--cu)','var(--lo)','var(--ok)','#0b6b3a'];
 function sumUI(list){
  const by=new Map(),multi=st.pj===''&&PJ.length>0;
  list.forEach(n=>{const k=multi?(pjName(n.pj)||'Sans projet'):(floorOf(n.log)||'Autres');if(!by.has(k))by.set(k,[]);by.get(k).push(n)});
  const keys=[...by.keys()].sort((a,b)=>a==='Autres'||a==='Sans projet'?1:b==='Autres'||b==='Sans projet'?-1:a.localeCompare(b,'fr',{numeric:true}));
- const row=(k,a)=>{const c=[0,1,2,3].map(i=>a.filter(n=>stage(n)===i).length),lk=a.filter(n=>n.chk&&n.chk.r==='bad').length;
-  const t=[[c[0],'en installation'],[c[1],'prêt'+(c[1]>1?'s':'')+' au test'],[c[2],'sous pression'],[c[3]-lk,'vérifié'+(c[3]-lk>1?'s':'')],[lk,'fuite'+(lk>1?'s':'')]].filter(x=>x[0]).map(x=>x[0]+' '+x[1]).join(' · ');
-  return `<div class="srow"><span class="sl">${esc(k.replace(' étage',''))}</span><div class="sbar">${c.map((x,i)=>x?`<i style="width:${x/a.length*100}%;background:${SCOL[i]}"></i>`:'').join('')}</div><span class="stx">${a.length} logement${a.length>1?'s':''} · ${t}</span></div>`};
+ const row=(k,a)=>{const c=[0,1,2,3,4].map(i=>a.filter(n=>stage(n)===i).length),lk=a.filter(n=>stage(n)===3&&n.chk.r==='bad').length;
+  const t=[[c[0],'non compl.'],[c[1],'prêt'+(c[1]>1?'s':'')+' pression'],[c[2],'sous pr.'],[c[3]-lk,'vérifié'+(c[3]-lk>1?'s':'')],[lk,'fuite'+(lk>1?'s':'')],[c[4],'en marche']].filter(x=>x[0]).map(x=>x[0]+' '+x[1]).join(' · ');
+  return `<div class="srow"><span class="sl">${esc(k.replace(' étage',''))}</span><div class="sbar">${c.map((x,i)=>x?`<i style="width:${x/a.length*100}%;background:${SCOL[i]}"></i>`:'').join('')}</div><span class="stx">${a.length} log. · ${t}</span></div>`};
  $('#nsumc').innerHTML=list.length?keys.map(k=>row(k,by.get(k))).join(''):'<p class="tnote" style="margin:0">Aucun logement.</p>';
- const ready=list.filter(n=>stage(n)===1).length,todo=list.filter(n=>stage(n)===2).length;
- $('#nsumt').textContent=`Résumé · ${list.length} logement${list.length>1?'s':''}${ready?` · ${ready} prêt${ready>1?'s':''} au test`:''}${todo?` · ${todo} à vérifier`:''}`;
+ const ready=list.filter(n=>stage(n)===1).length,todo=list.filter(n=>stage(n)===2).length,mm=list.filter(n=>stage(n)===4).length;
+ $('#nsumt').textContent=`Résumé · ${list.length} logement${list.length>1?'s':''}${ready?` · ${ready} prêt${ready>1?'s':''}`:''}${todo?` · ${todo} à vérifier`:''}`;
  $('#nopt').innerHTML='Cases en plus :'+OPT.map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${st.xopt.includes(k)}">${l}</button>`).join('');
 }
 $('#nopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.o;st.xopt=st.xopt.includes(k)?st.xopt.filter(x=>x!==k):[...st.xopt,k];save();ntRender()});
@@ -1394,8 +1414,11 @@ $('#phvd').addEventListener('click',async()=>{if(!phCur)return;if(!phArm){phArm=
  $('#phv').hidden=true;phCur=null});
 $('#nfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.nf=b.dataset.f;save();ntRender()});
 $('#nsearch').addEventListener('input',ntRender);
-$('#nlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+$('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-x]');if(!b)return;
+ if(b.dataset.gk){st.ngc[b.dataset.gk]=b.getAttribute('aria-expanded')==='true';save();ntRender();return}
  if(b.dataset.pv){phOpen(b.dataset.pv,b.dataset.pid);return}
+ if(b.dataset.x){st.nx=st.nx===b.dataset.x?null:b.dataset.x;ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm)n.mm=today();else delete n.mm;n.u=now();ntSave();ntRender();return}
  if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else n.ins[k]=today();n.u=now();ntSave();ntRender();return}
  if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));window.scrollTo({top:0,behavior:'smooth'})}
  else if(b.dataset.np){ntAct={id:b.dataset.np,kind:'pr'};ntDel=null;ntRender();const el=$('#a_p');if(el)el.focus()}

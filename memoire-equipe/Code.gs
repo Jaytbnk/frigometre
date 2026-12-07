@@ -187,7 +187,7 @@ function feuille(ss, nom, entetes) {
   return f;
 }
 
-const ENT_LOG = ['Projet', 'Logement', 'Étage', 'Condenseur (emplacement)', 'Condenseur posé', 'Tête posée', 'Lignes faites', 'Flares faits', 'Drain', 'Électricité', 'Lignes (pi)', 'Charge add. (oz)', 'Photos', 'Statut', 'Mis sous pression', 'Pression (psig)', 'Vérifié', 'Pression lue (psig)', 'Résultat', 'Vide (microns)', 'Notes', '_id', '_json'];
+const ENT_LOG = ['Projet', 'Logement', 'Étage', 'Condenseur (emplacement)', 'Condenseur posé', 'Tête posée', 'Lignes faites', 'Flares faits', 'Drain', 'Électricité', 'Lignes (pi)', 'Charge add. (oz)', 'Photos', 'Statut', 'Mis sous pression', 'Pression (psig)', 'Vérifié', 'Pression lue (psig)', 'Résultat', 'Mise en marche', 'Vide (microns)', 'Notes', '_id', '_json'];
 const ENT_PJ = ['Nom', '_id', '_json'];
 const ENT_DEL = ['_id', '_u'];
 
@@ -225,13 +225,13 @@ function ecrire(ss, d) {
     const lg = n.lg, num = function (x) { return parseFloat(String(x == null ? '' : x).replace(',', '.')); };
     const oz = lg ? Math.max(0, num(lg.L) - num(lg.pre)) * num(lg.r) : NaN, charge = isFinite(oz) ? Math.round(oz * 10) / 10 : '';
     const fait = ['cond', 'tete', 'lig', 'fl'].filter(function (k) { return ins[k]; }).length;
-    const statut = n.chk ? (c.r === 'bad' ? 'Fuite' : 'Vérifié') : n.pr ? 'Sous pression' : fait === 4 ? 'Prêt au test de pression' : 'Installation ' + fait + '/4';
+    const statut = n.chk ? (c.r === 'bad' ? 'Fuite' : n.mm ? 'Mise en marche faite' : 'Pression vérifiée') : n.pr ? 'Sous pression' : fait === 4 ? 'Prêt à mettre en pression' : 'Non complété ' + fait + '/4';
     return [
       txt(nomPj[n.pj] || ''), txt(n.log), et ? (et === 1 ? '1er' : et + 'e') : '',
       txt((LOC[n.loc] || '') + (n.locd ? ' · ' + n.locd : '')),
       txt(ins.cond), txt(ins.tete), txt(ins.lig), txt(ins.fl), txt(ins.dr), txt(ins.el),
       lg ? txt(lg.L) : '', charge, (n.ph || []).length || '', statut, txt(pr.date), txt(pr.p),
-      txt(c.date), txt(c.p), c.r === 'ok' ? 'Tient la pression' : c.r === 'bad' ? 'Baisse / fuite' : '',
+      txt(c.date), txt(c.p), c.r === 'ok' ? 'Tient la pression' : c.r === 'bad' ? 'Baisse / fuite' : '', txt(n.mm),
       txt(c.v), txt(n.n), txt(n.id), JSON.stringify(n)
     ];
   });
