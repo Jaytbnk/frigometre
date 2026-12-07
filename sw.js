@@ -28,7 +28,8 @@ self.addEventListener('fetch', e => {
 // Page : réseau d'abord (3,5 s max), sinon la copie du téléphone.
 async function page(e) {
   const c = await caches.open(CACHE);
-  const net = fetch(e.request).then(res => {
+  // no-cache : on redemande toujours au serveur s'il y a une nouvelle version (pas de vieille copie du navigateur)
+  const net = fetch(e.request.url, { cache: 'no-cache' }).then(res => {
     if (res && res.ok) c.put('./index.html', res.clone());
     return res;
   });
