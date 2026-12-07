@@ -102,10 +102,8 @@ nav{display:flex;gap:4px}
    <div class="u" id="uP" aria-label="Unité de pression"><button data-v="psi">psig</button><button data-v="kpa">kPa</button><button data-v="bar">bar</button></div>
   </div>
   <nav role="tablist">
-   <button class="tab" role="tab" data-g="diag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M9 3h6"/></svg>Diagnostic</button>
-   <button class="tab" role="tab" data-g="inst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg>Installation</button>
-   <button class="tab" role="tab" data-g="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M6 17c5 0 9-4 12-12"/></svg>Outils</button>
-   <button class="tab" role="tab" data-g="nts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg>Notes</button>
+   <button class="tab" role="tab" data-g="nts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Chantier</button>
+   <button class="tab" role="tab" data-g="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18"/></svg>Outils</button>
   </nav>
  </div>
 </header>
@@ -156,13 +154,14 @@ main.wrap{padding-top:22px;padding-bottom:44px}
 .note{font-size:14px;color:var(--mute);margin:20px 0 0;max-width:72ch}
 </style>
 <style>
+.tbar{display:flex;align-items:center;gap:12px;margin:0 0 12px}.tbar[hidden]{display:none}.tbar .back{padding:0}.tbar b{font:700 24px "Barlow Condensed",sans-serif}
 .subnav{display:flex;gap:6px;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
 .subnav[hidden]{display:none}
 .subnav button{flex:1 1 0;min-height:42px;border:0;border-radius:10px;background:transparent;font:700 17px "Barlow Condensed",sans-serif;color:var(--mute)}
 .subnav button[aria-pressed=true]{background:var(--cu);color:#fff}
 </style>
 <main class="wrap">
- <div class="subnav" id="subnav" role="tablist"></div>
+ <div class="tbar" id="subnav" hidden></div>
  <section class="pane" id="p-sh">
   <style>
   .sevbox{margin:0 0 16px!important}.sev{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
@@ -395,13 +394,51 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 .nwarn{font-size:13.5px;color:var(--mute);margin:10px 0 0}
 .nconf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--hi)}
 </style>
+ <section class="pane" id="p-tools" hidden>
+  <div class="tiles">
+   <button class="tile" data-go="sh"><span class="ic" style="--k:var(--lo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M9 3h6"/></svg></span><span><b>Manifold</b><span class="d">Surchauffe et sous-refroidissement</span></span></button>
+   <button class="tile" data-go="td"><span class="ic" style="--k:var(--hi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14V5a2 2 0 1 1 4 0v9a3.5 3.5 0 1 1-4 0zM15 7h6M15 11h4M15 15h6"/></svg></span><span><b>TD</b><span class="d">Δt air, TD évaporateur et condenseur</span></span></button>
+   <button class="tile" data-go="vac"><span class="ic" style="--k:var(--vio)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M5 12H3M21 12h-2"/><circle cx="12" cy="12" r="5"/></svg></span><span><b>Vide</b><span class="d">Test de remontée et specs des fabricants</span></span></button>
+   <button class="tile" data-go="tq"><span class="ic" style="--k:var(--ok)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg></span><span><b>Flares</b><span class="d">Couple de serrage par diamètre</span></span></button>
+   <button class="tile" data-go="pt"><span class="ic" style="--k:var(--cu)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M6 17c5 0 9-4 12-12"/></svg></span><span><b>Table P-T</b><span class="d">Pression ↔ température, 21 réfrigérants</span></span></button>
+   <button class="tile" data-go="hr"><span class="ic" style="--k:#0a7f8f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><span><b>Humidité</b><span class="d">Zone typique et point de rosée</span></span></button>
+   <button class="tile" data-go="th"><span class="ic" style="--k:var(--hi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="11" r="4"/><path d="M8 18h8"/></svg></span><span><b>Thermostat</b><span class="d">Couleurs des fils et relais</span></span></button>
+   <button class="tile" data-go="cv"><span class="ic" style="--k:var(--lo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span><span><b>Unités</b><span class="d">Températures, pressions, puissance…</span></span></button>
+  </div>
+ </section>
  <section class="pane" id="p-nt" hidden>
   <style>
   .ntop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .ntop select{flex:1 1 200px}
   .ngrp{margin:20px 0 8px;font:700 19px "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}
   .ngrp .cnt{font:700 13px Barlow,sans-serif;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--ink)}
-  .tcard{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);border-left:6px solid var(--cu);margin-bottom:10px}
+  .fchips{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14.5px;white-space:nowrap}
+.fchips button b{margin-left:6px;font-size:12.5px;padding:1px 7px;border-radius:999px;background:var(--line)}
+.fchips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fchips button[aria-pressed=true] b{background:rgba(255,255,255,.2)}
+.ck4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ck{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);text-align:left;font-weight:600;font-size:14.5px;line-height:1.15}
+.ck .bx{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center;color:#fff;font-size:15px}
+.ck small{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:2px}
+.ck.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.ck.on .bx{background:var(--ok);border-color:var(--ok)}
+.th{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px}
+.th h3{margin:0;font:700 30px/1 "Barlow Condensed",sans-serif}
+.flo{font-size:14px;color:var(--mute);font-weight:600}
+.spill{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.sp0{background:color-mix(in srgb,var(--vio) 14%,transparent);color:var(--vio)}
+.sp1{background:color-mix(in srgb,var(--cu) 16%,transparent);color:var(--cu)}
+.sp2{background:color-mix(in srgb,var(--lo) 14%,transparent);color:var(--lo)}
+.sp3{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.sp4{background:color-mix(in srgb,var(--hi) 14%,transparent);color:var(--hi)}
+.cloc{margin-top:6px;font-size:15px}
+.cloc b{font-weight:700}
+.ptst{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.ready{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--cu);font-size:15px}
+.tcard.s0{border-left-color:var(--vio)}.tcard.s1{border-left-color:var(--cu)}.tcard.s2{border-left-color:var(--lo)}
+.tcard{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);border-left:6px solid var(--cu);margin-bottom:10px}
   .tcard.ok{border-left-color:var(--ok)}.tcard.bad{border-left-color:var(--hi)}
   .tcard h3{margin:0;font:700 23px "Barlow Condensed",sans-serif;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
   .steps{display:grid;gap:6px;margin-top:8px}
@@ -434,18 +471,15 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
     <div class="ghead"><h2 id="ntt">Ajouter un logement</h2></div>
     <form class="nform" id="nf" autocomplete="off">
      <div class="full"><label class="lab" for="n_pj">Projet</label><select class="nin" id="n_pj"></select></div>
-     <div><label class="lab" for="n_log">N° de logement *</label><input class="nin" id="n_log" required placeholder="ex. 204"><div id="ndup" hidden style="margin-top:6px;font-size:14px;font-weight:600;color:var(--hi)"><span id="nduptxt"></span> <button type="button" id="ndupopen" style="border:0;background:none;color:var(--vio);font-weight:700;padding:4px 0;text-decoration:underline">Voir ce logement</button></div></div>
-     <div><label class="lab" for="n_idate">Date d'installation</label><input class="nin" id="n_idate" type="date"></div>
-     <div class="full"><label class="lab" for="n_n">Notes</label><textarea class="nin" id="n_n" placeholder="Emplacement, fabricant, modèle, remarques…"></textarea></div>
-     <label class="full" style="display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer"><input type="checkbox" id="n_pron" style="width:22px;height:22px;accent-color:var(--lo)"> Déjà mis sous pression</label>
-     <div class="full nform" id="n_prf" hidden style="margin:0;padding:12px;border-radius:12px;background:var(--soft)">
-      <div><label class="lab" for="n_date">Date de mise sous pression</label><input class="nin" id="n_date" type="date"></div>
-      <div><label class="lab" for="n_p">Pression d'azote (psig)</label><input class="nin" id="n_p" inputmode="decimal" placeholder="ex. 400"></div>
-      <div class="full"><label class="lab" for="n_ta">Température ambiante (optionnel)</label><input class="nin" id="n_ta" placeholder="ex. 18 °C"></div>
-     </div>
+     <div class="full"><label class="lab" for="n_log">N° de logement *</label><input class="nin" id="n_log" required placeholder="ex. 401" inputmode="text"><div id="ndup" hidden style="margin-top:6px;font-size:14px;font-weight:600;color:var(--hi)"><span id="nduptxt"></span> <button type="button" id="ndupopen" style="border:0;background:none;color:var(--vio);font-weight:700;padding:4px 0;text-decoration:underline">Voir ce logement</button></div></div>
+     <div class="full"><span class="lab">Emplacement du condenseur</span><div class="seg" id="n_locs" style="margin:0"><button type="button" data-l="balcon">Balcon</button><button type="button" data-l="toit">Toit</button><button type="button" data-l="ssol">Sous-sol</button><button type="button" data-l="autre">Autre</button></div>
+      <input class="nin" id="n_locd" placeholder="Précision (optionnel) : section B, côté nord…" style="margin-top:8px"></div>
+     <div class="full"><span class="lab">Déjà fait</span><div class="ck4" id="n_done"></div></div>
+     <div class="full"><label class="lab" for="n_n">Notes</label><textarea class="nin" id="n_n" placeholder="Modèle, remarques…"></textarea></div>
      <div class="full nbtns"><button class="btn pri" type="submit" id="nsave">Enregistrer</button><button class="btn" type="button" id="ncancel">Annuler</button></div>
     </form>
    </div>
+   <div class="fchips" id="nfilt"></div>
    <p class="nwarn" id="nsync" style="margin:12px 2px 0;font-weight:600"></p>
    <input class="nin" id="nsearch" placeholder="Chercher un logement ou un mot…" style="margin-top:10px">
    <div id="nlist"></div>
@@ -602,9 +636,9 @@ const ATM=101.325;
 let st={ref:'R-410A',T:'F',P:'psi',tab:'sh'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('frigo2')||'{}'))}catch(e){}
 if(!D[st.ref])st.ref='R-410A';
-const GRP={diag:[['sh','Manifold'],['td','TD'],['hr','Humidité']],inst:[['vac','Vide'],['tq','Flares'],['th','Thermostat']],out:[['pt','Table P-T'],['cv','Unités']],nts:[['nt','Notes']]};
+const GRP={nts:[['nt','Chantier']],out:[['tools','Outils'],['sh','Manifold'],['td','TD'],['vac','Vide'],['tq','Flares'],['pt','Table P-T'],['hr','Humidité'],['th','Thermostat'],['cv','Unités']]};
 const grpOf=t=>Object.keys(GRP).find(k=>GRP[k].some(x=>x[0]===t))||'diag';
-st.gl=st.gl||{};if(!Object.values(GRP).flat().some(x=>x[0]===st.tab))st.tab='sh';
+st.gl=st.gl||{};st.tab='nt';
 const save=()=>{try{localStorage.setItem('frigo2',JSON.stringify(st))}catch(e){}};
 const num=v=>{v=String(v).trim().replace(',','.');return v===''||isNaN(+v)?NaN:+v};
 const fmt=(x,d)=>isFinite(x)?x.toFixed(d).replace('.',','):'–';
@@ -1010,12 +1044,16 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMont
 const daysSince=ds=>{if(!ds)return null;const[y,m,d]=ds.split('-').map(Number);const a=new Date(y,m-1,d),n=new Date();n.setHours(0,0,0,0);return Math.round((n-a)/864e5)};
 const fd=ds=>{if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})};
 const since=ds=>{const d=daysSince(ds);return d==null||d<0?'':d===0?' · aujourd\'hui':` · depuis ${d} jour${d>1?'s':''}`};
-const F=['log','idate','n'];
+const F=['log','n','locd'];
+const STEPS=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Lignes faites'],['fl','Flares faits']];
+const LOCS={balcon:'Balcon',toit:'Toit',ssol:'Sous-sol',autre:'Autre'};
 const cleanPr=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')}:null;
 const cleanChk=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||''),v:String(x.v||''),n:String(x.n||''),r:x.r==='ok'||x.r==='bad'?x.r:''}:null;
-function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:String(x.pj||''),log:String(x.log??''),idate:String(x.idate||''),n:String(x.n||'')};
+function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:String(x.pj||''),log:String(x.log??''),n:String(x.n||''),loc:LOCS[x.loc]?x.loc:'',locd:String(x.locd||''),ins:{}};
  let pr=cleanPr(x.pr);if(!pr&&(x.p||x.date||x.ta))pr={date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')};if(pr)o.pr=pr;
  let c=cleanChk(x.chk);if(!c&&(x.r||x.v))c=cleanChk({v:x.v,r:x.r});if(c)o.chk=c;
+ if(x.ins&&typeof x.ins==='object')STEPS.forEach(([k])=>{if(x.ins[k])o.ins[k]=String(x.ins[k])});
+ else if(x.idate||pr){const d=String(x.idate||(pr&&pr.date)||'?');STEPS.forEach(([k])=>o.ins[k]=d)}
  if(x.d)o.n=(o.n?o.n+'\n':'')+'Durée : '+x.d;return o}
 let NT=[];try{NT=JSON.parse(localStorage.getItem('frigoNotes')||'[]');if(!Array.isArray(NT))NT=[]}catch(e){NT=[]}
 NT=NT.filter(x=>x&&x.id).map(x=>cleanNote(x));
@@ -1096,10 +1134,12 @@ $('#npjdel').addEventListener('click',()=>{const k=NT.filter(n=>n.pj===st.pj).le
 $('#npjnot').addEventListener('click',()=>{$('#npjc').hidden=true});
 $('#npjyes').addEventListener('click',()=>{const id=st.pj;PJ=PJ.filter(p=>p.id!==id);markDel(id);NT.forEach(n=>{if(n.pj===id){n.pj='';n.u=now()}});ntSave();st.pj='';save();$('#npjc').hidden=true;ntRender()});
 // formulaire « Ajouter / Modifier un logement »
-const prToggle=()=>{$('#n_prf').hidden=!$('#n_pron').checked;if($('#n_pron').checked&&!$('#n_date').value)$('#n_date').value=today()};
-$('#n_pron').addEventListener('change',prToggle);
-function ntOpen(n){ntEdit=n?n.id:null;$('#n_log').value=n?n.log:'';$('#n_idate').value=n?n.idate:today();$('#n_n').value=n?n.n:'';
- $('#n_pron').checked=!!(n&&n.pr);$('#n_date').value=n&&n.pr?n.pr.date:'';$('#n_p').value=n&&n.pr?n.pr.p:'';$('#n_ta').value=n&&n.pr?n.pr.ta:'';prToggle();
+let fLoc='',fIns={};
+function formUI(){$$('#n_locs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===fLoc));
+ $('#n_done').innerHTML=STEPS.map(([k,l])=>`<button type="button" class="ck${fIns[k]?' on':''}" data-fk="${k}"><span class="bx">${fIns[k]?'✓':''}</span><span>${l}</span></button>`).join('')}
+$('#n_locs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fLoc=fLoc===b.dataset.l?'':b.dataset.l;formUI()});
+$('#n_done').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.fk;if(fIns[k])delete fIns[k];else fIns[k]=today();formUI()});
+function ntOpen(n){ntEdit=n?n.id:null;$('#n_log').value=n?n.log:'';$('#n_n').value=n?n.n:'';$('#n_locd').value=n?n.locd:'';fLoc=n?n.loc:'';fIns=n?{...n.ins}:{};formUI();
  pjUI();$('#n_pj').value=n?(pjName(n.pj)?n.pj:''):realPj();
  $('#ntt').textContent=n?`Modifier le logement ${n.log}`:'Ajouter un logement';$('#nsave').textContent=n?'Mettre à jour':'Enregistrer';$('#nformc').hidden=false;$('#nnew').hidden=true;ntDup();$('#n_log').focus()}
 function ntClose(){$('#nformc').hidden=true;$('#nnew').hidden=false;ntEdit=null;$('#ndup').hidden=true}
@@ -1111,47 +1151,57 @@ function ntDup(){const l=normLog($('#n_log').value),pj=pjName($('#n_pj').value)?
  $('#ndup').hidden=!d;if(d){$('#nduptxt').textContent=`Le logement ${d.log} existe déjà${pj?` dans « ${pjName(pj)} »`:' (sans projet)'}.`;$('#ndupopen').dataset.id=d.id}
  $('#nsave').disabled=!!d;$('#nsave').style.opacity=d?.5:1;return !!d}
 $('#n_log').addEventListener('input',ntDup);$('#n_pj').addEventListener('change',ntDup);
-$('#ndupopen').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;ntClose();$('#nsearch').value='';const n=NT.find(x=>x.id===id);if(n){st.pj=pjName(n.pj)?n.pj:'_none';save()}ntRender();const el=document.querySelector(`[data-card="${id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})});
+$('#ndupopen').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;ntClose();$('#nsearch').value='';st.nf='';const n=NT.find(x=>x.id===id);if(n){st.pj=pjName(n.pj)?n.pj:'_none';save()}ntRender();const el=document.querySelector(`[data-card="${id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})});
 $('#nf').addEventListener('submit',e=>{e.preventDefault();const log=$('#n_log').value.trim();if(!log){$('#n_log').focus();return}if(ntDup()){$('#n_log').focus();return}
- const o={log,idate:$('#n_idate').value,n:$('#n_n').value.trim(),pj:$('#n_pj').value,u:now()};
- const pr=$('#n_pron').checked?{date:$('#n_date').value,p:$('#n_p').value.trim(),ta:$('#n_ta').value.trim()}:null;
- if(ntEdit){const n=NT.find(x=>x.id===ntEdit);Object.assign(n,o);if(pr)n.pr=pr;else{delete n.pr;delete n.chk}}
- else{const n={...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:now()};if(pr)n.pr=pr;NT.push(n)}
+ const o={log,n:$('#n_n').value.trim(),pj:$('#n_pj').value,loc:fLoc,locd:$('#n_locd').value.trim(),ins:{...fIns},u:now()};
+ if(ntEdit){Object.assign(NT.find(x=>x.id===ntEdit),o)}
+ else NT.push({...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:now()});
  ntSave();ntClose();ntRender();$('#nmsg').textContent=''});
 // rendu
-const stage=n=>!n.pr?0:!n.chk?1:2;
+const installed=n=>STEPS.every(([k])=>n.ins&&n.ins[k]);
+const stage=n=>n.chk?3:n.pr?2:installed(n)?1:0;
+const floorOf=l=>{const m=/^\s*(\d{3,4})\s*[a-z]?\s*$/i.exec(l||'');if(!m)return'';const f=Math.floor(+m[1]/100);return f<1?'':f===1?'1er étage':`${f}e étage`};
+const fdo=v=>v==='?'?'fait':fd(v);
 function card(n){
- const c=n.chk,pr=n.pr,sg=stage(n),cls=c&&c.r?c.r:'',pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
+ const c=n.chk,pr=n.pr,sg=stage(n),done=STEPS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
+ const pill=sg===0?`<span class="spill sp0">Installation ${done}/4</span>`:sg===1?'<span class="spill sp1">Prêt au test</span>':sg===2?'<span class="spill sp2">Sous pression</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':'<span class="spill sp3">Vérifié</span>';
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
- let h=`<div class="tcard ${cls}" data-card="${n.id}"><h3>Logement ${esc(n.log)} ${pj}</h3><div class="steps">`;
- h+=`<div class="step s0"><i>1</i><div>Installé${n.idate?` le <b>${fd(n.idate)}</b>`:''}${n.n?`<div class="sub">${esc(n.n)}</div>`:''}</div></div>`;
- h+=pr?`<div class="step s1"><i>2</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}</div></div>`
-  :`<div class="step s1"><i>2</i><div class="wait">À mettre sous pression${since(n.idate)}</div></div>`;
- if(pr)h+=c?`<div class="step s2"><i>3</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
-  :`<div class="step s2"><i>3</i><div class="wait">À vérifier${since(pr.date)}</div></div>`;
+ let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}" data-card="${n.id}"><div class="th"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>`;
+ h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}</div>`;
+ h+=`<div class="ck4">${STEPS.map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}</small>`:''}</span></button>`).join('')}</div>`;
+ h+='<div class="ptst">';
+ if(!pr){h+=sg===1?`<div class="ready">● Prêt au test de pression</div>`:`<div style="color:var(--mute);font-size:14.5px">Test de pression : quand les 4 étapes sont faites.</div>`}
+ else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}</div></div>`;
+  h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
+   :`<div class="step s2"><i>V</i><div class="wait">À vérifier${since(pr.date)}</div></div>`;h+='</div>'}
  h+='</div>';
+ if(n.n)h+=`<div class="sub" style="margin-top:8px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.n)}</div>`;
  const act=ntAct&&ntAct.id===n.id?ntAct.kind:null,t=today();
- if(act==='pr')h+=`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${t}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C"></div><div class="full rbtns"><button class="btn pri" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">Enregistrer la mise sous pression</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
+ if(act==='pr')h+=`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${t}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C"></div><div class="full rbtns"><button class="btn" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">Enregistrer la mise sous pression</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(act==='chk')h+=`<div class="vform"><div><label class="lab" for="c_date">Date de vérification</label><input class="nin" id="c_date" type="date" value="${c&&c.date?esc(c.date):t}"></div><div><label class="lab" for="c_p">Pression lue (psig)</label><input class="nin" id="c_p" inputmode="decimal" value="${c?esc(c.p):''}" placeholder="—"></div><div class="full vdiff" id="c_diff"></div><div><label class="lab" for="c_v">Vide final (optionnel)</label><input class="nin" id="c_v" inputmode="decimal" value="${c?esc(c.v):''}" placeholder="microns"></div><div><label class="lab" for="c_n">Note (optionnel)</label><input class="nin" id="c_n" value="${c?esc(c.n):''}"></div><div class="full rbtns"><button class="btn okb" type="button" data-cr="ok">Tient la pression</button><button class="btn badb" type="button" data-cr="bad">Baisse / fuite</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(ntDel===n.id)h+=`<div class="tact"><span class="nconf">Supprimer ce logement ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button></div>`;
- else h+=`<div class="tact">${sg===0?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===1?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:`<button data-nc="${n.id}">Refaire la vérification</button>`}<button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button></div>`;
+ else h+=`<div class="tact">${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3?`<button data-nc="${n.id}">Refaire la vérification</button>`:''}<button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button></div>`;
  return h+'</div>';
 }
+const FILT=[['','Tous'],['0','En installation'],['1','Prêts au test'],['2','Sous pression'],['3','Vérifiés']];
+st.nf=st.nf??'';
+const byLog=(a,b)=>String(a.log).localeCompare(String(b.log),'fr',{numeric:true});
 function ntRender(){
  pjUI();
  const q=$('#nsearch').value.trim().toLowerCase();
- const hay=n=>[n.log,n.n,n.idate,pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
- const list=NT.filter(n=>st.pj===''||(st.pj==='_none'?!pjName(n.pj):n.pj===st.pj)).filter(n=>!q||hay(n).includes(q));
- const g0=list.filter(n=>stage(n)===0).sort((a,b)=>(a.idate||'').localeCompare(b.idate||'')),
-  g1=list.filter(n=>stage(n)===1).sort((a,b)=>(a.pr.date||'').localeCompare(b.pr.date||'')),
-  g2=list.filter(n=>stage(n)===2).sort((a,b)=>(b.chk.date||'').localeCompare(a.chk.date||'')||b.t-a.t);
+ const hay=n=>[n.log,n.n,n.locd,LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
+ const inPj=NT.filter(n=>st.pj===''||(st.pj==='_none'?!pjName(n.pj):n.pj===st.pj)).filter(n=>!q||hay(n).includes(q));
+ $('#nfilt').innerHTML=FILT.map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}">${l}<b>${v===''?inPj.length:inPj.filter(n=>stage(n)===+v).length}</b></button>`).join('');
+ const list=inPj.filter(n=>st.nf===''||stage(n)===+st.nf).sort(byLog);
  const grp=(t,a)=>a.length?`<div class="ngrp">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
- $('#nlist').innerHTML=!list.length?`<div class="nempty">${NT.length?'Aucun logement ne correspond.':'Aucun logement pour l\'instant. Commence par « Ajouter un logement ».'}</div>`:
-  grp('À mettre sous pression',g0)+grp('À vérifier',g1)+grp('Vérifiés',g2);
+ $('#nlist').innerHTML=!list.length?`<div class="nempty">${NT.length?'Aucun logement ici.':'Aucun logement pour l\'instant. Commence par « Ajouter un logement ».'}</div>`:
+  st.nf!==''?list.map(card).join(''):grp('Prêts au test de pression',list.filter(n=>stage(n)===1))+grp('Sous pression, à vérifier',list.filter(n=>stage(n)===2))+grp('En installation',list.filter(n=>stage(n)===0))+grp('Vérifiés',list.filter(n=>stage(n)===3));
  if(ntAct&&ntAct.kind==='chk'){const n=NT.find(x=>x.id===ntAct.id),upd=()=>{const p0=num(n&&n.pr&&n.pr.p),p1=num($('#c_p').value),d=p1-p0;$('#c_diff').innerHTML=isFinite(d)?`Écart depuis la mise sous pression : <span style="color:${d<0?'var(--hi)':'var(--ok)'}">${d>0?'+':''}${String(Math.round(d*10)/10).replace('.',',')} psig</span>`:''};const el=$('#c_p');if(el){el.addEventListener('input',upd);upd()}}
 }
+$('#nfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.nf=b.dataset.f;save();ntRender()});
 $('#nsearch').addEventListener('input',ntRender);
 $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else n.ins[k]=today();n.u=now();ntSave();ntRender();return}
  if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));window.scrollTo({top:0,behavior:'smooth'})}
  else if(b.dataset.np){ntAct={id:b.dataset.np,kind:'pr'};ntDel=null;ntRender();const el=$('#a_p');if(el)el.focus()}
  else if(b.dataset.nc){ntAct={id:b.dataset.nc,kind:'chk'};ntDel=null;ntRender();const el=$('#c_p');if(el)el.focus()}
@@ -1180,7 +1230,7 @@ function labels(){
  $$('#uP button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.P));
  $$('.chip').forEach(b=>b.setAttribute('aria-checked',b.dataset.r===st.ref));
  const g=grpOf(st.tab);st.gl[g]=st.tab;$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===g));
- const sn=$('#subnav'),items=GRP[g];sn.hidden=items.length<2;sn.innerHTML=items.map(([id,l])=>`<button data-go="${id}" aria-pressed="${id===st.tab}">${l}</button>`).join('');
+ const sn=$('#subnav');if(g==='out'&&st.tab!=='tools'){sn.hidden=false;sn.innerHTML=`<button class="back" data-go="tools"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Outils</button><b>${GRP.out.find(x=>x[0]===st.tab)[1]}</b>`}else{sn.hidden=true;sn.innerHTML=''}
  $$('.pane').forEach(p=>p.hidden=p.id!=='p-'+st.tab);
  const cv=!['sh','td','pt','hr'].includes(st.tab);$('#hctl').hidden=cv;$('#refBtn').hidden=st.tab==='hr';if(cv)closeSheets();
  $('#refLab').textContent=LBL(st.ref);$('#unitLab').textContent=tu()+' · '+PL[st.P];
@@ -1197,7 +1247,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.ref=b.dataset.r;closeSheets();all()}});
 $('#uT').addEventListener('click',e=>{const b=e.target.closest('button');if(b){reunit('T',b.dataset.v);all()}});
 $('#uP').addEventListener('click',e=>{const b=e.target.closest('button');if(b){reunit('P',b.dataset.v);all()}});
-$$('.tab').forEach(b=>b.addEventListener('click',()=>{st.tab=st.gl[b.dataset.g]||GRP[b.dataset.g][0][0];all();window.scrollTo(0,0)}));
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{st.tab=b.dataset.g==='out'?'tools':'nt';all();window.scrollTo(0,0)}));
 ['sp','st','lp','lt'].forEach(id=>$('#'+id).addEventListener('input',()=>{calcSH();tdCalc()}));
 ['qt','qp'].forEach(id=>$('#'+id).addEventListener('input',calcPT));
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const inp=$('#'+b.dataset.s),isP=['sp','lp','qp'].includes(b.dataset.s),stp=isP?PS[st.P]:1,v=num(inp.value);

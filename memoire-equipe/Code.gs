@@ -68,7 +68,7 @@ function feuille(nom, entetes) {
   return f;
 }
 
-const ENT_LOG = ['Projet', 'Logement', 'Installé', 'Mis sous pression', 'Pression (psig)', 'Vérifié', 'Pression lue (psig)', 'Résultat', 'Vide (microns)', 'Notes', '_id', '_json'];
+const ENT_LOG = ['Projet', 'Logement', 'Étage', 'Condenseur (emplacement)', 'Condenseur posé', 'Tête posée', 'Lignes faites', 'Flares faits', 'Statut', 'Mis sous pression', 'Pression (psig)', 'Vérifié', 'Pression lue (psig)', 'Résultat', 'Vide (microns)', 'Notes', '_id', '_json'];
 const ENT_PJ = ['Nom', '_id', '_json'];
 const ENT_DEL = ['_id', '_u'];
 
@@ -79,7 +79,7 @@ function lignes(f) {
 
 function lire() {
   const parse = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
-  const notes = lignes(feuille('Logements', ENT_LOG)).map(function (r) { return parse(r[11]); }).filter(Boolean);
+  const notes = lignes(feuille('Logements', ENT_LOG)).map(function (r) { return parse(r[r.length - 1]); }).filter(Boolean);
   const projects = lignes(feuille('Projets', ENT_PJ)).map(function (r) { return parse(r[2]); }).filter(Boolean);
   const del = lignes(feuille('Supprimés', ENT_DEL)).map(function (r) { return { id: String(r[0]), u: +r[1] || 0 }; });
   return { notes: notes, projects: projects, del: del };
@@ -100,9 +100,15 @@ function ecrire(d) {
   d.projects.forEach(function (p) { nomPj[p.id] = p.name; });
   const txt = function (v) { const t = v == null ? '' : String(v); return /^[=+\-@]/.test(t) ? "'" + t : t; };
   const logs = d.notes.map(function (n) {
-    const pr = n.pr || {}, c = n.chk || {};
+    const pr = n.pr || {}, c = n.chk || {}, ins = n.ins || {};
+    const LOC = { balcon: 'Balcon', toit: 'Toit', ssol: 'Sous-sol', autre: 'Autre' };
+    const m = /^\s*(\d{3,4})\s*[a-z]?\s*$/i.exec(n.log || ''), et = m ? Math.floor(+m[1] / 100) : 0;
+    const fait = ['cond', 'tete', 'lig', 'fl'].filter(function (k) { return ins[k]; }).length;
+    const statut = n.chk ? (c.r === 'bad' ? 'Fuite' : 'Vérifié') : n.pr ? 'Sous pression' : fait === 4 ? 'Prêt au test de pression' : 'Installation ' + fait + '/4';
     return [
-      txt(nomPj[n.pj] || ''), txt(n.log), txt(n.idate), txt(pr.date), txt(pr.p),
+      txt(nomPj[n.pj] || ''), txt(n.log), et ? (et === 1 ? '1er' : et + 'e') : '',
+      txt((LOC[n.loc] || '') + (n.locd ? ' · ' + n.locd : '')),
+      txt(ins.cond), txt(ins.tete), txt(ins.lig), txt(ins.fl), statut, txt(pr.date), txt(pr.p),
       txt(c.date), txt(c.p), c.r === 'ok' ? 'Tient la pression' : c.r === 'bad' ? 'Baisse / fuite' : '',
       txt(c.v), txt(n.n), txt(n.id), JSON.stringify(n)
     ];
