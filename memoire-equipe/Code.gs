@@ -13,7 +13,9 @@
  * 4. Recharge la feuille : un menu « FrigoMètre » apparaît.
  *
  * AJOUTER UNE COMPAGNIE : menu FrigoMètre > Ajouter une compagnie…
- *   Le script crée son code et son fichier. Donne le code seulement à cette compagnie.
+ *   Le script crée son code à 4 chiffres et son fichier. Donne le code seulement à cette compagnie.
+ *   Anti-devinette : 5 mauvais codes par heure (20 par jour) au maximum, puis blocage temporaire
+ *   des nouvelles connexions et courriel d'alerte. Les téléphones déjà connectés ne sont jamais bloqués.
  * RETIRER L'ACCÈS : onglet Compagnies, colonne « Actif » → Non.
  * NOUVEAU CODE (code divulgué) : menu FrigoMètre > Changer le code d'une compagnie…
  *
@@ -27,7 +29,7 @@
  */
 
 const LIEN_APP = 'https://jaytbnk.github.io/frigometre/';
-const ENT_CIE = ['Compagnie', 'Code', 'Actif', 'Fichier', 'Créée le', 'Dossier photos'];
+const ENT_CIE = ['Compagnie', 'Code', 'Actif', 'Fichier', 'Créée le', 'Dossier photos', 'Jeton (ne pas modifier)'];
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('FrigoMètre')
@@ -41,18 +43,28 @@ function onOpen() {
 
 function normCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 
+// Code à 4 chiffres, différent des autres compagnies.
 function nouveauCode() {
-  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  const octets = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid() + Date.now());
-  let c = '';
-  for (let i = 0; i < 12; i++) c += A[(octets[i] + 256) % A.length] + (i === 3 || i === 7 ? '-' : '');
-  return c;
+  const pris = feuilleCie().getDataRange().getValues().slice(1).map(function (r) { return normCode(r[1]); });
+  for (let k = 0; k < 200; k++) {
+    const o = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Date.now() + k);
+    const n = (((o[0] & 255) << 16 | (o[1] & 255) << 8 | (o[2] & 255)) % 9000) + 1000;
+    const c = String(n);
+    if (pris.indexOf(c) < 0) return c;
+  }
+  throw new Error('Plus de code libre');
+}
+
+// Jeton secret remis au téléphone après un code correct : les synchronisations suivantes
+// l'utilisent, donc le blocage anti-devinette n'empêche jamais l'équipe déjà connectée de travailler.
+function nouveauJeton() {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid() + Date.now())).replace(/=+$/, '');
 }
 
 function feuilleCie() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let f = ss.getSheetByName('Compagnies');
-  if (!f) { f = ss.insertSheet('Compagnies', 0); f.appendRow(ENT_CIE); f.setFrozenRows(1); f.getRange('B:B').setNumberFormat('@'); }
+  if (!f) { f = ss.insertSheet('Compagnies', 0); f.appendRow(ENT_CIE); f.setFrozenRows(1); f.getRange('B:B').setNumberFormat('@'); f.getRange('G:G').setNumberFormat('@'); }
   return f;
 }
 
@@ -64,7 +76,8 @@ function ajouterCompagnie() {
   if (!nom) return;
   const code = nouveauCode();
   const fichier = SpreadsheetApp.create('FrigoMètre — ' + nom);
-  feuilleCie().appendRow([nom, code, 'Oui', fichier.getUrl(), new Date()]);
+  const f = feuilleCie(); f.getRange('B:B').setNumberFormat('@');
+  f.appendRow([nom, code, 'Oui', fichier.getUrl(), new Date(), '', nouveauJeton()]);
   installerSauvegarde();
   ui.alert('Compagnie ajoutée : ' + nom,
     'Code : ' + code + '\n\nLien d\'invitation :\n' + LIEN_APP + '?code=' + code +
@@ -80,9 +93,10 @@ function changerCode() {
   for (let i = 1; i < v.length; i++) {
     if (String(v[i][0]).trim().toLowerCase() === nom) {
       const code = nouveauCode();
-      f.getRange(i + 1, 2).setValue(code);
+      f.getRange(i + 1, 2).setNumberFormat('@').setValue(code);
+      f.getRange(i + 1, 7).setValue(nouveauJeton());
       ui.alert('Nouveau code pour ' + v[i][0], code + '\n\n' + LIEN_APP + '?code=' + code +
-        '\n\nL\'ancien code ne fonctionne plus. Chaque employé doit entrer le nouveau.', ui.ButtonSet.OK);
+        '\n\nL\'ancien code ne fonctionne plus et les téléphones déjà connectés sont déconnectés. Chaque employé doit entrer le nouveau code.', ui.ButtonSet.OK);
       return;
     }
   }
@@ -134,18 +148,61 @@ function sauvegarde() {
   return n;
 }
 
-function trouverCie(code) {
-  const c = normCode(code);
-  if (c.length < 6) return null;
-  const v = feuilleCie().getDataRange().getValues();
-  for (let i = 1; i < v.length; i++) {
-    if (normCode(v[i][1]) === c) {
-      if (!/^(oui|o|yes|1|vrai|true)$/i.test(String(v[i][2]).trim())) return null;
-      const lien = String(v[i][3]).trim();
-      const m = /\/d\/([\w-]{20,})/.exec(lien);
-      return { nom: String(v[i][0]), rang: i + 1, dossier: String(v[i][5] || ''), ss: SpreadsheetApp.openById(m ? m[1] : lien) };
+// ---------- anti-devinette ----------
+// Au plus 5 codes erronés par heure et 20 par jour (toutes compagnies confondues).
+// Au-delà, les nouveaux codes sont refusés pour un moment et tu reçois un courriel.
+const MAX_HEURE = 5, MAX_JOUR = 20;
+function echecs() {
+  const p = PropertiesService.getScriptProperties();
+  let a = [];
+  try { a = JSON.parse(p.getProperty('echecs') || '[]'); } catch (e) {}
+  return a.filter(function (t) { return Date.now() - t < 864e5; });
+}
+function bloque() {
+  const a = echecs(), h = a.filter(function (t) { return Date.now() - t < 36e5; }).length;
+  return h >= MAX_HEURE || a.length >= MAX_JOUR;
+}
+function noterEchec() {
+  const p = PropertiesService.getScriptProperties(), a = echecs();
+  a.push(Date.now());
+  p.setProperty('echecs', JSON.stringify(a.slice(-100)));
+  if (bloque()) {
+    const dernier = +p.getProperty('alerte') || 0;
+    if (Date.now() - dernier > 864e5) {
+      p.setProperty('alerte', String(Date.now()));
+      try {
+        MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'FrigoMètre : trop de codes erronés',
+          'Plusieurs mauvais codes ont été essayés dans FrigoMètre. Les nouvelles connexions sont bloquées pour un moment ; ' +
+          'les téléphones déjà connectés continuent de fonctionner.\n\nSi ça se répète, quelqu\'un essaie peut-être de deviner un code : ' +
+          'change les codes (menu FrigoMètre > Changer le code d\'une compagnie…).');
+      } catch (e) {}
     }
   }
+}
+
+function ligneCie(v, i) {
+  if (!/^(oui|o|yes|1|vrai|true)$/i.test(String(v[i][2]).trim())) return null;
+  const lien = String(v[i][3]).trim();
+  const m = /\/d\/([\w-]{20,})/.exec(lien);
+  return { nom: String(v[i][0]), rang: i + 1, dossier: String(v[i][5] || ''), jeton: String(v[i][6] || ''), ss: SpreadsheetApp.openById(m ? m[1] : lien) };
+}
+
+function trouverCie(code, jeton) {
+  const f = feuilleCie(), v = f.getDataRange().getValues();
+  const j = String(jeton || '');
+  if (j.length >= 20) {
+    for (let i = 1; i < v.length; i++) if (String(v[i][6] || '') === j) return ligneCie(v, i);
+  }
+  const c = normCode(code);
+  if (c.length < 4) return null;
+  if (bloque()) return { bloque: true };
+  for (let i = 1; i < v.length; i++) {
+    if (normCode(v[i][1]) === c) {
+      if (!v[i][6]) { v[i][6] = nouveauJeton(); f.getRange(i + 1, 7).setValue(v[i][6]); }
+      return ligneCie(v, i);
+    }
+  }
+  noterEchec();
   return null;
 }
 
@@ -199,7 +256,11 @@ function sortie(obj) {
 }
 
 function traiter(corps) {
-  const cie = corps ? trouverCie(corps.code) : null;
+  const v0 = LockService.getScriptLock();
+  v0.waitLock(25000);
+  let cie;
+  try { cie = corps ? trouverCie(corps.code, corps.jeton) : null; } finally { v0.releaseLock(); }
+  if (cie && cie.bloque) return { ok: false, error: 'bloque' };
   if (!cie) return { ok: false, error: 'code' };
   if (corps.action) return photo(cie, corps);
   const verrou = LockService.getScriptLock();
@@ -208,7 +269,7 @@ function traiter(corps) {
     const actuel = lire(cie.ss);
     const fusion = corps.data ? fusionner(actuel, corps.data) : actuel;
     if (corps.data && signature(fusion) !== signature(actuel)) ecrire(cie.ss, fusion);
-    return { ok: true, nom: cie.nom, data: fusion };
+    return { ok: true, nom: cie.nom, jeton: cie.jeton, data: fusion };
   } finally {
     verrou.releaseLock();
   }

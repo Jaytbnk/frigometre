@@ -559,7 +559,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div class="phv" id="phv" hidden><p class="cap" id="phvc"></p><img id="phvi" alt="Photo du logement"><div class="bar"><button type="button" id="phvx">Fermer</button><button type="button" class="dz" id="phvd">Supprimer la photo</button></div></div>
    <details class="more box" id="teamd" style="margin-top:16px"><summary>Mémoire d'équipe</summary><div class="in">
     <div id="teamf"><p class="nwarn" style="margin-top:0">Entre le code de ta compagnie pour partager les projets et logements avec tes collègues. Chaque compagnie a sa propre mémoire, séparée des autres.</p>
-    <label class="lab" for="team_code" style="min-height:0">Code de compagnie</label><input class="nin" id="team_code" placeholder="ex. K7QM-3RTA-9XWE" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <label class="lab" for="team_code" style="min-height:0">Code de compagnie</label><input class="nin" id="team_code" placeholder="ex. 4827" inputmode="numeric" autocomplete="off" spellcheck="false" style="font-size:24px;letter-spacing:.2em;font-weight:700">
     <div id="teamurlw"><label class="lab" for="team_url" style="min-height:0;margin-top:10px">Adresse du serveur (https://script.google.com/…)</label><input class="nin" id="team_url" placeholder="https://script.google.com/macros/s/…/exec"></div>
     <div class="nbtns"><button class="btn pri" type="button" id="team_on">Rejoindre</button></div></div>
     <div id="teamc" hidden><p style="margin:0 0 6px;font-weight:600;color:var(--ok)" id="teamname">Connecté à la mémoire d'équipe.</p><p class="nwarn" style="margin-top:0">Tu vois maintenant les logements de ta compagnie. Tes notes personnelles reviennent quand tu quittes.</p>
@@ -1202,10 +1202,10 @@ function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=t
  const t=TEAM;
  teamP=(async()=>{let ok=false;
   const t0=now();
-  try{do{teamAgain=false;const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,data:{notes:NT,projects:PJ,del:DEL}})});const j=await r.json();
+  try{do{teamAgain=false;const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,jeton:t.jeton||'',data:{notes:NT,projects:PJ,del:DEL}})});const j=await r.json();
    if(TEAM!==t){ok=false;break}
-   if(!j||!j.ok){ok=false;if(j&&j.error==='code')teamDenied(t);else syncMsg('La mémoire d\'équipe a refusé la demande.',false);break}
-   if(j.nom&&t.nom!==j.nom){t.nom=String(j.nom);saveTeam();teamUI()}
+   if(!j||!j.ok){ok=false;if(j&&j.error==='code')teamDenied(t);else if(j&&j.error==='bloque'){if(!t.nom){setTeam(null);$('#teamd').open=true;$('#teammsg').textContent='Trop de codes essayés : réessaie dans une heure.'}else syncMsg('Serveur occupé, réessai plus tard.',false)}else syncMsg('La mémoire d\'équipe a refusé la demande.',false);break}
+   if((j.nom&&t.nom!==j.nom)||(j.jeton&&t.jeton!==j.jeton)){t.nom=String(j.nom||t.nom||'');if(j.jeton)t.jeton=String(j.jeton);saveTeam();teamUI()}
    if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg(`Synchronisé avec ${teamLabel(t)}`,true)}while(teamAgain);if(ok){try{const d=+localStorage.getItem('frigoDirty'+KS(t))||0;if(d<=t0)localStorage.removeItem('frigoDirty'+KS(t))}catch(e){}phPush();bakUI()}}
   catch(e){ok=false;bakUI();if(TEAM===t)syncMsg(inArtifact()?'La mémoire d\'équipe fonctionne seulement sur le site (jaytbnk.github.io/frigometre).':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false)}
   finally{teamP=null}
@@ -1393,7 +1393,7 @@ const phQset=a=>{try{localStorage.setItem('frigoPhUp'+KS(TEAM),JSON.stringify(a)
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
  const M=1280,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.72)}finally{URL.revokeObjectURL(url)}}
-async function teamCall(body){const t=TEAM;if(!t)return null;const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,...body})});return r.json()}
+async function teamCall(body){const t=TEAM;if(!t)return null;const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,jeton:t.jeton||'',...body})});return r.json()}
 let phBusy=false;
 async function phPush(){if(!TEAM||phBusy)return;phBusy=true;
  try{for(const id of phQ()){const v=await PDB.get(id);if(!v){phQset(phQ().filter(x=>x!==id));continue}
