@@ -827,6 +827,8 @@ details.teamd>summary b{font-weight:700;white-space:nowrap}
 .tdot{width:9px;height:9px;border-radius:50%;background:#4a6283;flex:none}
 .tdot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(62,220,140,.18)}
 .tsync{flex:1;min-width:0;font-size:13.5px;font-weight:500;color:var(--mute)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teamd.err .tdot{background:var(--st3);box-shadow:0 0 0 3px rgba(243,185,78,.2)}
+.teamd.err .tsync{white-space:normal;color:var(--st3)!important;font-weight:600}
 details.teamd>.in{padding:2px 14px 14px;border-top:1px solid var(--line)}
 details.teamd>.in>.tnote:first-child{margin-top:10px!important}
 /* sauvegarde + corbeille : petits boutons côte à côte */
@@ -1352,7 +1354,7 @@ function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=t
    if(j.cid&&t.cid!==j.cid){if(teamRekey(t,j.cid))teamAgain=true;ntRender()}
    if((j.nom&&t.nom!==j.nom)||(j.jeton&&t.jeton!==j.jeton)){t.nom=String(j.nom||t.nom||'');if(j.jeton)t.jeton=String(j.jeton);saveTeam();teamUI()}
    if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg('synchronisé',true)}while(teamAgain);if(ok){try{const d=+localStorage.getItem('frigoDirty'+KS(t))||0;if(d<=t0)localStorage.removeItem('frigoDirty'+KS(t))}catch(e){}phPush();bakUI()}}
-  catch(e){ok=false;bakUI();if(TEAM===t)syncMsg(inArtifact()?'La mémoire d\'équipe fonctionne seulement sur le site (jaytbnk.github.io/frigometre).':'hors ligne · envoi plus tard',false)}
+  catch(e){ok=false;bakUI();if(TEAM===t)syncMsg(inArtifact()?'Ici (app Claude), la mémoire d\'équipe ne peut pas joindre le serveur : ouvre jaytbnk.github.io/frigometre dans Safari.':'Pas de connexion au serveur : tes changements restent sur ce téléphone et partiront au retour du réseau.',false)}
   finally{teamP=null}
   return ok})();
  return teamP}
@@ -1389,7 +1391,7 @@ $('#team_inv').addEventListener('click',async()=>{if(!TEAM)return;
  const link='https://jaytbnk.github.io/frigometre/?'+(SERVEUR&&TEAM.url===SERVEUR?'code='+encodeURIComponent(TEAM.code):'equipe='+btoa(unescape(encodeURIComponent(JSON.stringify({url:TEAM.url,code:TEAM.code})))));
  try{await navigator.clipboard.writeText(link);$('#teammsg').textContent=`Lien copié. Envoie-le à tes collègues : il les connecte directement à l'équipe.`}catch(e){$('#teammsg').textContent=link}});
 let cloudRef=null,cloudBusy=false,cloudAgain=false;
-function syncMsg(t,ok){const el=$('#nsync');if(el){el.textContent=t;el.style.color=ok?'var(--ok)':'var(--mute)'}}
+function syncMsg(t,ok){const el=$('#nsync');if(el){el.textContent=t;el.style.color=ok?'var(--ok)':'var(--mute)'}const d=$('#teamd');if(d)d.classList.toggle('err',!!TEAM&&!ok)}
 async function cloudPush(){if(!cloudRef)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
  try{do{cloudAgain=false;if(TEAM)break;try{const sn=await cloudRef.get();if(!TEAM&&sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}}catch(e){}if(TEAM)break;
   await cloudRef.set({v:5,notes:NT,projects:PJ,del:DEL});syncMsg('gardé dans ton compte Claude',true)}while(cloudAgain)}
