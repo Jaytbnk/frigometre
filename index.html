@@ -1358,8 +1358,10 @@ const fd=ds=>{if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new 
 const since=ds=>{const d=daysSince(ds);return d==null||d<0?'':d===0?' · aujourd\'hui':` · depuis ${d} jour${d>1?'s':''}`};
 const F=['log','n','locd'];
 const STEPS=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Lignes faites'],['fl','Flares faits']];
-// lignes dans des sleeves (condenseur au toit ou au sous-sol) : auto-nivelant / scellant entre les étages
+// lignes qui DESCENDENT au sous-sol : sleeve dans le plancher du logement, auto-nivelant / scellant à faire ici
+// (les lignes qui montent au toit passent dans la dalle du dessus : rien à faire dans ce logement)
 const SLV=[['an','Auto-nivelant / scellant fait']];
+const slvNeed=n=>n.loc==='ssol';
 const OPT=[['fil','Filage fait'],['dr','Drain fait'],['fin','Finition faite']];
 const REQ_MM=[['fil','filage'],['fin','finition']]; // obligatoires avant la mise en marche
 const MM_NEED=[['cond','condenseur'],['tete','tête'],['lig','lignes'],['fl','flares'],['fil','filage'],['fin','finition']];
@@ -1579,7 +1581,7 @@ $('#ninfook').addEventListener('click',()=>{const p=PJ.find(x=>x.id===realPj());
 let fLoc='',fIns={},fD='1/4';
 st.xopt=Array.isArray(st.xopt)?st.xopt:[];if((st.xoptV||0)<2){if(!st.xopt.includes('fil'))st.xopt.unshift('fil');st.xoptV=2}if(st.xoptV<3){st.xopt=st.xopt.filter(k=>k!=='el');if(!st.xopt.includes('fin'))st.xopt.push('fin');st.xoptV=3}st.chm=st.chm||'mit';
 function formUI(){$$('#n_locs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===fLoc));
- $('#n_done').innerHTML=STEPS.concat(fLoc==='toit'||fLoc==='ssol'||fIns.an?SLV:[],OPT.filter(([k])=>showOpt(k,fIns))).map(([k,l])=>`<button type="button" class="ck${fIns[k]?' on':''}" data-fk="${k}"><span class="bx">${fIns[k]?'✓':''}</span><span>${l}</span></button>`).join('')}
+ $('#n_done').innerHTML=STEPS.concat(fLoc==='ssol'||fIns.an?SLV:[],OPT.filter(([k])=>showOpt(k,fIns))).map(([k,l])=>`<button type="button" class="ck${fIns[k]?' on':''}" data-fk="${k}"><span class="bx">${fIns[k]?'✓':''}</span><span>${l}</span></button>`).join('')}
 $('#n_locs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fLoc=fLoc===b.dataset.l?'':b.dataset.l;formUI()});
 $('#n_done').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.fk;if(fIns[k])delete fIns[k];else fIns[k]=today();formUI()});
 function ntOpen(n){ntEdit=n?n.id:null;$('#n_log').value=n?n.log:'';$('#n_n').value=n?n.n:'';$('#n_locd').value=n?n.locd:'';fLoc=n?n.loc:'';fIns=n?{...n.ins}:{};formUI();
@@ -1639,7 +1641,7 @@ function card(n){
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
  let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>${n.ty?`<div class="cty">${esc(tyTxt(n.ty))}</div>`:''}`;
  h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}${n.eq?`<div class="ceq">${esc(n.eq)}</div>`:''}</div>`;
- h+=`<div class="ck4">${STEPS.concat(prLoin(n)||n.ins.an?SLV:[],OPT.filter(([k])=>showOpt(k,n.ins))).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
+ h+=`<div class="ck4">${STEPS.concat(slvNeed(n)||n.ins.an?SLV:[],OPT.filter(([k])=>showOpt(k,n.ins))).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
  if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
  if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">${prLoin(n)?`Test de pression : dès que la tête ou les lignes sont posées (condenseur ${n.loc==='toit'?'sur le toit':'au sous-sol'}).`:'Test de pression : quand les 4 étapes sont faites.'}</div>`}
@@ -1659,7 +1661,7 @@ function card(n){
  return h+'</div>';
 }
 const FILT=[['','Tous'],['L','Fuites'],['A','Auto-nivelant à faire'],['F','Flares à faire'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
-const anNeed=n=>prLoin(n)&&!(n.ins&&n.ins.an);
+const anNeed=n=>slvNeed(n)&&!(n.ins&&n.ins.an);
 // flares : possibles quand les lignes et le condenseur sont posés
 const flNeed=n=>!!(n.ins&&n.ins.lig&&n.ins.cond&&!n.ins.fl);
 const XF={A:anNeed,F:flNeed};
