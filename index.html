@@ -544,13 +544,13 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   <div style="max-width:720px">
    <details class="more teamd" id="teamd"><summary><i class="tdot" id="tdot"></i><b id="tsumn">Mémoire d'équipe</b><span class="tsync" id="nsync"></span><span class="tpills" id="tpills"></span></summary><div class="in">
     <p class="tnote" style="margin:0 0 10px">Ton prénom : <b id="moiw">—</b> <button type="button" id="moich" style="border:0;background:none;color:var(--vio);font-weight:700;text-decoration:underline;padding:4px">changer</button></p>
+    <div class="accw" id="accw"></div>
     <div id="teamf"><p class="nwarn" style="margin-top:0">Entre le numéro de ton équipe (4 chiffres ou plus). Même numéro = mêmes chantiers sur tous les téléphones.</p>
     <div class="tjoin"><input class="nin" id="team_code" aria-label="Numéro d'équipe" placeholder="ex. 2345" inputmode="numeric" autocomplete="off" spellcheck="false"><button class="btn pri" type="button" id="team_on">Rejoindre</button></div>
     <div id="teamurlw"><label class="lab" for="team_url" style="min-height:0;margin-top:10px">Adresse du serveur (https://script.google.com/…)</label><input class="nin" id="team_url" placeholder="https://script.google.com/macros/s/…/exec"></div>
 </div>
     <div id="teamc" hidden><p style="margin:0 0 6px;font-weight:600;color:var(--ok)" id="teamname">Connecté à la mémoire d'équipe.</p><p class="nwarn" style="margin-top:0">Tu vois maintenant les logements de ton équipe. Tes notes personnelles reviennent quand tu quittes.</p>
      <p style="margin:8px 0">Numéro d'équipe : <b id="teamcode" style="font:800 22px/1 Figtree,sans-serif;letter-spacing:.12em;color:var(--cu)"></b></p>
-     <div class="accw" id="accw"></div>
      <div class="nbtns"><button class="btn pri" type="button" id="team_inv">Copier le lien d'invitation</button><button class="btn" type="button" id="team_imp" hidden></button><button class="btn dan" type="button" id="team_off">Quitter</button></div></div>
     <p class="nwarn" id="teammsg"></p>
    </div></details>
@@ -578,6 +578,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
      <div class="full"><label class="lab" for="n_log">N° de logement *</label><input class="nin" id="n_log" required placeholder="ex. 401" inputmode="text"><div id="ndup" hidden style="margin-top:6px;font-size:14px;font-weight:600;color:var(--hi)"><span id="nduptxt"></span> <button type="button" id="ndupopen" style="border:0;background:none;color:var(--vio);font-weight:700;padding:4px 0;text-decoration:underline">Voir ce logement</button></div></div>
      <div class="full"><span class="lab">Emplacement du condenseur</span><div class="seg" id="n_locs" style="margin:0"><button type="button" data-l="balcon">Balcon</button><button type="button" data-l="toit">Toit</button><button type="button" data-l="ssol">Sous-sol</button><button type="button" data-l="autre">Autre</button></div>
       <input class="nin" id="n_locd" placeholder="Précision (optionnel) : section B, côté nord…" style="margin-top:8px"></div>
+     <div class="full"><label class="lab" for="n_nt">Nombre de têtes (VRF, multi-zones)</label><input class="nin" id="n_nt" type="number" inputmode="numeric" min="0" max="40" placeholder="1 (optionnel)"><p class="tnote" style="margin:4px 0 0">2 ou plus : une case par tête dans le logement, avec un nom à donner sur place.</p></div>
      <div class="full"><span class="lab">Déjà fait</span><div class="ck4" id="n_done"></div></div>
      <div class="full"><label class="lab" for="n_n">Notes</label><textarea class="nin" id="n_n" placeholder="Modèle, remarques…"></textarea></div>
      <div class="full nbtns"><button class="btn pri" type="submit" id="nsave">Enregistrer</button><button class="btn" type="button" id="ncancel">Annuler</button></div>
@@ -904,9 +905,14 @@ details.mini[open]>summary{color:var(--ink)}
 
 .planb{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(73,225,240,.05)}.planb b{font-size:15px}.planb .tnote{margin:4px 0 0}.planb .nbtns{margin-top:8px}.planb .nwarn:empty{display:none}
 .ceq{margin-top:3px;font-size:13.5px;color:var(--mute)}
+.hds{margin:8px 0 2px;padding:8px 10px 10px;border:1.5px solid var(--line);border-radius:12px}
+.hdt{font-weight:700;font-size:14.5px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.hdt small{font-weight:500;font-size:12px;color:var(--mute)}
+.hdr{display:flex;gap:6px;margin-top:6px}.hdr .ck{flex:1;min-width:0}
+.hdn{flex:none;width:46px;border:1.5px solid var(--line);border-radius:10px;background:none;color:inherit;font-size:18px}
+.hdr.ed .nin{flex:1;min-height:44px;font-size:16px}.hdr.ed .btn{flex:none;min-width:64px}
 .clf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0 2px;font-size:14.5px}
 .clf label{display:flex;align-items:center;gap:8px;font-weight:600}
-.clf input{width:92px;min-height:40px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:inherit;font:600 16px Figtree,sans-serif}
+.clf input{width:118px;min-height:40px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:inherit;font:600 16px Figtree,sans-serif}
 .clf .lfc{flex-basis:100%;font-size:12.5px;color:var(--mute);line-height:1.35}
 .clf .lfc b{color:inherit;font-weight:700}
 .clf .lfc .warn{color:#e0a100}
@@ -1392,14 +1398,22 @@ const STEPS=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Lignes 
 // auto-nivelant / scellant : seulement au PLANCHER du logement, là où un sleeve passe (selon les plans).
 // n.sl = lignes qui passent dans son plancher (ex. « 308 309 »). Sans info des plans : condenseur au sous-sol.
 const SLV=[['an','Auto-nivelant / scellant fait']];
-const slvNeed=n=>!!n.sl||n.loc==='ssol';
+const slvNeed=n=>(!!n.sl||n.loc==='ssol')&&ckOn(n,'an');
 const OPT=[['fil','Filage fait'],['dr','Drain fait'],['fin','Finition faite']];
 const REQ_MM=[['fil','filage'],['fin','finition']]; // obligatoires avant la mise en marche
 const MM_NEED=[['cond','condenseur'],['tete','tête'],['lig','lignes'],['fl','flares'],['fil','filage'],['fin','finition']];
-const mmMiss=n=>MM_NEED.filter(([k])=>!n.ins[k]).map(([,l])=>l);
+const mmMiss=n=>MM_NEED.filter(([k])=>ckOn(n,k)&&!n.ins[k]).map(([,l])=>l);
 const mmReady=n=>!mmMiss(n).length;
 const showOpt=(k,ins)=>REQ_MM.some(([r])=>r===k)||st.xopt.includes(k)||ins[k];
-const OLD_OPT=[['el','Électricité faite']]; // gardé dans les données, plus affiché
+// toutes les cases possibles ; chaque chantier choisit les siennes (réglages du chantier, p.ck = liste des cases actives)
+const ALLK=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Lignes faites'],['fl','Flares faits'],['an','Auto-nivelant / scellant fait'],['fil','Filage fait'],['dr','Drain fait'],['fin','Finition faite'],['el','Électricité faite']];
+const CKS={cond:'Condenseur',tete:'Tête',lig:'Lignes',fl:'Flares',an:'Auto-nivelant / scellant',fil:'Filage',dr:'Drain',fin:'Finition',el:'Électricité'};
+const ckDef=k=>k==='el'?false:k==='dr'?!!(st.xopt&&st.xopt.includes('dr')):true;
+const pjCk=pj=>{const p=PJ.find(x=>x.id===pj);return p&&Array.isArray(p.ck)?p.ck:null};
+const ckOn=(n,k)=>{const c=pjCk(n&&n.pj);return c?c.includes(k):ckDef(k)};
+const reqS=n=>STEPS.filter(([k])=>ckOn(n,k));
+// cases affichées dans un logement : celles du chantier, + toute case déjà cochée ; auto-nivelant seulement s'il y a un sleeve
+const ckList=n=>ALLK.filter(([k])=>n.ins[k]||(k==='an'?ckOn(n,'an')&&slvNeed(n):ckOn(n,k)));
 const LOCS={balcon:'Balcon',toit:'Toit',ssol:'Sous-sol',autre:'Autre'};
 const scEl=()=>null; // la page défile normalement (la barre est en haut)
 const scTo=o=>{const e=scEl();try{(e||window).scrollTo(o)}catch(x){if(e)e.scrollTop=o.top||0;else window.scrollTo(0,o.top||0)}};
@@ -1417,7 +1431,8 @@ const planImg=n=>/station\s*7/i.test(pjName(n.pj))&&S7_LOGS.has(String(n.log).tr
 const LFCHG=[[/AST-(?:09|12)24TUO/,{pre:24.6,r:0.21,max:65.6,gaz:'R-454B'}],[/AST-1824TUO/,{pre:24.6,r:0.21,max:98,gaz:'R-454B'}],[/AMO2-18U3T25U/,{pre:49.2,r:0.16,max:164,one:82,z:2,gaz:'R-454B'}],[/AMO3-27U3T25U/,{pre:73.8,r:0.16,max:230,one:66,z:3,gaz:'R-454B'}],[/AMO4-36U3T25U/,{pre:98.4,r:0.16,max:230,one:66,z:4,gaz:'R-454B'}]];
 const chgRule=n=>{const e=n&&n.eq||'';const m=LFCHG.find(([re])=>re.test(e));return m?m[1]:null};
 const fr1=x=>String(Math.round(x*10)/10).replace('.',',');
-function chgTxt(n,lf){const R=chgRule(n);const L=lf!=null?lf:n.lf;if(!R)return L?'Pas de règle de charge connue pour ce modèle.':'';
+const lgL=n=>{const v=n&&n.lg?parseFloat(String(n.lg.L).replace(',','.')):NaN;return isFinite(v)&&v>0?v:0};
+function chgTxt(n,lf){const R=chgRule(n);const L=lf!=null?lf:lgL(n);if(!R)return L?'Pas de règle de charge connue pour ce modèle.':'';
  const base=`${String(R.r).replace('.',',')} oz/pi au-delà de ${fr1(R.pre)} pi${R.z?' (total des '+R.z+' lignes)':''}`;
  if(!(L>0))return `${R.gaz} : rien à ajouter jusqu'à ${fr1(R.pre)} pi${R.z?' de lignes au total':''}, puis ${String(R.r).replace('.',',')} oz/pi.`;
  const x=Math.max(0,L-R.pre)*R.r,g=Math.round(x*28.35);let t=x>0?`<b>Ajouter ${fr1(x)} oz (${g} g) de ${R.gaz}</b>`:`<b>Rien à ajouter</b> (pré-chargé jusqu'à ${fr1(R.pre)} pi)`;
@@ -1431,12 +1446,12 @@ function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:Str
  if(x.eq)o.eq=String(x.eq).slice(0,80);
  if(x.ty)o.ty=String(x.ty).slice(0,12);
  if(x.sl)o.sl=String(x.sl).slice(0,80);
- if(x.lf!=null&&x.lf!==''&&isFinite(+x.lf)&&+x.lf>0)o.lf=Math.round(+x.lf*10)/10;
+ if(Array.isArray(x.hd)){const hd=x.hd.slice(0,40).filter(e=>e&&typeof e==='object').map(e=>({nm:String(e.nm||'').slice(0,40),...(e.d?{d:String(e.d).slice(0,10)}:{}),...(e.by?{by:String(e.by).slice(0,30)}:{})}));if(hd.length)o.hd=hd}
  if(Array.isArray(x.h)){const h=x.h.filter(e=>Array.isArray(e)&&e.length>=4).slice(-300).map(e=>[+e[0]||0,String(e[1]||'').slice(0,30),String(e[2]||'').slice(0,6),e[3]?1:0,String(e[4]||'').slice(0,90)]);if(h.length)o.h=h}
  if(x.by&&typeof x.by==='object'){const b={};Object.keys(x.by).slice(0,20).forEach(k=>{if(/^\w{1,6}$/.test(k)&&x.by[k])b[k]=String(x.by[k]).slice(0,30)});if(Object.keys(b).length)o.by=b}
  let pr=cleanPr(x.pr);if(!pr&&(x.p||x.date||x.ta))pr={date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')};if(pr)o.pr=pr;
  let c=cleanChk(x.chk);if(!c&&(x.r||x.v))c=cleanChk({v:x.v,r:x.r});if(c)o.chk=c;
- if(x.ins&&typeof x.ins==='object')STEPS.concat(SLV,OPT,OLD_OPT).forEach(([k])=>{if(x.ins[k])o.ins[k]=String(x.ins[k])});
+ if(x.ins&&typeof x.ins==='object')ALLK.forEach(([k])=>{if(x.ins[k])o.ins[k]=String(x.ins[k])});
  if(x.lg&&typeof x.lg==='object'&&x.lg.L!=null&&String(x.lg.L)!=='')o.lg={m:String(x.lg.m||'aut'),d:String(x.lg.d||'1/4'),L:String(x.lg.L),pre:String(x.lg.pre??''),r:String(x.lg.r??'')};
  if(Array.isArray(x.ph))o.ph=x.ph.filter(p=>p&&/^[\w-]{4,40}$/.test(p.id)).slice(0,30).map(p=>({id:String(p.id),t:+p.t||0}));
  // très vieilles notes seulement (avant les cases) : pas de « ins » du tout
@@ -1449,11 +1464,12 @@ const KS=t=>t?':'+(t.cid||t.code):'';
 const LG=(k,t)=>{try{const v=JSON.parse(localStorage.getItem(k+KS(t))||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
 const KEYS=['frigoNotes','frigoProjects','frigoDel'];
 let MOI='';try{MOI=(localStorage.getItem('frigoMoi')||'').slice(0,30)}catch(e){}
-// compte (par équipe) : nom, courriel, rôle et session gardée sur l'appareil (on reste connecté)
-let ACC=null;const ACCK=()=>'frigoAcc'+(typeof TEAM!=='undefined'&&TEAM?':'+(TEAM.cid||TEAM.code):'');
-const accLoad=()=>{try{ACC=JSON.parse(localStorage.getItem(ACCK())||'null')}catch(e){ACC=null}if(ACC&&ACC.nom)MOI=ACC.nom};
+// compte (un seul pour toutes les équipes) : nom, courriel, session gardée sur l'appareil (on reste connecté) ;
+// le rôle (admin / membre) vient de l'équipe où on est (ACC.rk = l'équipe de ce rôle)
+let ACC=null;const ACCK=()=>'frigoAcc';const tKey=()=>typeof TEAM!=='undefined'&&TEAM?String(TEAM.cid||TEAM.code):'';
+const accLoad=()=>{try{ACC=JSON.parse(localStorage.getItem(ACCK())||'null');if(!ACC&&tKey()){const k='frigoAcc:'+tKey(),o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.session){ACC={...o,rk:tKey()};localStorage.setItem(ACCK(),JSON.stringify(ACC));localStorage.removeItem(k)}}}catch(e){ACC=null}if(ACC&&ACC.nom)MOI=ACC.nom};
 const accSave=()=>{try{if(ACC)localStorage.setItem(ACCK(),JSON.stringify(ACC));else localStorage.removeItem(ACCK())}catch(e){}};
-const isAdmin=()=>!!(ACC&&ACC.role==='admin');
+const isAdmin=()=>!!(ACC&&ACC.role==='admin'&&ACC.rk===tKey());
 const moiUI=()=>{const c=$('#nmoi');if(c)c.hidden=!!MOI;const w=$('#moiw');if(w)w.textContent=MOI||'—'};
 let TEAM=null;try{TEAM=JSON.parse(localStorage.getItem('frigoTeam')||'null');if(TEAM&&!(GURL.test(TEAM.url)&&TEAM.code))TEAM=null}catch(e){TEAM=null}
 // ancienne version : les logements de l'équipe étaient rangés avec les notes personnelles
@@ -1487,7 +1503,7 @@ function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
  const mergeList=(loc,rem,clean)=>{(Array.isArray(rem)?rem:[]).forEach(x=>{if(!x||!x.id)return;const c=clean(x),l=loc.find(y=>y.id===c.id);if(!l){if(!dead(c.id,c.u)){loc.push(c);ch=true}}else if((c.u||0)>(l.u||0)||((c.u||0)===(l.u||0)&&canon(c)!==canon(l))){Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,c);ch=true}});
   for(let i=loc.length-1;i>=0;i--)if(dead(loc[i].id,loc[i].u)){if(loc===NT)trashAdd(loc[i]);loc.splice(i,1);ch=true}};
  const rn=Array.isArray(r.notes)?r.notes:[];mergeList(NT,rn.filter(x=>x&&x.k!=='jr'&&x.k!=='sk'),x=>cleanNote(x));mergeList(JR,rn.filter(x=>x&&x.k==='jr'),cleanJr);mergeList(SK,rn.filter(x=>x&&x.k==='sk'),cleanSk);if(skMigrate())ch=true;
- mergeList(PJ,r.projects,x=>({id:String(x.id),name:String(x.name||''),u:+x.u||0,...(x.info?{info:String(x.info).slice(0,20000)}:{})}));
+ mergeList(PJ,r.projects,x=>({id:String(x.id),name:String(x.name||''),u:+x.u||0,...(x.info?{info:String(x.info).slice(0,20000)}:{}),...(Array.isArray(x.ck)?{ck:x.ck.map(String).filter(k=>/^\w{1,6}$/.test(k)).slice(0,20)}:{})}));
  return ch}
 const inArtifact=()=>!!(window.claude&&typeof claude.use==='function');
 let teamTimer=null,teamP=null,teamAgain=false;
@@ -1627,11 +1643,12 @@ $('#nplan').addEventListener('click',e=>{if(e.target.id!=='nplanundo'||!planUndo
  if(U.info){const p=PJ.find(x=>x.id===realPj());if(p&&p.info===PLAN_INFO){delete p.info;p.u=now()}}
  planUndo=null;ntSave();ntRender();$('#nplanmsg').textContent=`Ajout annulé : ${k} logement${k>1?'s':''} retiré${k>1?'s':''}.`});
 // Journal du chantier : ce que chacun a fait, jour par jour (5 h à 14 h 30), tiré de l'historique des logements
-const JLAB={cond:'Condenseur posé',tete:'Tête posée',lig:'Lignes faites',fl:'Flares faits',an:'Auto-nivelant / scellant',fil:'Filage fait',dr:'Drain fait',fin:'Finition faite',el:'Électricité',pr:'Mis sous pression',chkok:'Pression vérifiée (OK)',chkbad:'Fuite trouvée',mm:'Mise en marche'};
-const JORD=['cond','tete','lig','fl','an','fil','dr','fin','el','pr','chkok','chkbad','mm'];
+const JLAB={cond:'Condenseur posé',tete:'Tête posée',hd:'Tête posée (une par une)',lig:'Lignes faites',fl:'Flares faits',an:'Auto-nivelant / scellant',fil:'Filage fait',dr:'Drain fait',fin:'Finition faite',el:'Électricité',pr:'Mis sous pression',chkok:'Pression vérifiée (OK)',chkbad:'Fuite trouvée',mm:'Mise en marche'};
+const JORD=['cond','tete','hd','lig','fl','an','fil','dr','fin','el','pr','chkok','chkbad','mm'];
 const dstr=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const jrNotes=()=>NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj);
-function jrEvents(){const E=[];jrNotes().forEach(n=>{const seen=new Set();(n.h||[]).forEach(([t,who,k,on,x])=>{seen.add(k);let kk=k;if(k==='chk')kk=String(x).startsWith('bad')?'chkbad':'chkok';E.push({t,day:dstr(t),who:who||'?',k:kk,on,log:n.log,x:k==='pr'?x:k==='chk'?String(x).split('|').slice(1).join('|'):''})});
+// une case décochée (ou une pression enlevée) efface la mention d'avant : le journal ne montre que ce qui reste fait
+function jrEvents(){const E=[];jrNotes().forEach(n=>{const seen=new Set(),ev=[];(n.h||[]).forEach(([t,who,k,on,x])=>{seen.add(k);const ck=k+'|'+(k==='hd'?String(x):'');if(!on){for(let i=ev.length-1;i>=0;i--)if(ev[i].ck===ck){ev.splice(i,1);break}return}let kk=k;if(k==='chk')kk=String(x).startsWith('bad')?'chkbad':'chkok';ev.push({ck,t,day:dstr(t),who:who||'?',k:kk,on:1,log:n.log,x:k==='pr'?x:k==='chk'?String(x).split('|').slice(1).join('|'):k==='hd'?String(x):''})});E.push(...ev);if(n.hd)seen.add('tete');
  // données d'avant le journal : la date de chaque étape (sans l'heure)
  const by=n.by||{};Object.entries(n.ins||{}).forEach(([k,d])=>{if(!seen.has(k)&&/^\d{4}-\d{2}-\d{2}$/.test(d))E.push({t:0,day:d,who:by[k]||'?',k,on:1,log:n.log})});
  if(n.pr&&!seen.has('pr')&&n.pr.date)E.push({t:n.pr.t||0,day:n.pr.date,who:by.pr||'?',k:'pr',on:1,log:n.log,x:n.pr.p});
@@ -1643,7 +1660,7 @@ function jrGroups(E,J){const P={};E.forEach(e=>{(P[e.who]=P[e.who]||[]).push(e)}
  return Object.entries(P).sort((a,b)=>b[1].length-a[1].length).map(([who,arr])=>{const G={};arr.forEach(e=>{const key=(e.on?'':'x')+e.k;(G[key]=G[key]||[]).push(e)});
   const rows=Object.keys(G).sort((a,b)=>(a[0]==='x')-(b[0]==='x')||JORD.indexOf(a.replace(/^x/,''))-JORD.indexOf(b.replace(/^x/,''))).map(key=>{const g=G[key],k=key.replace(/^x/,''),off=key[0]==='x';
    const logs=[...new Set(g.map(e=>e.log))].sort((a,b)=>byLog({log:a},{log:b}));
-   const extra=k==='pr'?[...new Set(g.map(e=>e.x).filter(Boolean))].map(p=>p+' psi').join(', '):k==='chkbad'?g.filter(e=>e.x).map(e=>`${e.log} : ${e.x}`).join(' ; '):'';
+   const extra=k==='pr'?[...new Set(g.map(e=>e.x).filter(Boolean))].map(p=>p+' psi').join(', '):k==='hd'?(logs.length>1?g.map(e=>`${e.log} : ${e.x}`):g.map(e=>e.x)).join(', '):k==='chkbad'?g.filter(e=>e.x).map(e=>`${e.log} : ${e.x}`).join(' ; '):'';
    return {label:(off?'Annulé : ':'')+(JLAB[k]||k),logs,extra}});
   const tx=(J||[]).filter(r=>(r.who||'?')===who).flatMap(r=>r.tx.map(e=>e[1]));if(tx.length)rows.push({label:'Notes',logs:[],extra:'',text:tx.join(' ; ')});
   return {who:who==='?'?'Nom inconnu':who,n:arr.length+tx.length,rows}})}
@@ -1701,20 +1718,22 @@ $('#njrn').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e
 let accMode='cx',accStep=1,accBusy=false,accList=null;
 const ACCERR={nom:'Écris ton prénom.',courriel:'Courriel invalide.',mdp:'Mot de passe : au moins 4 caractères.',existe:'Un compte existe déjà avec ce courriel. Connecte-toi.',mauvais:'Courriel ou mot de passe incorrect.',attends:'Trop d\'essais. Réessaie dans 15 minutes.',code:'Code incorrect ou expiré.',session:'Ta session n\'est plus valide : reconnecte-toi.',admin:'Réservé aux admins.',dernier:'Il faut garder au moins un admin.',action:'Le serveur de l\'équipe doit être mis à jour pour les comptes (voir avec Taillon).',envoi:'Le serveur n\'a pas pu envoyer le courriel. Taillon : dans Apps Script, lance une fois la fonction « autoriserCourriel ».',serveur:'Erreur du serveur.'};
 const accErr=j=>(ACCERR[j.error]||'Erreur.')+(j.detail?' ('+j.detail+')':'');
-async function accCall(action,data){if(!TEAM)throw new Error('equipe');const r=await fetch(TEAM.url,{method:'POST',body:JSON.stringify({code:TEAM.code,jeton:TEAM.jeton||'',action,...data})});const t=await r.text();
+async function accCall(action,data){const url=TEAM?TEAM.url:SERVEUR;if(!url)throw new Error('serveur');const r=await fetch(url,{method:'POST',body:JSON.stringify({...(TEAM?{code:TEAM.code,jeton:TEAM.jeton||''}:{}),action,...data})});const t=await r.text();
  try{return JSON.parse(t)}catch(e){const m=/<div[^>]*>([^<]{5,300})<\/div>/.exec(t);return{ok:false,error:'serveur',detail:m?m[1].trim():'réponse invalide ('+r.status+')'}}}
-function accRole(r){if(!ACC)return;if(r===''){ACC=null;accSave();accUI();return}if(r&&r!==ACC.role){ACC.role=r;accSave();accUI();try{jrUI()}catch(e){}}}
-function accSet(j){ACC={nom:j.compte.nom,email:j.compte.email,role:j.compte.role,session:j.session};accSave();MOI=ACC.nom;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();teamHead();accUI();try{jrUI()}catch(e){}}
-function accUI(){const w=$('#accw');if(!w)return;if(!TEAM){w.innerHTML='';return}
- if(ACC){w.innerHTML=`<p class="tnote" style="margin:6px 0">Compte : <b>${esc(ACC.nom)}</b> · ${esc(ACC.email)}${ACC.role==='admin'?' · <span class="accadm">admin</span>':''} <button type="button" class="lnk" data-acc="out">se déconnecter</button>${ACC.role==='admin'?` · <button type="button" class="lnk" data-acc="mng">${accList?'fermer la gestion':'gérer les comptes'}</button>`:''}</p>`+(accList?`<ul class="acclist">${accList.map(a=>`<li><span><b>${esc(a.nom)}</b> <small>${esc(a.email)}</small></span><button type="button" class="jbuy${a.role==='admin'?' on':''}" data-accrole="${esc(a.email)}" data-r="${a.role==='admin'?'membre':'admin'}" ${a.email===ACC.email?'disabled':''}>${a.role==='admin'?'Admin ✓':'Rendre admin'}</button></li>`).join('')}</ul>`:'')+'<p class="nwarn" id="accmsg"></p>';return}
+function accRole(r){if(!ACC)return;if(r===''){ACC=null;accSave();accUI();return}if(r&&(r!==ACC.role||ACC.rk!==tKey())){ACC.role=r;ACC.rk=tKey();accSave();accUI();try{jrUI()}catch(e){}}}
+function accSet(j){ACC={nom:j.compte.nom,email:j.compte.email,role:j.compte.role||'',rk:TEAM&&j.compte.role?tKey():'',session:j.session};accSave();MOI=ACC.nom;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();teamHead();accUI();try{jrUI()}catch(e){}
+ // pas encore dans une équipe : le compte te remet dans ta dernière équipe, sans entrer le numéro
+ const eqs=Array.isArray(j.equipes)?j.equipes.filter(e=>e&&e.code):[];if(!TEAM&&eqs.length)teamJoin(eqs[0].code,SERVEUR);else if(TEAM)teamSync()}
+function accUI(){const w=$('#accw');if(!w)return;
+ if(ACC){w.innerHTML=`<p class="tnote" style="margin:6px 0">Compte : <b>${esc(ACC.nom)}</b> · ${esc(ACC.email)}${isAdmin()?' · <span class="accadm">admin</span>':''} <button type="button" class="lnk" data-acc="out">se déconnecter</button>${isAdmin()?` · <button type="button" class="lnk" data-acc="mng">${accList?'fermer la gestion':'gérer les comptes'}</button>`:''}</p>`+(accList?`<ul class="acclist">${accList.map(a=>`<li><span><b>${esc(a.nom)}</b> <small>${esc(a.email)}</small></span><button type="button" class="jbuy${a.role==='admin'?' on':''}" data-accrole="${esc(a.email)}" data-r="${a.role==='admin'?'membre':'admin'}" ${a.email===ACC.email?'disabled':''}>${a.role==='admin'?'Admin ✓':'Rendre admin'}</button></li>`).join('')}</ul>`:'')+'<p class="nwarn" id="accmsg"></p>';return}
  const open=w.dataset.open==='1';
- w.innerHTML=`<p class="tnote" style="margin:6px 0">Compte : <button type="button" class="lnk" data-acc="open">${open?'fermer':'se connecter ou créer un compte'}</button> <small>(pour les admins)</small></p>`+(open?`<div class="accf"><div class="jmode" role="group"><button type="button" data-am="cx" aria-pressed="${accMode==='cx'}">Connexion</button><button type="button" data-am="new" aria-pressed="${accMode==='new'}">Créer</button><button type="button" data-am="ob" aria-pressed="${accMode==='ob'}">Oublié</button></div>
+ w.innerHTML=`<p class="tnote" style="margin:6px 0">Compte : <button type="button" class="lnk" data-acc="open">${open?'fermer':'se connecter ou créer un compte'}</button></p>`+(open?`<div class="accf"><div class="jmode" role="group"><button type="button" data-am="cx" aria-pressed="${accMode==='cx'}">Connexion</button><button type="button" data-am="new" aria-pressed="${accMode==='new'}">Créer</button><button type="button" data-am="ob" aria-pressed="${accMode==='ob'}">Oublié</button></div>
  ${accMode==='new'?'<input class="nin" id="acc_nom" placeholder="Prénom" autocomplete="given-name" maxlength="30">':''}
  ${accMode!=='ob'||accStep===1?'<input class="nin" id="acc_em" type="email" placeholder="Courriel" autocomplete="email" inputmode="email">':''}
  ${accMode==='ob'&&accStep===2?'<p class="tnote" style="margin:4px 0">Un code à 6 chiffres a été envoyé à ton courriel (regarde aussi les indésirables).</p><input class="nin" id="acc_code" placeholder="Code à 6 chiffres" inputmode="numeric" autocomplete="one-time-code" maxlength="6">':''}
  ${accMode!=='ob'||accStep===2?`<input class="nin" id="acc_mdp" type="password" placeholder="${accMode==='ob'?'Nouveau mot de passe':'Mot de passe'}" autocomplete="${accMode==='cx'?'current-password':'new-password'}">`:''}
  <button type="button" class="btn pri" data-acc="go">${accMode==='cx'?'Se connecter':accMode==='new'?'Créer mon compte':accStep===1?'M\'envoyer un code':'Changer le mot de passe'}</button>
- ${accMode==='new'?'<p class="tnote" style="margin:4px 0 0">Le premier compte de l\'équipe devient admin. Les admins peuvent nommer d\'autres admins.</p>':''}</div>`:'')+'<p class="nwarn" id="accmsg"></p>'}
+ ${accMode==='new'?'<p class="tnote" style="margin:4px 0 0">Pas besoin du numéro d\'équipe. Ton compte te suit sur tous tes téléphones et te remet dans ton équipe. Le premier compte d\'une équipe en devient admin.</p>':''}</div>`:'')+'<p class="nwarn" id="accmsg"></p>'}
 $('#accw').addEventListener('click',async e=>{const b=e.target.closest('[data-acc],[data-am],[data-accrole]');if(!b||accBusy)return;const msg=t=>{const m=$('#accmsg');if(m)m.textContent=t};
  if(b.dataset.am){accMode=b.dataset.am;accStep=1;accUI();return}
  const a=b.dataset.acc;
@@ -1726,7 +1745,7 @@ $('#accw').addEventListener('click',async e=>{const b=e.target.closest('[data-ac
   if(a==='go'){const v=id=>($('#'+id)?$('#'+id).value.trim():'');b.disabled=true;msg('…');
    if(accMode==='ob'&&accStep===1){const em=v('acc_em');if(!em){msg(ACCERR.courriel);return}const j=await accCall('acc_oubli',{email:em});if(j.ok){accStep=2;$('#accw').dataset.em=em;accUI();msg('')}else msg(accErr(j));return}
    const em=accMode==='ob'?$('#accw').dataset.em:v('acc_em');
-   const j=accMode==='cx'?await accCall('acc_connexion',{email:em,mdp:$('#acc_mdp').value}):accMode==='new'?await accCall('acc_inscrire',{nom:v('acc_nom'),email:em,mdp:$('#acc_mdp').value}):await accCall('acc_reinit',{email:em,code:v('acc_code'),mdp:$('#acc_mdp').value});
+   const j=accMode==='cx'?await accCall('acc_connexion',{email:em,mdp:$('#acc_mdp').value}):accMode==='new'?await accCall('acc_inscrire',{nom:v('acc_nom'),email:em,mdp:$('#acc_mdp').value}):await accCall('acc_reinit',{email:em,ocode:v('acc_code'),mdp:$('#acc_mdp').value});
    if(j.ok){$('#accw').dataset.open='';accSet(j)}else{msg(accErr(j));b.disabled=false}}
  }catch(x){msg('Pas de connexion au serveur. Réessaie avec du réseau.')}finally{accBusy=false}});
 // Info chantier
@@ -1743,10 +1762,11 @@ $('#ninfook').addEventListener('click',()=>{const p=PJ.find(x=>x.id===realPj());
 let fLoc='',fIns={},fD='1/4';
 st.xopt=Array.isArray(st.xopt)?st.xopt:[];if((st.xoptV||0)<2){if(!st.xopt.includes('fil'))st.xopt.unshift('fil');st.xoptV=2}if(st.xoptV<3){st.xopt=st.xopt.filter(k=>k!=='el');if(!st.xopt.includes('fin'))st.xopt.push('fin');st.xoptV=3}st.chm=st.chm||'mit';
 function formUI(){$$('#n_locs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===fLoc));
- $('#n_done').innerHTML=STEPS.concat(fLoc==='ssol'||fIns.an?SLV:[],OPT.filter(([k])=>showOpt(k,fIns))).map(([k,l])=>`<button type="button" class="ck${fIns[k]?' on':''}" data-fk="${k}"><span class="bx">${fIns[k]?'✓':''}</span><span>${l}</span></button>`).join('')}
+ const fn={pj:$('#n_pj').value,loc:fLoc,sl:(NT.find(x=>x.id===ntEdit)||{}).sl,ins:fIns};
+ $('#n_done').innerHTML=ckList(fn).map(([k,l])=>`<button type="button" class="ck${fIns[k]?' on':''}" data-fk="${k}"><span class="bx">${fIns[k]?'✓':''}</span><span>${l}</span></button>`).join('')}
 $('#n_locs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fLoc=fLoc===b.dataset.l?'':b.dataset.l;formUI()});
 $('#n_done').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.fk;if(fIns[k])delete fIns[k];else fIns[k]=today();formUI()});
-function ntOpen(n){ntEdit=n?n.id:null;$('#n_log').value=n?n.log:'';$('#n_n').value=n?n.n:'';$('#n_locd').value=n?n.locd:'';fLoc=n?n.loc:'';fIns=n?{...n.ins}:{};formUI();
+function ntOpen(n){ntEdit=n?n.id:null;$('#n_nt').value=n&&n.hd?n.hd.length:'';$('#n_log').value=n?n.log:'';$('#n_n').value=n?n.n:'';$('#n_locd').value=n?n.locd:'';fLoc=n?n.loc:'';fIns=n?{...n.ins}:{};formUI();
  pjUI();$('#n_pj').value=n?(pjName(n.pj)?n.pj:''):realPj();
  $('#ntt').textContent=n?`Modifier le logement ${n.log}`:'Ajouter un logement';$('#nsave').textContent=n?'Mettre à jour':'Enregistrer';$('#nformc').hidden=false;$('#nnew').hidden=true;ntDup();$('#n_log').focus()}
 function ntClose(){$('#nformc').hidden=true;$('#nnew').hidden=false;ntEdit=null;$('#ndup').hidden=true}
@@ -1760,16 +1780,17 @@ function ntDup(){const l=normLog($('#n_log').value),pj=pjName($('#n_pj').value)?
 $('#n_log').addEventListener('input',ntDup);$('#n_pj').addEventListener('change',ntDup);
 $('#ndupopen').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;ntClose();$('#nsearch').value='';st.nf='';const n=NT.find(x=>x.id===id);if(n){st.pj=pjName(n.pj)?n.pj:'_none';save()}ntRender();const el=document.querySelector(`[data-card="${id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})});
 $('#nf').addEventListener('submit',e=>{e.preventDefault();const log=$('#n_log').value.trim();if(!log){$('#n_log').focus();return}if(ntDup()){$('#n_log').focus();return}
-  const old=ntEdit?NT.find(y=>y.id===ntEdit):null,by={...(old&&old.by||{})};STEPS.concat(OPT).forEach(([k])=>{if(fIns[k]&&!(old&&old.ins[k])&&MOI)by[k]=MOI;if(!fIns[k])delete by[k]});
+  const old=ntEdit?NT.find(y=>y.id===ntEdit):null,by={...(old&&old.by||{})};ALLK.forEach(([k])=>{if(fIns[k]&&!(old&&old.ins[k])&&MOI)by[k]=MOI;if(!fIns[k])delete by[k]});
  const o={by:Object.keys(by).length?by:undefined,log,n:$('#n_n').value.trim(),pj:$('#n_pj').value,loc:fLoc,locd:$('#n_locd').value.trim(),ins:{...fIns},u:now()};
- if(ntEdit){const x=NT.find(y=>y.id===ntEdit);Object.assign(x,o);if(!o.by)delete x.by}
- if(!o.by)delete o.by;if(!ntEdit)NT.push({...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:now()});
+ const nt=Math.min(40,parseInt($('#n_nt').value,10)||0),setHd=x=>{if(nt>=2){const a=(x.hd||[]).slice(0,nt);while(a.length<nt)a.push({nm:'Tête '+(a.length+1)});x.hd=a;hdSync(x)}else delete x.hd};
+ if(ntEdit){const x=NT.find(y=>y.id===ntEdit);Object.assign(x,o);if(!o.by)delete x.by;setHd(x)}
+ if(!o.by)delete o.by;if(!ntEdit){const x={...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:now()};setHd(x);NT.push(x)}
  ntSave();ntClose();ntRender();$('#nmsg').textContent=''});
 // rendu
 // condenseur sur le toit ou au sous-sol : on soude des accès sur le piping, donc on pressurise dès que la tête OU les lignes sont posées
 // ailleurs (balcon…) : il faut les 4 étapes
 const prLoin=n=>n.loc==='toit'||n.loc==='ssol';
-const installed=n=>!!n.ins&&(prLoin(n)?!!(n.ins.tete||n.ins.lig):STEPS.every(([k])=>n.ins[k]));
+const installed=n=>!!n.ins&&(prLoin(n)?!!(n.ins.tete||n.ins.lig):reqS(n).every(([k])=>n.ins[k]));
 const isLeak=n=>!!(n.chk&&n.chk.r==='bad');
 const fkey=n=>isLeak(n)?'L':String(stage(n));
 const gkey=n=>{if(isLeak(n))return'gL';if(anNeed(n))return'gA';const g=stage(n);return g===3?(mmReady(n)?'g3':'g3b'):'g'+g};
@@ -1797,19 +1818,27 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const hPush=(n,k,on)=>{const x=k==='pr'&&n.pr?String(n.pr.p||''):k==='chk'&&n.chk?(n.chk.r||'')+(n.chk.n?'|'+n.chk.n:''):'';n.h=(n.h||[]).concat([[Date.now(),MOI||'',k,on?1:0,x]]).slice(-300)};
 const setBy=(n,k,on)=>{n.by=n.by||{};const had=!!n.by[k];if(on||had)hPush(n,k,on);if(on&&MOI)n.by[k]=MOI;else delete n.by[k];if(!Object.keys(n.by).length)delete n.by};
 const byT=(n,k)=>n.by&&n.by[k]?` · ${esc(n.by[k])}`:'';
+// plusieurs têtes (VRF, multi-zones) : une case par tête, avec un nom qu'on donne sur place (ex. Gym)
+let hdEdit='';
+function hdHTML(n){const H=n.hd,nd=H.filter(e=>e.d).length;return `<div class="hds"><div class="hdt">Têtes posées <b>${nd}/${H.length}</b><small>touche ✎ pour nommer une tête</small></div>${H.map((e,i)=>{const id=n.id+'|'+i,nm=e.nm||'Tête '+(i+1);
+ return hdEdit===id?`<div class="hdr ed"><input class="nin" data-hdin="${id}" value="${esc(nm)}" maxlength="40" aria-label="Nom de la tête"><button type="button" class="btn pri" data-hdok="${id}">OK</button></div>`
+ :`<div class="hdr"><button type="button" class="ck${e.d?' on':''}" data-hd="${id}"><span class="bx">${e.d?'✓':''}</span><span>${esc(nm)}${e.d?`<small>${fdo(e.d)}${e.by?' · '+esc(e.by):''}</small>`:''}</span></button><button type="button" class="hdn" data-hdr="${id}" aria-label="Renommer ${esc(nm)}">✎</button></div>`}).join('')}</div>`}
+function hdSync(n){const all=n.hd.every(e=>e.d);n.by=n.by||{};if(all&&!n.ins.tete){n.ins.tete=n.hd.map(e=>e.d).sort().pop();if(MOI)n.by.tete=MOI}else if(!all&&n.ins.tete){delete n.ins.tete;delete n.by.tete}if(!Object.keys(n.by).length)delete n.by}
 function card(n){
- const c=n.chk,pr=n.pr,sg=stage(n),done=STEPS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
- const pill=sg===0?`<span class="spill sp0">Non complété ${done}/4</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':mmReady(n)?'<span class="spill sp3">Prêt pour la mise en marche</span>':`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`;
+ const c=n.chk,pr=n.pr,sg=stage(n),RS=reqS(n),done=RS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
+ const pill=sg===0?`<span class="spill sp0">Non complété ${done}/${RS.length}</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':mmReady(n)?'<span class="spill sp3">Prêt pour la mise en marche</span>':`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`;
  if(st.nx!==n.id){const sub=[floorOf(n.log).replace(' étage',''),n.loc?LOCS[n.loc]:'',st.pj===''?pjName(n.pj):'',n.ph&&n.ph.length?n.ph.length+' photo'+(n.ph.length>1?'s':''):''].filter(Boolean).join(' · ');
-  return `<div class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}${sg===1?'<span class="tpr"> · prêt pour la pression</span>':''}</span>${sg<=1?`<span class="dots" aria-label="${STEPS.filter(([k])=>n.ins[k]).length} étapes sur 4">${STEPS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':sg===3&&!mmReady(n)?`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`:''}<i class="opn" aria-hidden="true"></i></button></div>`}
+  return `<div class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}${sg===1?'<span class="tpr"> · prêt pour la pression</span>':''}</span>${sg<=1?`<span class="dots" aria-label="${done} étapes sur ${RS.length}">${RS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':sg===3&&!mmReady(n)?`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`:''}<i class="opn" aria-hidden="true"></i></button></div>`}
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
  let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>${n.ty?`<div class="cty">${esc(tyTxt(n.ty))}</div>`:''}${planImg(n)?`<button type="button" class="plb" data-plan="${n.id}">Voir le plan du logement</button>`:''}`;
  h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}${n.eq?`<div class="ceq">${esc(n.eq)}</div>`:''}${n.sl?`<div class="ceq">Sleeve dans le plancher (auto-nivelant) : lignes ${esc(n.sl.split(' ').join(', '))}</div>`:''}</div>`;
- h+=`<div class="clf"><label>Pieds de ligne${chgRule(n)&&chgRule(n).z?' (total)':''}<input type="number" inputmode="decimal" min="0" step="0.5" data-lf="${n.id}" value="${n.lf||''}" placeholder="optionnel" aria-label="Pieds de ligne"></label>${chgTxt(n)?`<span class="lfc" data-lfc="${n.id}">${chgTxt(n)}</span>`:`<span class="lfc" data-lfc="${n.id}"></span>`}</div>`;
- h+=`<div class="ck4">${STEPS.concat(slvNeed(n)||n.ins.an?SLV:[],OPT.filter(([k])=>showOpt(k,n.ins))).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
+ h+=`<div class="clf"><label>Pieds de ligne${chgRule(n)&&chgRule(n).z?' (total)':''}<input type="number" inputmode="decimal" min="0" step="0.5" data-lf="${n.id}" value="${lgL(n)||''}" placeholder="optionnel" aria-label="Pieds de ligne"></label>${chgTxt(n)?`<span class="lfc" data-lfc="${n.id}">${chgTxt(n)}</span>`:`<span class="lfc" data-lfc="${n.id}"></span>`}</div>`;
+ const HD=Array.isArray(n.hd)&&n.hd.length?n.hd:null;
+ h+=`<div class="ck4">${ckList(n).filter(([k])=>!(HD&&k==='tete')).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
+ if(HD&&ckOn(n,'tete'))h+=hdHTML(n);
  if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
- if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">${prLoin(n)?`Test de pression : dès que la tête ou les lignes sont posées (condenseur ${n.loc==='toit'?'sur le toit':'au sous-sol'}).`:'Test de pression : quand les 4 étapes sont faites.'}</div>`}
+ if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">${prLoin(n)?`Test de pression : dès que la tête ou les lignes sont posées (condenseur ${n.loc==='toit'?'sur le toit':'au sous-sol'}).`:`Test de pression : quand ${RS.length>1?`les ${RS.length} étapes sont faites`:'c\'est fait'}.`}</div>`}
  else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}${+pr.t?' à '+new Date(+pr.t).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}).replace(':',' h '):''}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}${byT(n,'pr')}<span class="slk"><button type="button" data-pe="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="pr">Enlever</button></span></div></div>`;
   h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${byT(n,'chk')}<span class="slk"><button type="button" data-nc="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="chk">Enlever</button></span>${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
    :`<div class="step s2"><i>V</i><div><div class="wait">À vérifier</div>${chronoHTML(pr)}</div></div>`;
@@ -1828,7 +1857,7 @@ function card(n){
 const FILT=[['','Tous'],['L','Fuites'],['A','Auto-nivelant à faire'],['F','Flares à faire'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
 const anNeed=n=>slvNeed(n)&&!(n.ins&&n.ins.an);
 // flares : possibles quand les lignes et le condenseur sont posés
-const flNeed=n=>!!(n.ins&&n.ins.lig&&n.ins.cond&&!n.ins.fl);
+const flNeed=n=>!!(n.ins&&ckOn(n,'fl')&&!n.ins.fl&&(!ckOn(n,'lig')||n.ins.lig)&&(!ckOn(n,'cond')||n.ins.cond));
 const XF={A:anNeed,F:flNeed};
 const inFilt=(n,f)=>f===''||(XF[f]?XF[f](n):fkey(n)===f);
 st.ngc=st.ngc||{g4:true};
@@ -1841,7 +1870,7 @@ function ntRender(){
  pjFix();const inPj=NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj).filter(n=>!q||hay(n).includes(q));
  const nLeak=inPj.filter(isLeak).length;if(st.nf==='L'&&!nLeak)st.nf='';const nAn=inPj.filter(anNeed).length,nFl=inPj.filter(flNeed).length;
  $('#nfilt').innerHTML=FILT.filter(([v])=>(v!=='L'||nLeak)&&(v!=='A'||nAn||st.nf==='A')&&(v!=='F'||nFl||st.nf==='F')).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':v==='A'?'#d8b27a':v==='F'?'#7fd3a8':SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>inFilt(n,v)).length}</b></button>`).join('');
- $('#nopt').innerHTML='<span>Cases en plus</span>'+OPT.filter(([k])=>!REQ_MM.some(([r])=>r===k)).map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${st.xopt.includes(k)}">${l}</button>`).join('')+'<small class="opth"><b>Filage</b> (fils passés dans les murs avant la fermeture) et <b>Finition</b> (après la peinture, équipements et thermostats raccordés) sont toujours affichés : il les faut pour être prêt pour la mise en marche.</small>';
+ {const pj=realPj();$('#nopt').innerHTML=pj?'<span>Cases de ce chantier</span>'+ALLK.map(([k])=>`<button type="button" data-ck="${k}" aria-pressed="${ckOn({pj},k)}">${CKS[k]}</button>`).join('')+'<small class="opth">Pour toute l\'équipe. Une case enlevée disparaît des logements et ne compte plus pour « prêt pour la pression » ni pour la mise en marche. Électricité est une case en plus, jamais obligatoire. Filage et finition, s\'ils sont actifs, sont demandés avant la mise en marche.</small>':'<span>Cases</span><small class="opth">Choisis un chantier pour régler ses cases.</small>'}
  progUI(NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj));bakUI();moiUI();
  if(FZ&&st.nx!==FZ.id)FZ=null;
  const list=inPj.filter(n=>inFilt(n,st.nf)||(FZ&&FZ.id===n.id&&FZ.f===st.nf)).sort(byLog);
@@ -1860,8 +1889,8 @@ let progKey='';
 function progUI(list){
  const el=$('#nprog'),N=list.length;
  if(!N){el.innerHTML='<p class="pg-empty">Aucun logement dans ce chantier. Ajoute le premier avec « + Ajouter un logement ».</p>';progKey='';return}
- const pts=n=>STEPS.filter(([k])=>n.ins[k]).length+(n.pr?1:0)+(n.chk&&n.chk.r!=='bad'?1:0)+(n.mm&&n.chk&&n.chk.r!=='bad'?1:0);
- const pct=Math.round(list.reduce((a,n)=>a+pts(n),0)/(N*7)*100);
+ const pts=n=>{const R=reqS(n);return [R.filter(([k])=>n.ins[k]).length+(n.pr?1:0)+(n.chk&&n.chk.r!=='bad'?1:0)+(n.mm&&n.chk&&n.chk.r!=='bad'?1:0),R.length+3]};
+ const tot=list.reduce((a,n)=>{const[x,y]=pts(n);return[a[0]+x,a[1]+y]},[0,0]),pct=tot[1]?Math.round(tot[0]/tot[1]*100):0;
  const leak=list.filter(n=>stage(n)===3&&n.chk.r==='bad').length;
  // la barre = ligne du temps du chantier, allumée jusqu'au pourcentage fait ; couleur de chaque phase
  const S=48,lit=Math.round(pct/100*S);
@@ -1873,7 +1902,7 @@ function progUI(list){
 $('#nmoiok').addEventListener('click',()=>{const v=$('#nmoin').value.trim().slice(0,30);if(!v){$('#nmoin').focus();return}MOI=v;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();teamHead();ntRender()});
 $('#nmoin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nmoiok').click()}});
 $('#moich').addEventListener('click',()=>{MOI='';try{localStorage.removeItem('frigoMoi')}catch(e){}moiUI();teamHead();$('#nmoin').value='';scTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nmoin').focus(),300)});
-$('#nopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.o;st.xopt=st.xopt.includes(k)?st.xopt.filter(x=>x!==k):[...st.xopt,k];save();ntRender()});
+$('#nopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ck){const p=PJ.find(x=>x.id===realPj());if(!p)return;const k=b.dataset.ck,cur=ALLK.map(([x])=>x).filter(x=>ckOn({pj:p.id},x));p.ck=cur.includes(k)?cur.filter(x=>x!==k):ALLK.map(([x])=>x).filter(x=>x===k||cur.includes(x));p.u=now();ntSave();ntRender();return}const k=b.dataset.o;if(!k)return;st.xopt=st.xopt.includes(k)?st.xopt.filter(x=>x!==k):[...st.xopt,k];save();ntRender()});
 // photos (gardées dans ce téléphone ; partagées par la mémoire d'équipe si elle est active)
 const PDB=(()=>{let p=null;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('frigoPhotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  const tx=(m,f)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('ph',m),q=f(t.objectStore('ph'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
@@ -1897,8 +1926,9 @@ async function phSrc(id){if(PHC.has(id))return PHC.get(id);const v=await PDB.get
  try{const j=await teamCall({action:'photo_get',id});if(j&&j.ok&&j.data){await PDB.put(id,j.data);PHC.set(id,j.data);return j.data}}catch(e){}finally{phWant.delete(id)}
  return null}
 function phFill(){$$('#nlist img[data-pimg]').forEach(async im=>{if(im.getAttribute('src'))return;const d=await phSrc(im.dataset.pimg);if(d)im.src=d;else{const b=im.parentElement;if(b&&!b.querySelector('span'))b.insertAdjacentHTML('beforeend','<span>Pas sur ce téléphone</span>');im.remove()}})}
+$('#nlist').addEventListener('keydown',e=>{const i=e.target.closest('input[data-hdin]');if(i&&e.key==='Enter'){e.preventDefault();const b=document.querySelector(`[data-hdok="${i.dataset.hdin}"]`);if(b)b.click()}});
 $('#nlist').addEventListener('input',e=>{const i=e.target.closest('input[data-lf]');if(!i)return;const n=NT.find(x=>x.id===i.dataset.lf);const c=document.querySelector(`[data-lfc="${i.dataset.lf}"]`);if(n&&c){const v=parseFloat(String(i.value).replace(',','.'));c.innerHTML=chgTxt(n,isFinite(v)&&v>0?v:0)}});
-$('#nlist').addEventListener('change',e=>{const i=e.target.closest('input[data-lf]');if(!i)return;const n=NT.find(x=>x.id===i.dataset.lf);if(!n)return;const v=parseFloat(String(i.value).replace(',','.'));const nv=isFinite(v)&&v>0?Math.round(v*10)/10:0;if((n.lf||0)===nv)return;if(nv)n.lf=nv;else delete n.lf;n.u=now();ntSave()});
+$('#nlist').addEventListener('change',e=>{const i=e.target.closest('input[data-lf]');if(!i)return;const n=NT.find(x=>x.id===i.dataset.lf);if(!n)return;const v=parseFloat(String(i.value).replace(',','.'));const nv=isFinite(v)&&v>0?Math.round(v*10)/10:0;if(lgL(n)===nv)return;const R=chgRule(n);if(nv)n.lg={m:R?'auto':'aut',d:'1/4',L:String(nv),pre:R?String(R.pre):'',r:R?String(R.r):''};else delete n.lg;n.u=now();ntSave()});
 $('#nlist').addEventListener('change',async e=>{const inp=e.target.closest('input[data-phn]');if(!inp||!inp.files||!inp.files[0])return;
  const n=NT.find(x=>x.id===inp.dataset.phn);if(!n)return;syncMsg('Ajout de la photo…',false,true);
  try{const d=await shrink(inp.files[0]),id='ph'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1923,6 +1953,9 @@ $('#nsearch').addEventListener('input',ntRender);
 $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-x]');if(!b)return;
  if(b.dataset.pv){phOpen(b.dataset.pv,b.dataset.pid);return}
  if(b.dataset.plan){plOpen(b.dataset.plan);return}
+ if(b.dataset.hd){const [id,i]=b.dataset.hd.split('|'),n=NT.find(x=>x.id===id),e=n&&n.hd&&n.hd[+i];if(!e)return;const on=!e.d;if(on){e.d=today();if(MOI)e.by=MOI}else{delete e.d;delete e.by}n.h=(n.h||[]).concat([[Date.now(),MOI||'','hd',on?1:0,e.nm||'Tête '+(+i+1)]]).slice(-300);hdSync(n);n.u=now();ntSave();ntRender();return}
+ if(b.dataset.hdr){hdEdit=b.dataset.hdr;ntRender();const inp=document.querySelector(`[data-hdin="${hdEdit}"]`);if(inp){inp.focus();inp.select()}return}
+ if(b.dataset.hdok){const [id,i]=b.dataset.hdok.split('|'),n=NT.find(x=>x.id===id),e=n&&n.hd&&n.hd[+i];const inp=document.querySelector(`[data-hdin="${b.dataset.hdok}"]`);hdEdit='';if(e&&inp){const v=inp.value.trim().slice(0,40);if(v&&v!==e.nm){e.nm=v;n.u=now();ntSave()}}ntRender();return}
  if(b.dataset.x){ntRm=null;st.nx=st.nx===b.dataset.x?null:b.dataset.x;{const fn=st.nx&&NT.find(x=>x.id===st.nx);FZ=fn?{id:fn.id,k:gkey(fn),f:st.nf}:null}ntOpenA=st.nx||'';ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm&&!mmReady(n)){ntRender();return}if(b.dataset.mm)n.mm=today();else delete n.mm;setBy(n,'mm',!!b.dataset.mm);n.u=now();ntSave();ntRender();return}
  if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else{n.ins[k]=today();ntPop=n.id+'|'+k}setBy(n,k,!!n.ins[k]);n.u=now();ntSave();ntRender();return}
@@ -2003,7 +2036,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-08T21:41:15Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-08T21:52:45Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';

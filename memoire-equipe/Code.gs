@@ -339,6 +339,9 @@ function sortie(obj) {
 }
 
 function traiter(corps) {
+  corps = corps || {};
+  // compte sans numéro d'équipe (créer, se connecter, mot de passe oublié…)
+  if (corps.action && /^acc_/.test(corps.action) && !corps.code && !corps.jeton) return comptes(null, corps);
   const v0 = LockService.getScriptLock();
   v0.waitLock(25000);
   let cie;
@@ -466,9 +469,14 @@ function autoriserCourriel() {
   MailApp.sendEmail(moi, 'TaillonPro — test des courriels', 'Les courriels de « mot de passe oublié » fonctionnent.\n\n' + LIEN_APP);
   return 'Courriel de test envoyé à ' + moi + ' (quota restant aujourd\'hui : ' + MailApp.getRemainingDailyQuota() + ')';
 }
-// Un onglet « Comptes » dans le fichier de chaque équipe. Le premier compte créé dans une équipe est admin ;
-// un admin peut ensuite nommer d'autres admins. Tu peux aussi changer la colonne « Rôle » à la main (admin / membre).
-const ENT_ACC = ['Nom', 'Courriel', 'Rôle', 'Créé le', 'Mot de passe (chiffré)', 'Sessions (ne pas modifier)', 'Code oubli (chiffré)', 'Code expire', 'Essais'];
+// ---------- comptes ----------
+// Un seul compte par personne, pour toutes les équipes : onglet « Comptes (tous) » dans ce fichier Admin
+// (nom, courriel, mot de passe chiffré, sessions, équipes). On peut créer son compte sans numéro d'équipe.
+// Dans le fichier de chaque équipe, l'onglet « Comptes » dit qui est membre et son rôle (admin / membre) :
+// le premier compte qui entre dans une équipe en devient admin ; un admin peut nommer d'autres admins.
+// Tu peux aussi changer la colonne « Rôle » à la main (admin / membre).
+const ENT_ACC = ['Nom', 'Courriel', 'Rôle', 'Ajouté le', 'Mot de passe (chiffré)', 'Sessions (ne pas modifier)', 'Code oubli (chiffré)', 'Code expire', 'Essais'];
+const ENT_ACCG = ['Nom', 'Courriel', 'Créé le', 'Mot de passe (chiffré)', 'Sessions (ne pas modifier)', 'Code oubli (chiffré)', 'Code expire', 'Essais', 'Équipes (ne pas modifier)'];
 function feuilleAcc(cie) {
   const f = feuille(cie.ss, 'Comptes', ENT_ACC);
   if (f.getRange(1, ENT_ACC.length).getValue() !== ENT_ACC[ENT_ACC.length - 1]) f.getRange(1, 1, 1, ENT_ACC.length).setValues([ENT_ACC]);
@@ -476,23 +484,110 @@ function feuilleAcc(cie) {
 }
 function sha(t) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t))); }
 function normCourriel(e) { return String(e || '').trim().toLowerCase(); }
-function lireComptes(cie) {
+function parseListe(t) { try { const a = JSON.parse(t || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } }
+
+// tous les comptes (fichier Admin)
+function feuilleAccG() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let f = ss.getSheetByName('Comptes (tous)');
+  if (!f) {
+    f = ss.insertSheet('Comptes (tous)');
+    f.appendRow(ENT_ACCG); f.setFrozenRows(1); f.getRange('A:I').setNumberFormat('@');
+    migrerComptes(f);
+  }
+  return f;
+}
+function lireComptesG() {
+  const f = feuilleAccG(), v = lignes(f);
+  return { f: f, L: v.map(function (r, i) {
+    return { rang: i + 2, nom: String(r[0]), email: normCourriel(r[1]), cree: r[2], mdp: String(r[3] || ''), ses: parseListe(r[4]), code: String(r[5] || ''), exp: +r[6] || 0, essais: +r[7] || 0, eq: parseListe(r[8]) };
+  }) };
+}
+function ecrireCompteG(f, a) {
+  f.getRange(a.rang, 1, 1, ENT_ACCG.length).setNumberFormat('@').setValues([[a.nom, a.email, String(a.cree || ''), a.mdp, JSON.stringify(a.ses.slice(-15)), a.code, String(a.exp || ''), String(a.essais || 0), JSON.stringify(a.eq.slice(-30))]]);
+}
+function nouveauCompteG(G, nom, email, mdp) {
+  G.f.appendRow(['', '', '', '', '', '', '', '', '']);
+  const a = { rang: G.f.getLastRow(), nom: nom, email: email, cree: new Date().toISOString().slice(0, 10), mdp: mdp, ses: [], code: '', exp: 0, essais: 0, eq: [] };
+  G.L.push(a);
+  return a;
+}
+// La première fois : on reprend les comptes faits dans les équipes (même mot de passe, mêmes sessions : personne n'est déconnecté).
+function migrerComptes(fG) {
+  const G = { f: fG, L: [] };
+  const f = feuilleCie(), v = f.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    let cie = null;
+    try { cie = ligneCie(v, i); } catch (e) { cie = null; }
+    if (!cie) continue;
+    const fa = cie.ss.getSheetByName('Comptes');
+    if (!fa) continue;
+    lignes(fa).forEach(function (r) {
+      const email = normCourriel(r[1]);
+      if (!email || !r[4]) return;
+      let a = null;
+      for (let j = 0; j < G.L.length; j++) if (G.L[j].email === email) a = G.L[j];
+      if (!a) a = nouveauCompteG(G, String(r[0]), email, String(r[4]));
+      parseListe(r[5]).forEach(function (s) { if (a.ses.indexOf(s) < 0) a.ses.push(s); });
+      if (a.eq.indexOf(cie.cid) < 0) a.eq.push(cie.cid);
+      ecrireCompteG(fG, a);
+    });
+  }
+}
+
+// membres d'une équipe (fichier de l'équipe)
+function lireMembres(cie) {
   const f = feuilleAcc(cie), v = lignes(f);
-  return { f: f, L: v.map(function (r, i) { let ses = []; try { ses = JSON.parse(r[5] || '[]'); } catch (e) {}
-    return { rang: i + 2, nom: String(r[0]), email: normCourriel(r[1]), role: /^admin/i.test(String(r[2])) ? 'admin' : 'membre', mdp: String(r[4] || ''), ses: Array.isArray(ses) ? ses : [], code: String(r[6] || ''), exp: +r[7] || 0, essais: +r[8] || 0 }; }) };
+  return { f: f, L: v.map(function (r, i) { return { rang: i + 2, nom: String(r[0]), email: normCourriel(r[1]), role: /^admin/i.test(String(r[2])) ? 'admin' : 'membre' }; }).filter(function (m) { return m.email; }) };
 }
-function ecrireCompte(f, a) {
-  f.getRange(a.rang, 1, 1, ENT_ACC.length).setNumberFormat('@').setValues([[a.nom, a.email, a.role, a.cree || f.getRange(a.rang, 4).getValue(), a.mdp, JSON.stringify(a.ses.slice(-15)), a.code, String(a.exp || ''), String(a.essais || 0)]]);
-}
-function nouvelleSession(a) { const t = nouveauJeton(); a.ses.push(sha(t)); return t; }
-function compteSession(cie, session) {
-  if (!session || String(session).length < 20) return null;
-  const h = sha(session), C = lireComptes(cie);
-  for (let i = 0; i < C.L.length; i++) if (C.L[i].ses.indexOf(h) >= 0) return { a: C.L[i], C: C };
+function membre(cie, a, M) {
+  M = M || lireMembres(cie);
+  for (let i = 0; i < M.L.length; i++) if (M.L[i].email === a.email) return M.L[i];
   return null;
 }
-function roleSession(cie, session) { try { const r = compteSession(cie, session); return r ? r.a.role : ''; } catch (e) { return ''; } }
-function publicCompte(a) { return { nom: a.nom, email: a.email, role: a.role }; }
+// le compte entre dans l'équipe (s'il n'y est pas déjà) ; renvoie son rôle
+function entrer(cie, a, G) {
+  const M = lireMembres(cie);
+  let m = membre(cie, a, M);
+  if (!m) {
+    const admin = !M.L.some(function (x) { return x.role === 'admin'; });
+    M.f.appendRow([a.nom, a.email, admin ? 'admin' : 'membre', new Date(), '', '', '', '', '']);
+    m = { nom: a.nom, email: a.email, role: admin ? 'admin' : 'membre' };
+  }
+  const k = a.eq.indexOf(cie.cid);
+  if (k < 0 || k !== a.eq.length - 1) { if (k >= 0) a.eq.splice(k, 1); a.eq.push(cie.cid); ecrireCompteG(G.f, a); }
+  return m.role;
+}
+function nouvelleSession(a) { const t = nouveauJeton(); a.ses.push(sha(t)); return t; }
+function compteSessionG(session, G) {
+  if (!session || String(session).length < 20) return null;
+  const h = sha(session);
+  G = G || lireComptesG();
+  for (let i = 0; i < G.L.length; i++) if (G.L[i].ses.indexOf(h) >= 0) return G.L[i];
+  return null;
+}
+// rôle du compte dans l'équipe (pendant la synchro) : '' = pas de compte ou session plus valide
+function roleSession(cie, session) {
+  try {
+    if (!session) return '';
+    const G = lireComptesG(), a = compteSessionG(session, G);
+    return a ? entrer(cie, a, G) : '';
+  } catch (e) { return ''; }
+}
+function publicCompte(a, role) { return { nom: a.nom, email: a.email, role: role || '' }; }
+// les équipes du compte (la plus récente d'abord), pour y revenir sans entrer le numéro
+function equipesDe(a) {
+  if (!a.eq.length) return [];
+  const f = feuilleCie(), v = f.getDataRange().getValues(), out = [];
+  for (let k = a.eq.length - 1; k >= 0; k--) {
+    for (let i = 1; i < v.length; i++) {
+      if (!/^(oui|o|yes|1|vrai|true)$/i.test(String(v[i][2]).trim())) continue;
+      const m = /\/d\/([\w-]{20,})/.exec(String(v[i][3])), fid = m ? m[1] : String(v[i][3]).trim();
+      if (cidDe(fid) === a.eq[k]) { out.push({ nom: String(v[i][0]), code: String(v[i][1]) }); break; }
+    }
+  }
+  return out;
+}
 // anti-devinette : 8 essais ratés par courriel par 15 minutes
 function tropEssais(cle) {
   const c = CacheService.getScriptCache(), n = +(c.get(cle) || 0);
@@ -508,38 +603,37 @@ function comptes_(cie, corps) {
   const verrou = LockService.getScriptLock();
   verrou.waitLock(25000);
   try {
-    const act = corps.action, email = normCourriel(corps.email), C = lireComptes(cie);
-    const trouve = function (e) { for (let i = 0; i < C.L.length; i++) if (C.L[i].email === e) return C.L[i]; return null; };
+    const act = corps.action, email = normCourriel(corps.email), G = lireComptesG();
+    const trouve = function (e) { for (let i = 0; i < G.L.length; i++) if (G.L[i].email === e) return G.L[i]; return null; };
     const okMdp = function (m) { return String(m || '').length >= 4; };
     const okCourriel = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+    const reponse = function (a, t) { const role = cie ? entrer(cie, a, G) : ''; return { ok: true, compte: publicCompte(a, role), session: t, equipes: equipesDe(a) }; };
     if (act === 'acc_inscrire') {
       const nom = String(corps.nom || '').trim().slice(0, 30);
       if (!nom) return { ok: false, error: 'nom' };
       if (!okCourriel) return { ok: false, error: 'courriel' };
       if (!okMdp(corps.mdp)) return { ok: false, error: 'mdp' };
       if (trouve(email)) return { ok: false, error: 'existe' };
-      const admin = !C.L.some(function (a) { return a.role === 'admin'; });
-      C.f.appendRow(['', '', '', new Date(), '', '', '', '', '']);
-      const a = { rang: C.f.getLastRow(), nom: nom, email: email, role: admin ? 'admin' : 'membre', mdp: hacher(String(corps.mdp)), ses: [], code: '', exp: 0, essais: 0, cree: new Date() };
-      const t = nouvelleSession(a); ecrireCompte(C.f, a);
-      return { ok: true, compte: publicCompte(a), session: t };
+      const a = nouveauCompteG(G, nom, email, hacher(String(corps.mdp)));
+      const t = nouvelleSession(a); ecrireCompteG(G.f, a);
+      return reponse(a, t);
     }
     if (act === 'acc_connexion') {
-      const cle = 'cx|' + cie.cid + '|' + email;
+      const cle = 'cx|' + email;
       if (tropEssais(cle)) return { ok: false, error: 'attends' };
       const a = trouve(email);
       if (!a || !verifierMdp(a.mdp, String(corps.mdp || ''))) { rate(cle); return { ok: false, error: 'mauvais' }; }
-      const t = nouvelleSession(a); ecrireCompte(C.f, a);
-      return { ok: true, compte: publicCompte(a), session: t };
+      const t = nouvelleSession(a); ecrireCompteG(G.f, a);
+      return reponse(a, t);
     }
     if (act === 'acc_oubli') {
-      const cle = 'ob|' + cie.cid + '|' + email;
+      const cle = 'ob|' + email;
       if (tropEssais(cle)) return { ok: false, error: 'attends' };
       rate(cle);
       const a = trouve(email);
       if (a) {
         const code = String(Math.floor(100000 + Math.random() * 900000));
-        a.code = sha(code + '|' + a.email); a.exp = Date.now() + 20 * 60 * 1000; a.essais = 0; ecrireCompte(C.f, a);
+        a.code = sha(code + '|' + a.email); a.exp = Date.now() + 20 * 60 * 1000; a.essais = 0; ecrireCompteG(G.f, a);
         try {
           MailApp.sendEmail(a.email, 'TaillonPro — ton code : ' + code,
             'Bonjour ' + a.nom + ',\n\nTon code pour changer ton mot de passe TaillonPro : ' + code + '\n\nIl est valide 20 minutes. Si ce n\'est pas toi qui l\'as demandé, ignore ce courriel.\n\n' + LIEN_APP);
@@ -550,26 +644,30 @@ function comptes_(cie, corps) {
     if (act === 'acc_reinit') {
       const a = trouve(email);
       if (!a || !a.code || Date.now() > a.exp) return { ok: false, error: 'code' };
-      if (a.essais >= 6) { a.code = ''; ecrireCompte(C.f, a); return { ok: false, error: 'code' }; }
-      if (sha(String(corps.code || '').trim() + '|' + a.email) !== a.code) { a.essais++; ecrireCompte(C.f, a); return { ok: false, error: 'code' }; }
+      if (a.essais >= 6) { a.code = ''; ecrireCompteG(G.f, a); return { ok: false, error: 'code' }; }
+      if (sha(String(corps.ocode != null ? corps.ocode : corps.code || '').trim() + '|' + a.email) !== a.code) { a.essais++; ecrireCompteG(G.f, a); return { ok: false, error: 'code' }; }
       if (!okMdp(corps.mdp)) return { ok: false, error: 'mdp' };
       a.mdp = hacher(String(corps.mdp)); a.code = ''; a.exp = 0; a.essais = 0; a.ses = [];
-      const t = nouvelleSession(a); ecrireCompte(C.f, a);
-      return { ok: true, compte: publicCompte(a), session: t };
+      const t = nouvelleSession(a); ecrireCompteG(G.f, a);
+      return reponse(a, t);
     }
     // actions qui demandent d'être connecté
-    const moi = compteSession(cie, corps.session);
+    const moi = compteSessionG(corps.session, G);
     if (!moi) return { ok: false, error: 'session' };
-    if (act === 'acc_moi') return { ok: true, compte: publicCompte(moi.a) };
-    if (act === 'acc_sortir') { const h = sha(corps.session); moi.a.ses = moi.a.ses.filter(function (x) { return x !== h; }); ecrireCompte(C.f, moi.a); return { ok: true }; }
-    if (moi.a.role !== 'admin') return { ok: false, error: 'admin' };
-    if (act === 'acc_liste') return { ok: true, comptes: C.L.map(publicCompte) };
+    if (act === 'acc_moi') return reponse(moi, undefined);
+    if (act === 'acc_sortir') { const h = sha(corps.session); moi.ses = moi.ses.filter(function (x) { return x !== h; }); ecrireCompteG(G.f, moi); return { ok: true }; }
+    // gestion des admins : dans l'équipe où on est
+    if (!cie) return { ok: false, error: 'code' };
+    const M = lireMembres(cie), mm = membre(cie, moi, M);
+    if (!mm || mm.role !== 'admin') return { ok: false, error: 'admin' };
+    const liste = function () { return lireMembres(cie).L.map(function (m) { return publicCompte(m, m.role); }); };
+    if (act === 'acc_liste') return { ok: true, comptes: liste() };
     if (act === 'acc_role') {
-      const a = trouve(email), r = corps.role === 'admin' ? 'admin' : 'membre';
-      if (!a) return { ok: false, error: 'introuvable' };
-      if (r === 'membre' && a.role === 'admin' && C.L.filter(function (x) { return x.role === 'admin'; }).length < 2) return { ok: false, error: 'dernier' };
-      a.role = r; ecrireCompte(C.f, a);
-      return { ok: true, comptes: C.L.map(publicCompte) };
+      const m = membre(cie, { email: email }, M), r = corps.role === 'admin' ? 'admin' : 'membre';
+      if (!m) return { ok: false, error: 'introuvable' };
+      if (r === 'membre' && m.role === 'admin' && M.L.filter(function (x) { return x.role === 'admin'; }).length < 2) return { ok: false, error: 'dernier' };
+      M.f.getRange(m.rang, 3).setValue(r);
+      return { ok: true, comptes: liste() };
     }
     return { ok: false, error: 'action' };
   } finally { verrou.releaseLock(); }
