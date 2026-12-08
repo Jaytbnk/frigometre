@@ -459,6 +459,13 @@ function ecrire(ss, d) {
 }
 
 // ---------- comptes (nom, courriel, mot de passe) et droits admin ----------
+// À LANCER UNE FOIS dans l'éditeur (menu des fonctions > autoriserCourriel > Exécuter) : Google demande la permission
+// d'envoyer des courriels (pour « mot de passe oublié ») et t'envoie un courriel de test.
+function autoriserCourriel() {
+  const moi = Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail(moi, 'TaillonPro — test des courriels', 'Les courriels de « mot de passe oublié » fonctionnent.\n\n' + LIEN_APP);
+  return 'Courriel de test envoyé à ' + moi + ' (quota restant aujourd\'hui : ' + MailApp.getRemainingDailyQuota() + ')';
+}
 // Un onglet « Comptes » dans le fichier de chaque équipe. Le premier compte créé dans une équipe est admin ;
 // un admin peut ensuite nommer d'autres admins. Tu peux aussi changer la colonne « Rôle » à la main (admin / membre).
 const ENT_ACC = ['Nom', 'Courriel', 'Rôle', 'Créé le', 'Mot de passe (chiffré)', 'Sessions (ne pas modifier)', 'Code oubli (chiffré)', 'Code expire', 'Essais'];
@@ -494,6 +501,10 @@ function tropEssais(cle) {
 function rate(cle) { const c = CacheService.getScriptCache(); c.put(cle, String((+(c.get(cle) || 0)) + 1), 900); }
 
 function comptes(cie, corps) {
+  try { return comptes_(cie, corps); }
+  catch (err) { return { ok: false, error: 'serveur', detail: String(err && err.message || err).slice(0, 300) }; }
+}
+function comptes_(cie, corps) {
   const verrou = LockService.getScriptLock();
   verrou.waitLock(25000);
   try {
@@ -529,8 +540,10 @@ function comptes(cie, corps) {
       if (a) {
         const code = String(Math.floor(100000 + Math.random() * 900000));
         a.code = sha(code + '|' + a.email); a.exp = Date.now() + 20 * 60 * 1000; a.essais = 0; ecrireCompte(C.f, a);
-        MailApp.sendEmail(a.email, 'TaillonPro — ton code : ' + code,
-          'Bonjour ' + a.nom + ',\n\nTon code pour changer ton mot de passe TaillonPro : ' + code + '\n\nIl est valide 20 minutes. Si ce n\'est pas toi qui l\'as demandé, ignore ce courriel.\n\n' + LIEN_APP);
+        try {
+          MailApp.sendEmail(a.email, 'TaillonPro — ton code : ' + code,
+            'Bonjour ' + a.nom + ',\n\nTon code pour changer ton mot de passe TaillonPro : ' + code + '\n\nIl est valide 20 minutes. Si ce n\'est pas toi qui l\'as demandé, ignore ce courriel.\n\n' + LIEN_APP);
+        } catch (err) { return { ok: false, error: 'envoi', detail: String(err && err.message || err).slice(0, 300) }; }
       }
       return { ok: true };   // même réponse que le courriel existe ou non
     }

@@ -1666,8 +1666,10 @@ $('#njrp').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e
 $('#njrn').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e=>e.day))].sort().filter(d=>d>jrDay);if(days.length){jrDay=days[0];jrUI()}});
 // ---------- comptes ----------
 let accMode='cx',accStep=1,accBusy=false,accList=null;
-const ACCERR={nom:'Écris ton prénom.',courriel:'Courriel invalide.',mdp:'Mot de passe : au moins 4 caractères.',existe:'Un compte existe déjà avec ce courriel. Connecte-toi.',mauvais:'Courriel ou mot de passe incorrect.',attends:'Trop d\'essais. Réessaie dans 15 minutes.',code:'Code incorrect ou expiré.',session:'Ta session n\'est plus valide : reconnecte-toi.',admin:'Réservé aux admins.',dernier:'Il faut garder au moins un admin.',action:'Le serveur de l\'équipe doit être mis à jour pour les comptes (voir avec Taillon).'};
-async function accCall(action,data){if(!TEAM)throw new Error('equipe');const r=await fetch(TEAM.url,{method:'POST',body:JSON.stringify({code:TEAM.code,jeton:TEAM.jeton||'',action,...data})});return r.json()}
+const ACCERR={nom:'Écris ton prénom.',courriel:'Courriel invalide.',mdp:'Mot de passe : au moins 4 caractères.',existe:'Un compte existe déjà avec ce courriel. Connecte-toi.',mauvais:'Courriel ou mot de passe incorrect.',attends:'Trop d\'essais. Réessaie dans 15 minutes.',code:'Code incorrect ou expiré.',session:'Ta session n\'est plus valide : reconnecte-toi.',admin:'Réservé aux admins.',dernier:'Il faut garder au moins un admin.',action:'Le serveur de l\'équipe doit être mis à jour pour les comptes (voir avec Taillon).',envoi:'Le serveur n\'a pas pu envoyer le courriel. Taillon : dans Apps Script, lance une fois la fonction « autoriserCourriel ».',serveur:'Erreur du serveur.'};
+const accErr=j=>(ACCERR[j.error]||'Erreur.')+(j.detail?' ('+j.detail+')':'');
+async function accCall(action,data){if(!TEAM)throw new Error('equipe');const r=await fetch(TEAM.url,{method:'POST',body:JSON.stringify({code:TEAM.code,jeton:TEAM.jeton||'',action,...data})});const t=await r.text();
+ try{return JSON.parse(t)}catch(e){const m=/<div[^>]*>([^<]{5,300})<\/div>/.exec(t);return{ok:false,error:'serveur',detail:m?m[1].trim():'réponse invalide ('+r.status+')'}}}
 function accRole(r){if(!ACC)return;if(r===''){ACC=null;accSave();accUI();return}if(r&&r!==ACC.role){ACC.role=r;accSave();accUI();try{jrUI()}catch(e){}}}
 function accSet(j){ACC={nom:j.compte.nom,email:j.compte.email,role:j.compte.role,session:j.session};accSave();MOI=ACC.nom;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();teamHead();accUI();try{jrUI()}catch(e){}}
 function accUI(){const w=$('#accw');if(!w)return;if(!TEAM){w.innerHTML='';return}
@@ -1686,13 +1688,13 @@ $('#accw').addEventListener('click',async e=>{const b=e.target.closest('[data-ac
  if(a==='open'){$('#accw').dataset.open=$('#accw').dataset.open==='1'?'':'1';accMode='cx';accStep=1;accUI();return}
  if(a==='out'){const s=ACC&&ACC.session;ACC=null;accList=null;accSave();accUI();try{jrUI()}catch(x){}if(s)accCall('acc_sortir',{session:s}).catch(()=>{});return}
  accBusy=true;try{
-  if(a==='mng'){if(accList){accList=null;accUI();return}const j=await accCall('acc_liste',{session:ACC.session});if(j.ok){accList=j.comptes;accUI()}else msg(ACCERR[j.error]||'Erreur.');return}
-  if(b.dataset.accrole){const j=await accCall('acc_role',{session:ACC.session,email:b.dataset.accrole,role:b.dataset.r});if(j.ok){accList=j.comptes;accUI()}else msg(ACCERR[j.error]||'Erreur.');return}
+  if(a==='mng'){if(accList){accList=null;accUI();return}const j=await accCall('acc_liste',{session:ACC.session});if(j.ok){accList=j.comptes;accUI()}else msg(accErr(j));return}
+  if(b.dataset.accrole){const j=await accCall('acc_role',{session:ACC.session,email:b.dataset.accrole,role:b.dataset.r});if(j.ok){accList=j.comptes;accUI()}else msg(accErr(j));return}
   if(a==='go'){const v=id=>($('#'+id)?$('#'+id).value.trim():'');b.disabled=true;msg('…');
-   if(accMode==='ob'&&accStep===1){const em=v('acc_em');if(!em){msg(ACCERR.courriel);return}const j=await accCall('acc_oubli',{email:em});if(j.ok){accStep=2;$('#accw').dataset.em=em;accUI();msg('')}else msg(ACCERR[j.error]||'Erreur.');return}
+   if(accMode==='ob'&&accStep===1){const em=v('acc_em');if(!em){msg(ACCERR.courriel);return}const j=await accCall('acc_oubli',{email:em});if(j.ok){accStep=2;$('#accw').dataset.em=em;accUI();msg('')}else msg(accErr(j));return}
    const em=accMode==='ob'?$('#accw').dataset.em:v('acc_em');
    const j=accMode==='cx'?await accCall('acc_connexion',{email:em,mdp:$('#acc_mdp').value}):accMode==='new'?await accCall('acc_inscrire',{nom:v('acc_nom'),email:em,mdp:$('#acc_mdp').value}):await accCall('acc_reinit',{email:em,code:v('acc_code'),mdp:$('#acc_mdp').value});
-   if(j.ok){$('#accw').dataset.open='';accSet(j)}else{msg(ACCERR[j.error]||'Erreur.');b.disabled=false}}
+   if(j.ok){$('#accw').dataset.open='';accSet(j)}else{msg(accErr(j));b.disabled=false}}
  }catch(x){msg('Pas de connexion au serveur. Réessaie avec du réseau.')}finally{accBusy=false}});
 // Info chantier
 const infoHTML=t=>{let h='',ul=false;const end=()=>{if(ul){h+='</ul>';ul=false}};
@@ -1960,7 +1962,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-08T20:06:05Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-08T20:31:04Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
