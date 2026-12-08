@@ -1428,7 +1428,9 @@ function markDel(id){DEL=DEL.filter(d=>d.id!==id);DEL.push({id,u:now()});if(DEL.
 function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
  (Array.isArray(r.del)?r.del:[]).forEach(d=>{if(!d||!d.id)return;const l=DEL.find(x=>x.id===d.id);if(!l){DEL.push({id:String(d.id),u:+d.u||0});ch=true}else if((+d.u||0)>l.u){l.u=+d.u;ch=true}});
  const dead=(id,u)=>DEL.some(d=>d.id===id&&d.u>=(u||0));
- const mergeList=(loc,rem,clean)=>{(Array.isArray(rem)?rem:[]).forEach(x=>{if(!x||!x.id)return;const c=clean(x),l=loc.find(y=>y.id===c.id);if(!l){if(!dead(c.id,c.u)){loc.push(c);ch=true}}else if((c.u||0)>(l.u||0)){Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,c);ch=true}});
+ // même date de modif mais contenu différent : la copie du serveur gagne (une vieille version de l'app avait pu effacer des infos)
+ const canon=o=>o&&typeof o==='object'?(Array.isArray(o)?'['+o.map(canon).join(',')+']':'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}'):JSON.stringify(o);
+ const mergeList=(loc,rem,clean)=>{(Array.isArray(rem)?rem:[]).forEach(x=>{if(!x||!x.id)return;const c=clean(x),l=loc.find(y=>y.id===c.id);if(!l){if(!dead(c.id,c.u)){loc.push(c);ch=true}}else if((c.u||0)>(l.u||0)||((c.u||0)===(l.u||0)&&canon(c)!==canon(l))){Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,c);ch=true}});
   for(let i=loc.length-1;i>=0;i--)if(dead(loc[i].id,loc[i].u)){if(loc===NT)trashAdd(loc[i]);loc.splice(i,1);ch=true}};
  mergeList(NT,r.notes,x=>cleanNote(x));
  mergeList(PJ,r.projects,x=>({id:String(x.id),name:String(x.name||''),u:+x.u||0,...(x.info?{info:String(x.info).slice(0,20000)}:{})}));
@@ -1834,7 +1836,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-08T18:11:28Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-08T18:16:41Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
