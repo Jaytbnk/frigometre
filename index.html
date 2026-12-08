@@ -905,6 +905,11 @@ details.mini[open]>summary{color:var(--ink)}
 
 .planb{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(73,225,240,.05)}.planb b{font-size:15px}.planb .tnote{margin:4px 0 0}.planb .nbtns{margin-top:8px}.planb .nwarn:empty{display:none}
 .ceq{margin-top:3px;font-size:13.5px;color:var(--mute)}
+:root{--ln:light-dark(#9a5b00,#ffc247)}
+.clines{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px}
+.lchip{display:inline-flex;align-items:baseline;gap:5px;padding:4px 11px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--ln) 60%,transparent);background:color-mix(in srgb,var(--ln) 14%,transparent);color:var(--ln);font-weight:700;font-size:14.5px}
+.lchip b{font:800 17px Figtree,sans-serif}.lchip i{font-style:normal;font-weight:600;font-size:11.5px;opacity:.85;margin-right:2px}
+.lnote{font-size:12.5px;font-weight:600;color:var(--ln)}
 .hds{margin:8px 0 2px;padding:8px 10px 10px;border:1.5px solid var(--line);border-radius:12px}
 .hdt{font-weight:700;font-size:14.5px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.hdt small{font-weight:500;font-size:12px;color:var(--mute)}
 .hdr{display:flex;gap:6px;margin-top:6px}.hdlk{font-style:normal;font-weight:600;font-size:12px;color:var(--cu)}.hdr .ck{flex:1;min-width:0}
@@ -1433,6 +1438,10 @@ const LFCHG=[[/AST-(?:09|12)24TUO/,{pre:24.6,r:0.21,max:65.6,gaz:'R-454B'}],[/AS
 const LINES=[[/AST-(?:09|12)24TUO/,'1/4 – 3/8'],[/AST-1824TUO/,'1/4 – 1/2'],[/AMO[234]-\d\dU3T25U/,'1/4 – 3/8 aux ports du condenseur'],[/SHC-12AC|SlimAir · type B\b/,'1/4 – 3/8']];
 function linesTxt(n){const e=n&&n.eq||'';const m=LINES.find(([re])=>re.test(e));if(!m)return '';let t='Lignes '+m[1];
  if(/AMO/.test(e)){if(/AST-1824DLSI/.test(e))t+=' · tête 18k : gaz 1/2 à la tête';if(/AST-2424DLSI/.test(e))t+=' · tête 24k : raccord gaz à vérifier'}return t}
+// en couleur dans le logement : grosseurs en gros, précisions à côté
+function linesHTML(n){const e=n&&n.eq||'';const m=LINES.find(([re])=>re.test(e));if(!m)return '';const sz=/^([\d/]+) – ([\d/]+)(.*)$/.exec(m[1]);if(!sz)return '';
+ const ex=[sz[3].trim()].filter(Boolean);if(/AMO/.test(e)){if(/AST-1824DLSI/.test(e))ex.push('tête 18k : gaz 1/2 à la tête');if(/AST-2424DLSI/.test(e))ex.push('tête 24k : raccord gaz à vérifier')}
+ return `<div class="clines"><span class="lchip">Lignes <b>${sz[1]}</b><i>liquide</i> <b>${sz[2]}</b><i>gaz</i></span>${ex.map(x=>`<span class="lnote">${esc(x)}</span>`).join('')}</div>`}
 const chgRule=n=>{const e=n&&n.eq||'';const m=LFCHG.find(([re])=>re.test(e));return m?m[1]:null};
 const fr1=x=>String(Math.round(x*10)/10).replace('.',',');
 const lgL=n=>{const v=n&&n.lg?parseFloat(String(n.lg.L).replace(',','.')):NaN;return isFinite(v)&&v>0?v:0};
@@ -1845,7 +1854,7 @@ function card(n){
   return `<div class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}${sg===1?'<span class="tpr"> · prêt pour la pression</span>':''}</span>${sg<=1?`<span class="dots" aria-label="${done} étapes sur ${RS.length}">${RS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':sg===3&&!mmReady(n)?`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`:''}<i class="opn" aria-hidden="true"></i></button></div>`}
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
  let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>${n.ty?`<div class="cty">${esc(tyTxt(n.ty))}</div>`:''}${planImg(n)?`<button type="button" class="plb" data-plan="${n.id}">Voir le plan du logement</button>`:''}`;
- h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}${n.eq?`<div class="ceq">${esc(n.eq)}</div>`:''}${linesTxt(n)?`<div class="ceq">${esc(linesTxt(n))}</div>`:''}${n.sl?`<div class="ceq">Sleeve dans le plancher (auto-nivelant) : lignes ${esc(n.sl.split(' ').join(', '))}</div>`:''}</div>`;
+ h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}${n.eq?`<div class="ceq">${esc(n.eq)}</div>`:''}${linesHTML(n)}${n.sl?`<div class="ceq">Sleeve dans le plancher (auto-nivelant) : lignes ${esc(n.sl.split(' ').join(', '))}</div>`:''}</div>`;
  h+=`<div class="clf"><label>Pieds de ligne${chgRule(n)&&chgRule(n).z?' (total)':''}<input type="number" inputmode="decimal" min="0" step="0.5" data-lf="${n.id}" value="${lgL(n)||''}" placeholder="optionnel" aria-label="Pieds de ligne"></label>${chgTxt(n)?`<span class="lfc" data-lfc="${n.id}">${chgTxt(n)}</span>`:`<span class="lfc" data-lfc="${n.id}"></span>`}</div>`;
  const HD=Array.isArray(n.hd)&&n.hd.length?n.hd:null,LH=HD?[]:hdOf(n);
  h+=`<div class="ck4">${ckList(n).filter(([k])=>!((HD||LH.length)&&k==='tete')).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
@@ -2052,7 +2061,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-08T21:57:29Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-08T22:00:32Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
