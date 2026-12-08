@@ -1360,7 +1360,8 @@ const F=['log','n','locd'];
 const STEPS=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Lignes faites'],['fl','Flares faits']];
 const OPT=[['fil','Filage fait'],['dr','Drain fait'],['fin','Finition faite']];
 const REQ_MM=[['fil','filage'],['fin','finition']]; // obligatoires avant la mise en marche
-const mmMiss=n=>REQ_MM.filter(([k])=>!n.ins[k]).map(([,l])=>l);
+const MM_NEED=[['cond','condenseur'],['tete','tête'],['lig','lignes'],['fl','flares'],['fil','filage'],['fin','finition']];
+const mmMiss=n=>MM_NEED.filter(([k])=>!n.ins[k]).map(([,l])=>l);
 const mmReady=n=>!mmMiss(n).length;
 const showOpt=(k,ins)=>REQ_MM.some(([r])=>r===k)||st.xopt.includes(k)||ins[k];
 const OLD_OPT=[['el','Électricité faite']]; // gardé dans les données, plus affiché
@@ -1599,9 +1600,13 @@ $('#nf').addEventListener('submit',e=>{e.preventDefault();const log=$('#n_log').
  if(!o.by)delete o.by;if(!ntEdit)NT.push({...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:now()});
  ntSave();ntClose();ntRender();$('#nmsg').textContent=''});
 // rendu
-const installed=n=>STEPS.every(([k])=>n.ins&&n.ins[k]);
+const PR_NEED=['tete','lig']; // on soude des accès sur le piping : pas besoin du condenseur ni des flares pour pressuriser
+const installed=n=>PR_NEED.every(k=>n.ins&&n.ins[k]);
 const isLeak=n=>!!(n.chk&&n.chk.r==='bad');
 const fkey=n=>isLeak(n)?'L':String(stage(n));
+const gkey=n=>{if(isLeak(n))return'gL';const g=stage(n);return g===3?(mmReady(n)?'g3':'g3b'):'g'+g};
+// le logement ouvert reste à sa place tant qu'on travaille dessus ; il se classe quand on le ferme
+let FZ=null;const ek=n=>FZ&&FZ.id===n.id?FZ.k:gkey(n);
 const stage=n=>n.chk?(n.mm&&n.chk.r!=='bad'?4:3):n.pr?2:installed(n)?1:0;
 const floorOf=l=>{const m=/^\s*(\d{3,4})\s*[a-z]?\s*$/i.exec(l||'');if(!m)return'';const f=Math.floor(+m[1]/100);return f<1?'':f===1?'1er étage':`${f}e étage`};
 const fdo=v=>v==='?'?'fait':fd(v);
@@ -1633,7 +1638,7 @@ function card(n){
  h+=`<div class="ck4">${STEPS.concat(OPT.filter(([k])=>showOpt(k,n.ins))).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
  if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
- if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">Test de pression : quand les 4 étapes sont faites.</div>`}
+ if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">Test de pression : quand la tête et les lignes sont posées.</div>`}
  else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}${+pr.t?' à '+new Date(+pr.t).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}).replace(':',' h '):''}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}${byT(n,'pr')}<span class="slk"><button type="button" data-pe="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="pr">Enlever</button></span></div></div>`;
   h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${byT(n,'chk')}<span class="slk"><button type="button" data-nc="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="chk">Enlever</button></span>${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
    :`<div class="step s2"><i>V</i><div><div class="wait">À vérifier</div>${chronoHTML(pr)}</div></div>`;
@@ -1662,11 +1667,12 @@ function ntRender(){
  $('#nfilt').innerHTML=FILT.filter(([v])=>v!=='L'||nLeak).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>fkey(n)===v).length}</b></button>`).join('');
  $('#nopt').innerHTML='<span>Cases en plus</span>'+OPT.filter(([k])=>!REQ_MM.some(([r])=>r===k)).map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${st.xopt.includes(k)}">${l}</button>`).join('')+'<small class="opth"><b>Filage</b> (fils passés dans les murs avant la fermeture) et <b>Finition</b> (après la peinture, équipements et thermostats raccordés) sont toujours affichés : il les faut pour être prêt pour la mise en marche.</small>';
  progUI(NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj));bakUI();moiUI();
- const list=inPj.filter(n=>st.nf===''||fkey(n)===st.nf).sort(byLog);
+ if(FZ&&st.nx!==FZ.id)FZ=null;
+ const list=inPj.filter(n=>st.nf===''||fkey(n)===st.nf||(FZ&&FZ.id===n.id&&FZ.f===st.nf)).sort(byLog);
  const grp=(k,t,a)=>a.length?`<div class="ngrp${k==='gL'?' leak':''}">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
  if(q&&list.length===1)st.nx=list[0].id;
  $('#nlist').innerHTML=!list.length?`<div class="nempty">${NT.length?'Aucun logement ici.':'Aucun logement pour l\'instant. Commence par « Ajouter un logement ».'}</div>`:
-  st.nf!==''?list.map(card).join(''):grp('gL','Fuites à réparer',list.filter(isLeak))+grp('g1','Prêts à mettre en pression',list.filter(n=>stage(n)===1))+grp('g2','Sous pression, à vérifier',list.filter(n=>stage(n)===2))+grp('g3','Prêts pour la mise en marche',list.filter(n=>stage(n)===3&&!isLeak(n)&&mmReady(n)))+grp('g3b','Pression vérifiée, reste filage ou finition',list.filter(n=>stage(n)===3&&!isLeak(n)&&!mmReady(n)))+grp('g0','Non complétés',list.filter(n=>stage(n)===0))+grp('g4','Mise en marche faite',list.filter(n=>stage(n)===4));
+  st.nf!==''?list.map(card).join(''):grp('gL','Fuites à réparer',list.filter(n=>ek(n)==='gL'))+grp('g1','Prêts à mettre en pression',list.filter(n=>ek(n)==='g1'))+grp('g2','Sous pression, à vérifier',list.filter(n=>ek(n)==='g2'))+grp('g3','Prêts pour la mise en marche',list.filter(n=>ek(n)==='g3'))+grp('g3b','Pression vérifiée, il reste des étapes',list.filter(n=>ek(n)==='g3b'))+grp('g0','Non complétés',list.filter(n=>ek(n)==='g0'))+grp('g4','Mise en marche faite',list.filter(n=>ek(n)==='g4'));
  phFill();ntPop='';ntOpenA='';
  if(ntAct&&ntAct.kind==='chk'){const n=NT.find(x=>x.id===ntAct.id),upd=()=>{const p0=num(n&&n.pr&&n.pr.p),p1=num($('#c_p').value),d=p1-p0;$('#c_diff').innerHTML=isFinite(d)?`Écart depuis la mise sous pression : <span style="color:${d<0?'var(--hi)':'var(--ok)'}">${d>0?'+':''}${String(Math.round(d*10)/10).replace('.',',')} psig</span>`:''};const el=$('#c_p');if(el){el.addEventListener('input',upd);upd()}}
 }
@@ -1733,7 +1739,7 @@ $('#nfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#nsearch').addEventListener('input',ntRender);
 $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-x]');if(!b)return;
  if(b.dataset.pv){phOpen(b.dataset.pv,b.dataset.pid);return}
- if(b.dataset.x){ntRm=null;st.nx=st.nx===b.dataset.x?null:b.dataset.x;ntOpenA=st.nx||'';ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(b.dataset.x){ntRm=null;st.nx=st.nx===b.dataset.x?null:b.dataset.x;{const fn=st.nx&&NT.find(x=>x.id===st.nx);FZ=fn?{id:fn.id,k:gkey(fn),f:fkey(fn)}:null}ntOpenA=st.nx||'';ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm&&!mmReady(n)){ntRender();return}if(b.dataset.mm)n.mm=today();else delete n.mm;setBy(n,'mm',!!b.dataset.mm);n.u=now();ntSave();ntRender();return}
  if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else{n.ins[k]=today();ntPop=n.id+'|'+k}setBy(n,k,!!n.ins[k]);n.u=now();ntSave();ntRender();return}
  if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));scTo({top:0,behavior:'smooth'})}
