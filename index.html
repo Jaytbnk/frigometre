@@ -557,7 +557,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div id="npjc" hidden style="margin-top:10px"><p class="nconf" style="margin:0" id="npjct"></p><div class="nbtns"><button class="btn dan" type="button" id="npjyes">Oui, supprimer le projet</button><button class="btn" type="button" id="npjnot">Non</button></div></div>
   </div>
   <details class="card infoc" id="ninfo" hidden><summary>Info chantier <small id="ninfos"></small></summary><div class="ib"><div id="ninfob"></div><div class="nbtns" id="ninfobt"><button class="btn" type="button" id="ninfoed">Modifier</button></div><div id="ninfof" hidden><textarea class="nin" id="ninfot" rows="14" placeholder="## Titre&#10;- une ligne par info"></textarea><p class="tnote" style="margin:4px 0 0">« ## » au début d'une ligne fait un titre, « - » fait une puce.</p><div class="nbtns"><button class="btn pri" type="button" id="ninfook">Enregistrer</button><button class="btn" type="button" id="ninfono">Annuler</button></div></div></div></details>
-  <details class="card infoc" id="njr" hidden><summary>Journal du chantier <small id="njrs"></small></summary><div class="ib"><div class="jnav"><button type="button" class="btn" id="njrp" aria-label="Jour précédent avec des changements">‹</button><input type="date" class="nin" id="njrd"><button type="button" class="btn" id="njrn" aria-label="Jour suivant avec des changements">›</button></div><div id="njrb"></div></div></details>
+  <details class="card infoc" id="njr" hidden><summary>Journal du chantier <small id="njrs"></small></summary><div class="ib"><div class="jnav"><button type="button" class="btn" id="njrp" aria-label="Jour précédent avec des changements">‹</button><input type="date" class="nin" id="njrd"><button type="button" class="btn" id="njrn" aria-label="Jour suivant avec des changements">›</button></div><div id="njrb"></div><div class="nbtns"><button type="button" class="btn pri" id="njrcp" hidden>Copier le résumé du jour</button></div><p class="nwarn" id="njrmsg" role="status"></p><textarea class="nin" id="njrta" rows="8" hidden readonly></textarea></div></details>
   <div style="max-width:720px">
    <div class="nbtns" style="margin-top:16px"><button class="btn pri" type="button" id="nnew" style="flex:1">+ Ajouter un logement</button></div>
    <div class="card gcard" id="nformc" hidden style="--c:var(--lo);margin-top:12px">
@@ -1592,21 +1592,31 @@ function jrEvents(){const E=[];jrNotes().forEach(n=>{const seen=new Set();(n.h||
  if(n.mm&&!seen.has('mm')&&/^\d{4}/.test(n.mm))E.push({t:0,day:n.mm,who:by.mm||'?',k:'mm',on:1,log:n.log})});return E}
 const inWin=t=>{if(!t)return true;const d=new Date(t),m=d.getHours()*60+d.getMinutes();return m>=300&&m<=870};
 let jrDay='';
-function jrBlock(E){const P={};E.forEach(e=>{(P[e.who]=P[e.who]||[]).push(e)});
+function jrGroups(E){const P={};E.forEach(e=>{(P[e.who]=P[e.who]||[]).push(e)});
  return Object.entries(P).sort((a,b)=>b[1].length-a[1].length).map(([who,arr])=>{const G={};arr.forEach(e=>{const key=(e.on?'':'x')+e.k;(G[key]=G[key]||[]).push(e)});
   const rows=Object.keys(G).sort((a,b)=>(a[0]==='x')-(b[0]==='x')||JORD.indexOf(a.replace(/^x/,''))-JORD.indexOf(b.replace(/^x/,''))).map(key=>{const g=G[key],k=key.replace(/^x/,''),off=key[0]==='x';
    const logs=[...new Set(g.map(e=>e.log))].sort((a,b)=>byLog({log:a},{log:b}));
    const extra=k==='pr'?[...new Set(g.map(e=>e.x).filter(Boolean))].map(p=>p+' psi').join(', '):k==='chkbad'?g.filter(e=>e.x).map(e=>`${e.log} : ${e.x}`).join(' ; '):'';
-   return `<li><b>${off?'Annulé : ':''}${JLAB[k]||k}</b> <span class="jc">${logs.length}</span> — ${logs.map(esc).join(', ')}${extra?` <span class="jx">(${esc(extra)})</span>`:''}</li>`}).join('');
-  return `<div class="jp"><div class="jw">${esc(who==='?'?'Nom inconnu':who)} <span class="jc">${arr.length}</span></div><ul>${rows}</ul></div>`}).join('')}
+   return {label:(off?'Annulé : ':'')+(JLAB[k]||k),logs,extra}});
+  return {who:who==='?'?'Nom inconnu':who,n:arr.length,rows}})}
+const jrBlock=E=>jrGroups(E).map(g=>`<div class="jp"><div class="jw">${esc(g.who)} <span class="jc">${g.n}</span></div><ul>${g.rows.map(r=>`<li><b>${esc(r.label)}</b> <span class="jc">${r.logs.length}</span> — ${r.logs.map(esc).join(', ')}${r.extra?` <span class="jx">(${esc(r.extra)})</span>`:''}</li>`).join('')}</ul></div>`).join('');
+const jrTxt=E=>jrGroups(E).map(g=>`${g.who} (${g.n})\n`+g.rows.map(r=>`- ${r.label} (${r.logs.length}) : ${r.logs.join(', ')}${r.extra?` (${r.extra})`:''}`).join('\n')).join('\n\n');
+function jrCopyText(){const E=jrEvents(),D=E.filter(e=>e.day===jrDay),win=D.filter(e=>inWin(e.t)),out=D.filter(e=>!inWin(e.t));
+ const pn=st.pj==='_none'?'Sans projet':pjName(st.pj);
+ return `Journal du chantier — ${pn} — ${fd(jrDay)} (5 h à 14 h 30)\n\n`+(win.length?jrTxt(win):'Aucun changement.')+(out.length?`\n\nEn dehors des heures (avant 5 h ou après 14 h 30)\n\n${jrTxt(out)}`:'')}
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}}
 function jrUI(){const pj=realPj()||st.pj==='_none';$('#njr').hidden=!pj;if(!pj)return;
  const E=jrEvents(),days=[...new Set(E.map(e=>e.day))].sort();if(!jrDay)jrDay=today();$('#njrd').value=jrDay;
  $('#njrs').textContent=days.length?`${days.length} jour${days.length>1?'s':''}`:'';
  if(!$('#njr').open)return;
  const D=E.filter(e=>e.day===jrDay),win=D.filter(e=>inWin(e.t)),out=D.filter(e=>!inWin(e.t));
  $('#njrp').disabled=!days.some(d=>d<jrDay);$('#njrn').disabled=!days.some(d=>d>jrDay);
+ $('#njrcp').hidden=!D.length;$('#njrmsg').textContent='';
  $('#njrb').innerHTML=`<p class="jh">${esc(fd(jrDay))} · de 5 h à 14 h 30</p>`+(win.length?jrBlock(win):'<p class="tnote">Aucun changement ce jour-là.</p>')+(out.length?`<p class="jh" style="margin-top:14px">En dehors des heures (avant 5 h ou après 14 h 30)</p>${jrBlock(out)}`:'')+(D.some(e=>!e.t)?'<p class="tnote" style="margin-top:10px">Les changements entrés avant le journal n\'ont pas d\'heure : ils sont classés par date.</p>':'')}
 $('#njr').addEventListener('toggle',jrUI);
+$('#njrcp').addEventListener('click',async()=>{const t=jrCopyText(),ok=await copyTxt(t);const ta=$('#njrta');
+ if(ok){ta.hidden=true;$('#njrmsg').textContent='Résumé copié. Colle-le dans ton autre programme.'}
+ else{ta.hidden=false;ta.value=t;ta.focus();ta.select();$('#njrmsg').textContent='Copie automatique impossible ici : le texte est sélectionné ci-dessous, copie-le à la main.'}});
 $('#njrd').addEventListener('change',()=>{jrDay=$('#njrd').value||today();jrUI()});
 $('#njrp').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e=>e.day))].sort().filter(d=>d<jrDay);if(days.length){jrDay=days.pop();jrUI()}});
 $('#njrn').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e=>e.day))].sort().filter(d=>d>jrDay);if(days.length){jrDay=days[0];jrUI()}});
@@ -1876,7 +1886,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-08T19:38:58Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-08T19:49:56Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
