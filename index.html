@@ -1658,7 +1658,9 @@ function card(n){
  else h+=`<div class="tact">${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`${mmReady(n)?`<button class="pri" data-mm="${n.id}" style="background:var(--st4);border-color:var(--st4)">Mise en marche faite</button>`:''}<button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button class="pri" data-rp="${n.id}" style="background:var(--hi);border-color:var(--hi);color:#fff">Fuite réparée : remettre sous pression</button>`:sg===4?`<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label><button data-ne="${n.id}">Modifier</button><button data-nd="${n.id}">Supprimer</button></div>`;
  return h+'</div>';
 }
-const FILT=[['','Tous'],['L','Fuites'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
+const FILT=[['','Tous'],['L','Fuites'],['A','Auto-nivelant à faire'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
+const anNeed=n=>prLoin(n)&&!(n.ins&&n.ins.an);
+const inFilt=(n,f)=>f===''||(f==='A'?anNeed(n):fkey(n)===f);
 st.ngc=st.ngc||{g4:true};
 st.nf=st.nf??'';
 const byLog=(a,b)=>{const x=String(a.log).trim(),y=String(b.log).trim(),dx=/^\d/.test(x),dy=/^\d/.test(y);return dx!==dy?(dx?1:-1):x.localeCompare(y,'fr',{numeric:true,sensitivity:'base'})};
@@ -1667,16 +1669,17 @@ function ntRender(){
  const q=$('#nsearch').value.trim().toLowerCase();
  const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,n.eq||'',n.ty?'unité '+n.ty:'',LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
  pjFix();const inPj=NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj).filter(n=>!q||hay(n).includes(q));
- const nLeak=inPj.filter(isLeak).length;if(st.nf==='L'&&!nLeak)st.nf='';
- $('#nfilt').innerHTML=FILT.filter(([v])=>v!=='L'||nLeak).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>fkey(n)===v).length}</b></button>`).join('');
+ const nLeak=inPj.filter(isLeak).length;if(st.nf==='L'&&!nLeak)st.nf='';const nAn=inPj.filter(anNeed).length;
+ $('#nfilt').innerHTML=FILT.filter(([v])=>(v!=='L'||nLeak)&&(v!=='A'||nAn||st.nf==='A')).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':v==='A'?'#d8b27a':SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>inFilt(n,v)).length}</b></button>`).join('');
  $('#nopt').innerHTML='<span>Cases en plus</span>'+OPT.filter(([k])=>!REQ_MM.some(([r])=>r===k)).map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${st.xopt.includes(k)}">${l}</button>`).join('')+'<small class="opth"><b>Filage</b> (fils passés dans les murs avant la fermeture) et <b>Finition</b> (après la peinture, équipements et thermostats raccordés) sont toujours affichés : il les faut pour être prêt pour la mise en marche.</small>';
  progUI(NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj));bakUI();moiUI();
  if(FZ&&st.nx!==FZ.id)FZ=null;
- const list=inPj.filter(n=>st.nf===''||fkey(n)===st.nf||(FZ&&FZ.id===n.id&&FZ.f===st.nf)).sort(byLog);
+ const list=inPj.filter(n=>inFilt(n,st.nf)||(FZ&&FZ.id===n.id&&FZ.f===st.nf)).sort(byLog);
+ const byFloor=a=>{const F=[];a.forEach(n=>{const f=floorOf(n.log)||'Autres';let g=F.find(x=>x[0]===f);if(!g)F.push(g=[f,[]]);g[1].push(n)});return F.map(([f,arr])=>grp('fl',f==='1er étage'?'RDC (1er étage)':f,arr)).join('')};
  const grp=(k,t,a)=>a.length?`<div class="ngrp${k==='gL'?' leak':''}">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
  if(q&&list.length===1)st.nx=list[0].id;
  $('#nlist').innerHTML=!list.length?`<div class="nempty">${NT.length?'Aucun logement ici.':'Aucun logement pour l\'instant. Commence par « Ajouter un logement ».'}</div>`:
-  st.nf!==''?list.map(card).join(''):grp('gL','Fuites à réparer',list.filter(n=>ek(n)==='gL'))+grp('g1','Prêts à mettre en pression',list.filter(n=>ek(n)==='g1'))+grp('g2','Sous pression, à vérifier',list.filter(n=>ek(n)==='g2'))+grp('g3','Prêts pour la mise en marche',list.filter(n=>ek(n)==='g3'))+grp('g3b','Pression vérifiée, il reste des étapes',list.filter(n=>ek(n)==='g3b'))+grp('g0','Non complétés',list.filter(n=>ek(n)==='g0'))+grp('g4','Mise en marche faite',list.filter(n=>ek(n)==='g4'));
+  st.nf==='A'?byFloor(list):st.nf!==''?list.map(card).join(''):grp('gL','Fuites à réparer',list.filter(n=>ek(n)==='gL'))+grp('g1','Prêts à mettre en pression',list.filter(n=>ek(n)==='g1'))+grp('g2','Sous pression, à vérifier',list.filter(n=>ek(n)==='g2'))+grp('g3','Prêts pour la mise en marche',list.filter(n=>ek(n)==='g3'))+grp('g3b','Pression vérifiée, il reste des étapes',list.filter(n=>ek(n)==='g3b'))+grp('g0','Non complétés',list.filter(n=>ek(n)==='g0'))+grp('g4','Mise en marche faite',list.filter(n=>ek(n)==='g4'));
  phFill();ntPop='';ntOpenA='';
  if(ntAct&&ntAct.kind==='chk'){const n=NT.find(x=>x.id===ntAct.id),upd=()=>{const p0=num(n&&n.pr&&n.pr.p),p1=num($('#c_p').value),d=p1-p0;$('#c_diff').innerHTML=isFinite(d)?`Écart depuis la mise sous pression : <span style="color:${d<0?'var(--hi)':'var(--ok)'}">${d>0?'+':''}${String(Math.round(d*10)/10).replace('.',',')} psig</span>`:''};const el=$('#c_p');if(el){el.addEventListener('input',upd);upd()}}
 }
@@ -1743,7 +1746,7 @@ $('#nfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#nsearch').addEventListener('input',ntRender);
 $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-x]');if(!b)return;
  if(b.dataset.pv){phOpen(b.dataset.pv,b.dataset.pid);return}
- if(b.dataset.x){ntRm=null;st.nx=st.nx===b.dataset.x?null:b.dataset.x;{const fn=st.nx&&NT.find(x=>x.id===st.nx);FZ=fn?{id:fn.id,k:gkey(fn),f:fkey(fn)}:null}ntOpenA=st.nx||'';ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(b.dataset.x){ntRm=null;st.nx=st.nx===b.dataset.x?null:b.dataset.x;{const fn=st.nx&&NT.find(x=>x.id===st.nx);FZ=fn?{id:fn.id,k:gkey(fn),f:st.nf}:null}ntOpenA=st.nx||'';ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm&&!mmReady(n)){ntRender();return}if(b.dataset.mm)n.mm=today();else delete n.mm;setBy(n,'mm',!!b.dataset.mm);n.u=now();ntSave();ntRender();return}
  if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else{n.ins[k]=today();ntPop=n.id+'|'+k}setBy(n,k,!!n.ins[k]);n.u=now();ntSave();ntRender();return}
  if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));scTo({top:0,behavior:'smooth'})}
