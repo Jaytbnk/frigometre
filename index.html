@@ -1834,7 +1834,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-08T18:08:28Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-08T18:11:28Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
@@ -1859,7 +1859,10 @@ const APPV='2026-12-08T18:08:28Z';try{const d=new Date(APPV);document.getElement
  addEventListener('touchend',async()=>{if(y0==null)return;y0=null;if(!arm){reset();return}
   busy=true;el.classList.remove('drag');el.classList.add('busy');el.style.transform='translate(-50%,40px)';lab.textContent='Actualisation…';
   try{if(TEAM)await Promise.race([teamSync(),new Promise(r=>setTimeout(r,6000))])}catch(e){}
-  try{await Promise.race([fetch(location.href.split('#')[0],{cache:'reload'}),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+  // va chercher la dernière version sur Internet (pas la copie du téléphone) et remplace la copie hors ligne avant de recharger
+  try{lab.textContent='Recherche de mise à jour…';const r=await Promise.race([fetch('index.html?chk='+Date.now(),{cache:'no-store'}),new Promise(r=>setTimeout(r,10000))]);
+   if(r&&r.ok){const t=await r.text();if(/const APPV='/.test(t)&&'caches' in window){const c=await caches.open('taillonpro-v1');await c.put('index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}}
+   const g=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(g)await Promise.race([g.update(),new Promise(r=>setTimeout(r,3000))]).catch(()=>{})}catch(e){}
   location.reload()},{passive:true});
 })();
 ntRender();if(JOIN)teamJoin(JOIN.code,JOIN.url);else if(TEAM)teamStart();else{teamUI();cloudInit()}
