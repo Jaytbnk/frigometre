@@ -557,6 +557,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div id="npjc" hidden style="margin-top:10px"><p class="nconf" style="margin:0" id="npjct"></p><div class="nbtns"><button class="btn dan" type="button" id="npjyes">Oui, supprimer le projet</button><button class="btn" type="button" id="npjnot">Non</button></div></div>
   </div>
   <details class="card infoc" id="ninfo" hidden><summary>Info chantier <small id="ninfos"></small></summary><div class="ib"><div id="ninfob"></div><div class="nbtns" id="ninfobt"><button class="btn" type="button" id="ninfoed">Modifier</button></div><div id="ninfof" hidden><textarea class="nin" id="ninfot" rows="14" placeholder="## Titre&#10;- une ligne par info"></textarea><p class="tnote" style="margin:4px 0 0">« ## » au début d'une ligne fait un titre, « - » fait une puce.</p><div class="nbtns"><button class="btn pri" type="button" id="ninfook">Enregistrer</button><button class="btn" type="button" id="ninfono">Annuler</button></div></div></div></details>
+  <details class="card infoc" id="njr" hidden><summary>Journal du chantier <small id="njrs"></small></summary><div class="ib"><div class="jnav"><button type="button" class="btn" id="njrp" aria-label="Jour précédent avec des changements">‹</button><input type="date" class="nin" id="njrd"><button type="button" class="btn" id="njrn" aria-label="Jour suivant avec des changements">›</button></div><div id="njrb"></div></div></details>
   <div style="max-width:720px">
    <div class="nbtns" style="margin-top:16px"><button class="btn pri" type="button" id="nnew" style="flex:1">+ Ajouter un logement</button></div>
    <div class="card gcard" id="nformc" hidden style="--c:var(--lo);margin-top:12px">
@@ -914,6 +915,8 @@ html.sa body::after{content:'';position:fixed;left:0;right:0;top:0;height:env(sa
 .updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);z-index:95;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:14px;background:#0f2a3d;border:1px solid rgba(73,225,240,.55);box-shadow:0 12px 30px rgba(0,0,0,.5);font-weight:700;font-size:15px;white-space:nowrap}.updbar button{min-height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--cu);color:#04202a;font:800 15px Figtree,sans-serif}
 
 .tpr{font-size:11px;color:var(--st1);font-weight:600;letter-spacing:.01em}
+
+.jnav{display:flex;gap:8px;align-items:center;margin:2px 0 10px}.jnav .btn{min-width:44px;min-height:44px;padding:0;font-size:20px}.jnav input{flex:1;min-height:44px}.jh{margin:4px 0 8px;font-weight:700;color:var(--cu);font-size:14.5px}.jp{margin:0 0 12px}.jw{font-weight:800;font-size:16px;margin-bottom:2px}.jp ul{margin:0;padding-left:18px}.jp li{font-size:14px;line-height:1.45;margin:3px 0}.jc{display:inline-block;min-width:20px;padding:0 6px;border-radius:9px;background:rgba(73,225,240,.12);color:var(--cu);font-size:12px;font-weight:700;text-align:center}.jx{color:var(--mute)}
 </style>
 <script>
 {
@@ -1391,13 +1394,15 @@ function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:Str
  if(x.eq)o.eq=String(x.eq).slice(0,80);
  if(x.ty)o.ty=String(x.ty).slice(0,12);
  if(x.sl)o.sl=String(x.sl).slice(0,80);
+ if(Array.isArray(x.h)){const h=x.h.filter(e=>Array.isArray(e)&&e.length>=4).slice(-300).map(e=>[+e[0]||0,String(e[1]||'').slice(0,30),String(e[2]||'').slice(0,6),e[3]?1:0,String(e[4]||'').slice(0,90)]);if(h.length)o.h=h}
  if(x.by&&typeof x.by==='object'){const b={};Object.keys(x.by).slice(0,20).forEach(k=>{if(/^\w{1,6}$/.test(k)&&x.by[k])b[k]=String(x.by[k]).slice(0,30)});if(Object.keys(b).length)o.by=b}
  let pr=cleanPr(x.pr);if(!pr&&(x.p||x.date||x.ta))pr={date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')};if(pr)o.pr=pr;
  let c=cleanChk(x.chk);if(!c&&(x.r||x.v))c=cleanChk({v:x.v,r:x.r});if(c)o.chk=c;
  if(x.ins&&typeof x.ins==='object')STEPS.concat(SLV,OPT,OLD_OPT).forEach(([k])=>{if(x.ins[k])o.ins[k]=String(x.ins[k])});
  if(x.lg&&typeof x.lg==='object'&&x.lg.L!=null&&String(x.lg.L)!=='')o.lg={m:String(x.lg.m||'aut'),d:String(x.lg.d||'1/4'),L:String(x.lg.L),pre:String(x.lg.pre??''),r:String(x.lg.r??'')};
  if(Array.isArray(x.ph))o.ph=x.ph.filter(p=>p&&/^[\w-]{4,40}$/.test(p.id)).slice(0,30).map(p=>({id:String(p.id),t:+p.t||0}));
- else if(x.idate||pr){const d=String(x.idate||(pr&&pr.date)||'?');STEPS.forEach(([k])=>o.ins[k]=d)}
+ // très vieilles notes seulement (avant les cases) : pas de « ins » du tout
+ if(!(x.ins&&typeof x.ins==='object')&&(x.idate||pr)){const d=String(x.idate||(pr&&pr.date)||'?');STEPS.forEach(([k])=>o.ins[k]=d)}
  if(x.d)o.n=(o.n?o.n+'\n':'')+'Durée : '+x.d;return o}
 const SERVEUR='https://script.google.com/macros/s/AKfycbxTaJLDnez92z-zCJeBjN-vlwNRIxtuMOK7tXCAXmFkmDfuyKtUyTgRRCiZAgwD_zRbIg/exec';
 const GURL=/^https:\/\/script\.google(usercontent)?\.com\//;
@@ -1574,6 +1579,37 @@ $('#nplan').addEventListener('click',e=>{if(e.target.id!=='nplanundo'||!planUndo
  U.filled.forEach(([id,f])=>{const n=NT.find(x=>x.id===id);if(!n)return;if('loc' in f){n.loc=f.loc;n.locd=f.locd}if(f.eq)delete n.eq;if(f.ty)delete n.ty;n.u=now()});
  if(U.info){const p=PJ.find(x=>x.id===realPj());if(p&&p.info===PLAN_INFO){delete p.info;p.u=now()}}
  planUndo=null;ntSave();ntRender();$('#nplanmsg').textContent=`Ajout annulé : ${k} logement${k>1?'s':''} retiré${k>1?'s':''}.`});
+// Journal du chantier : ce que chacun a fait, jour par jour (5 h à 14 h 30), tiré de l'historique des logements
+const JLAB={cond:'Condenseur posé',tete:'Tête posée',lig:'Lignes faites',fl:'Flares faits',an:'Auto-nivelant / scellant',fil:'Filage fait',dr:'Drain fait',fin:'Finition faite',el:'Électricité',pr:'Mis sous pression',chkok:'Pression vérifiée (OK)',chkbad:'Fuite trouvée',mm:'Mise en marche'};
+const JORD=['cond','tete','lig','fl','an','fil','dr','fin','el','pr','chkok','chkbad','mm'];
+const dstr=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const jrNotes=()=>NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj);
+function jrEvents(){const E=[];jrNotes().forEach(n=>{const seen=new Set();(n.h||[]).forEach(([t,who,k,on,x])=>{seen.add(k);let kk=k;if(k==='chk')kk=String(x).startsWith('bad')?'chkbad':'chkok';E.push({t,day:dstr(t),who:who||'?',k:kk,on,log:n.log,x:k==='pr'?x:k==='chk'?String(x).split('|').slice(1).join('|'):''})});
+ // données d'avant le journal : la date de chaque étape (sans l'heure)
+ const by=n.by||{};Object.entries(n.ins||{}).forEach(([k,d])=>{if(!seen.has(k)&&/^\d{4}-\d{2}-\d{2}$/.test(d))E.push({t:0,day:d,who:by[k]||'?',k,on:1,log:n.log})});
+ if(n.pr&&!seen.has('pr')&&n.pr.date)E.push({t:n.pr.t||0,day:n.pr.date,who:by.pr||'?',k:'pr',on:1,log:n.log,x:n.pr.p});
+ if(n.chk&&!seen.has('chk')&&n.chk.date)E.push({t:0,day:n.chk.date,who:by.chk||'?',k:n.chk.r==='bad'?'chkbad':'chkok',on:1,log:n.log,x:n.chk.n||''});
+ if(n.mm&&!seen.has('mm')&&/^\d{4}/.test(n.mm))E.push({t:0,day:n.mm,who:by.mm||'?',k:'mm',on:1,log:n.log})});return E}
+const inWin=t=>{if(!t)return true;const d=new Date(t),m=d.getHours()*60+d.getMinutes();return m>=300&&m<=870};
+let jrDay='';
+function jrBlock(E){const P={};E.forEach(e=>{(P[e.who]=P[e.who]||[]).push(e)});
+ return Object.entries(P).sort((a,b)=>b[1].length-a[1].length).map(([who,arr])=>{const G={};arr.forEach(e=>{const key=(e.on?'':'x')+e.k;(G[key]=G[key]||[]).push(e)});
+  const rows=Object.keys(G).sort((a,b)=>(a[0]==='x')-(b[0]==='x')||JORD.indexOf(a.replace(/^x/,''))-JORD.indexOf(b.replace(/^x/,''))).map(key=>{const g=G[key],k=key.replace(/^x/,''),off=key[0]==='x';
+   const logs=[...new Set(g.map(e=>e.log))].sort((a,b)=>byLog({log:a},{log:b}));
+   const extra=k==='pr'?[...new Set(g.map(e=>e.x).filter(Boolean))].map(p=>p+' psi').join(', '):k==='chkbad'?g.filter(e=>e.x).map(e=>`${e.log} : ${e.x}`).join(' ; '):'';
+   return `<li><b>${off?'Annulé : ':''}${JLAB[k]||k}</b> <span class="jc">${logs.length}</span> — ${logs.map(esc).join(', ')}${extra?` <span class="jx">(${esc(extra)})</span>`:''}</li>`}).join('');
+  return `<div class="jp"><div class="jw">${esc(who==='?'?'Nom inconnu':who)} <span class="jc">${arr.length}</span></div><ul>${rows}</ul></div>`}).join('')}
+function jrUI(){const pj=realPj()||st.pj==='_none';$('#njr').hidden=!pj;if(!pj)return;
+ const E=jrEvents(),days=[...new Set(E.map(e=>e.day))].sort();if(!jrDay)jrDay=today();$('#njrd').value=jrDay;
+ $('#njrs').textContent=days.length?`${days.length} jour${days.length>1?'s':''}`:'';
+ if(!$('#njr').open)return;
+ const D=E.filter(e=>e.day===jrDay),win=D.filter(e=>inWin(e.t)),out=D.filter(e=>!inWin(e.t));
+ $('#njrp').disabled=!days.some(d=>d<jrDay);$('#njrn').disabled=!days.some(d=>d>jrDay);
+ $('#njrb').innerHTML=`<p class="jh">${esc(fd(jrDay))} · de 5 h à 14 h 30</p>`+(win.length?jrBlock(win):'<p class="tnote">Aucun changement ce jour-là.</p>')+(out.length?`<p class="jh" style="margin-top:14px">En dehors des heures (avant 5 h ou après 14 h 30)</p>${jrBlock(out)}`:'')+(D.some(e=>!e.t)?'<p class="tnote" style="margin-top:10px">Les changements entrés avant le journal n\'ont pas d\'heure : ils sont classés par date.</p>':'')}
+$('#njr').addEventListener('toggle',jrUI);
+$('#njrd').addEventListener('change',()=>{jrDay=$('#njrd').value||today();jrUI()});
+$('#njrp').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e=>e.day))].sort().filter(d=>d<jrDay);if(days.length){jrDay=days.pop();jrUI()}});
+$('#njrn').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e=>e.day))].sort().filter(d=>d>jrDay);if(days.length){jrDay=days[0];jrUI()}});
 // Info chantier
 const infoHTML=t=>{let h='',ul=false;const end=()=>{if(ul){h+='</ul>';ul=false}};
  String(t||'').split('\n').forEach(l=>{const x=l.trim();if(/^##\s+/.test(x)){end();h+=`<h4>${esc(x.replace(/^##\s+/,''))}</h4>`}else if(/^[-•]\s+/.test(x)){if(!ul){h+='<ul>';ul=true}h+=`<li>${esc(x.replace(/^[-•]\s+/,''))}</li>`}else if(x){end();h+=`<p>${esc(x)}</p>`}else end()});end();return h};
@@ -1638,7 +1674,9 @@ function chronoTick(){$$('[data-chr]').forEach(e=>{const t0=+e.dataset.chr,el=Da
  if(b)b.textContent=(e.dataset.ap?'≈ ':'')+durTxt(el);if(sp)sp.textContent=ok?'24 h atteintes · prêt à vérifier':`encore ${durTxt(PRH*36e5-el)} avant 24 h`;if(bar)bar.style.width=Math.min(100,el/(PRH*36e5)*100).toFixed(1)+'%'})}
 setInterval(()=>{if(document.visibilityState==='visible')chronoTick()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chronoTick()});
-const setBy=(n,k,on)=>{n.by=n.by||{};if(on&&MOI)n.by[k]=MOI;else delete n.by[k];if(!Object.keys(n.by).length)delete n.by};
+// journal : chaque geste (coché, pression, vérification, mise en marche) est gardé dans le logement avec l'heure et le nom
+const hPush=(n,k,on)=>{const x=k==='pr'&&n.pr?String(n.pr.p||''):k==='chk'&&n.chk?(n.chk.r||'')+(n.chk.n?'|'+n.chk.n:''):'';n.h=(n.h||[]).concat([[Date.now(),MOI||'',k,on?1:0,x]]).slice(-300)};
+const setBy=(n,k,on)=>{n.by=n.by||{};const had=!!n.by[k];if(on||had)hPush(n,k,on);if(on&&MOI)n.by[k]=MOI;else delete n.by[k];if(!Object.keys(n.by).length)delete n.by};
 const byT=(n,k)=>n.by&&n.by[k]?` · ${esc(n.by[k])}`:'';
 function card(n){
  const c=n.chk,pr=n.pr,sg=stage(n),done=STEPS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
@@ -1677,7 +1715,7 @@ st.ngc=st.ngc||{g4:true};
 st.nf=st.nf??'';
 const byLog=(a,b)=>{const x=String(a.log).trim(),y=String(b.log).trim(),dx=/^\d/.test(x),dy=/^\d/.test(y);return dx!==dy?(dx?1:-1):x.localeCompare(y,'fr',{numeric:true,sensitivity:'base'})};
 function ntRender(){
- pjUI();try{planUI()}catch(e){}try{infoUI()}catch(e){}
+ pjUI();try{planUI()}catch(e){}try{infoUI()}catch(e){}try{jrUI()}catch(e){}
  const q=$('#nsearch').value.trim().toLowerCase();
  const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,n.eq||'',n.ty?'unité '+n.ty:'',n.sl?'sleeve '+n.sl:'',LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
  pjFix();const inPj=NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj).filter(n=>!q||hay(n).includes(q));
@@ -1838,7 +1876,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-08T18:32:29Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-08T19:38:58Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
