@@ -1474,7 +1474,7 @@ async function teamJoin(code,url){code=normCode(code);url=(url||SERVEUR||'').tri
  if(!GURL.test(url)){$('#teammsg').textContent='L\'adresse du serveur doit commencer par https://script.google.com/';return}
  if(code.length<4){$('#teammsg').textContent='Entre un numéro d\'au moins 4 chiffres.';return}
  if(TEAM&&TEAM.code===code&&TEAM.url===url){teamStart();return}
- $('#teamd').open=true;$('#teammsg').textContent='Connexion…';setTeam({url,code});
+ $('#teammsg').textContent='Connexion…';setTeam({url,code});$('#teamd').open=false;try{$('#nsync').textContent='connexion…'}catch(e){}
  const ok=await teamSync();const nv=TEAM&&TEAM.nouv;if(TEAM)delete TEAM.nouv;if(ok&&TEAM&&TEAM.code===code)$('#teamd').open=false;
  if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?(nv?`Nouvelle mémoire créée pour l'équipe ${code}. Donne ce numéro à tes collègues.`:`Bienvenue dans ${teamLabel(TEAM)}.`)+' Tes notes personnelles sont mises de côté et reviennent si tu quittes.':'Pas encore synchronisé : vérifie la connexion.';teamUI()}
 $('#team_on').addEventListener('click',()=>teamJoin($('#team_code').value,SERVEUR||$('#team_url').value));
