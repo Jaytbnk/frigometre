@@ -1611,7 +1611,7 @@ const prLoin=n=>n.loc==='toit'||n.loc==='ssol';
 const installed=n=>!!n.ins&&(prLoin(n)?!!(n.ins.tete||n.ins.lig):STEPS.every(([k])=>n.ins[k]));
 const isLeak=n=>!!(n.chk&&n.chk.r==='bad');
 const fkey=n=>isLeak(n)?'L':String(stage(n));
-const gkey=n=>{if(isLeak(n))return'gL';const g=stage(n);return g===3?(mmReady(n)?'g3':'g3b'):'g'+g};
+const gkey=n=>{if(isLeak(n))return'gL';if(anNeed(n))return'gA';const g=stage(n);return g===3?(mmReady(n)?'g3':'g3b'):'g'+g};
 // le logement ouvert reste à sa place tant qu'on travaille dessus ; il se classe quand on le ferme
 let FZ=null;const ek=n=>FZ&&FZ.id===n.id?FZ.k:gkey(n);
 const stage=n=>n.chk?(n.mm&&n.chk.r!=='bad'?4:3):n.pr?2:installed(n)?1:0;
@@ -1685,7 +1685,7 @@ function ntRender(){
  const grp=(k,t,a)=>a.length?`<div class="ngrp${k==='gL'?' leak':''}">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
  if(q&&list.length===1)st.nx=list[0].id;
  $('#nlist').innerHTML=!list.length?`<div class="nempty">${NT.length?'Aucun logement ici.':'Aucun logement pour l\'instant. Commence par « Ajouter un logement ».'}</div>`:
-  XF[st.nf]?byFloor(list):st.nf!==''?list.map(card).join(''):grp('gL','Fuites à réparer',list.filter(n=>ek(n)==='gL'))+grp('g1','Prêts à mettre en pression',list.filter(n=>ek(n)==='g1'))+grp('g2','Sous pression, à vérifier',list.filter(n=>ek(n)==='g2'))+grp('g3','Prêts pour la mise en marche',list.filter(n=>ek(n)==='g3'))+grp('g3b','Pression vérifiée, il reste des étapes',list.filter(n=>ek(n)==='g3b'))+grp('g0','Non complétés',list.filter(n=>ek(n)==='g0'))+grp('g4','Mise en marche faite',list.filter(n=>ek(n)==='g4'));
+  XF[st.nf]?byFloor(list):st.nf!==''?list.map(card).join(''):grp('gL','Fuites à réparer',list.filter(n=>ek(n)==='gL'))+grp('gA','Auto-nivelant à faire',list.filter(n=>ek(n)==='gA'))+grp('g1','Prêts à mettre en pression',list.filter(n=>ek(n)==='g1'))+grp('g2','Sous pression, à vérifier',list.filter(n=>ek(n)==='g2'))+grp('g3','Prêts pour la mise en marche',list.filter(n=>ek(n)==='g3'))+grp('g3b','Pression vérifiée, il reste des étapes',list.filter(n=>ek(n)==='g3b'))+grp('g0','Non complétés',list.filter(n=>ek(n)==='g0'))+grp('g4','Mise en marche faite',list.filter(n=>ek(n)==='g4'));
  phFill();ntPop='';ntOpenA='';
  if(ntAct&&ntAct.kind==='chk'){const n=NT.find(x=>x.id===ntAct.id),upd=()=>{const p0=num(n&&n.pr&&n.pr.p),p1=num($('#c_p').value),d=p1-p0;$('#c_diff').innerHTML=isFinite(d)?`Écart depuis la mise sous pression : <span style="color:${d<0?'var(--hi)':'var(--ok)'}">${d>0?'+':''}${String(Math.round(d*10)/10).replace('.',',')} psig</span>`:''};const el=$('#c_p');if(el){el.addEventListener('input',upd);upd()}}
 }
