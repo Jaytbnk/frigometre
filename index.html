@@ -1602,10 +1602,10 @@ $('#nf').addEventListener('submit',e=>{e.preventDefault();const log=$('#n_log').
  if(!o.by)delete o.by;if(!ntEdit)NT.push({...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:now()});
  ntSave();ntClose();ntRender();$('#nmsg').textContent=''});
 // rendu
-// condenseur sur le toit ou au sous-sol : on soude des accès sur le piping, donc on pressurise dès que la tête est posée
+// condenseur sur le toit ou au sous-sol : on soude des accès sur le piping, donc on pressurise dès que la tête OU les lignes sont posées
 // ailleurs (balcon…) : il faut les 4 étapes
 const prLoin=n=>n.loc==='toit'||n.loc==='ssol';
-const installed=n=>!!n.ins&&(prLoin(n)?!!n.ins.tete:STEPS.every(([k])=>n.ins[k]));
+const installed=n=>!!n.ins&&(prLoin(n)?!!(n.ins.tete||n.ins.lig):STEPS.every(([k])=>n.ins[k]));
 const isLeak=n=>!!(n.chk&&n.chk.r==='bad');
 const fkey=n=>isLeak(n)?'L':String(stage(n));
 const gkey=n=>{if(isLeak(n))return'gL';const g=stage(n);return g===3?(mmReady(n)?'g3':'g3b'):'g'+g};
@@ -1642,7 +1642,7 @@ function card(n){
  h+=`<div class="ck4">${STEPS.concat(prLoin(n)||n.ins.an?SLV:[],OPT.filter(([k])=>showOpt(k,n.ins))).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
  if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
- if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">${prLoin(n)?`Test de pression : dès que la tête est posée (condenseur ${n.loc==='toit'?'sur le toit':'au sous-sol'}).`:'Test de pression : quand les 4 étapes sont faites.'}</div>`}
+ if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">${prLoin(n)?`Test de pression : dès que la tête ou les lignes sont posées (condenseur ${n.loc==='toit'?'sur le toit':'au sous-sol'}).`:'Test de pression : quand les 4 étapes sont faites.'}</div>`}
  else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}${+pr.t?' à '+new Date(+pr.t).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}).replace(':',' h '):''}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}${byT(n,'pr')}<span class="slk"><button type="button" data-pe="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="pr">Enlever</button></span></div></div>`;
   h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${byT(n,'chk')}<span class="slk"><button type="button" data-nc="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="chk">Enlever</button></span>${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
    :`<div class="step s2"><i>V</i><div><div class="wait">À vérifier</div>${chronoHTML(pr)}</div></div>`;
