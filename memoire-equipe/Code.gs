@@ -673,7 +673,7 @@ function comptes_(cie, corps) {
   } finally { verrou.releaseLock(); }
 }
 
-// Ce qu'un non-admin ne peut pas faire : marquer un stock manquant comme acheté, ou l'effacer.
+// Ce qu'un non-admin ne peut pas faire : marquer un stock manquant comme acheté, ou l'effacer ; changer les cases d'un chantier.
 function proteger(actuel, d) {
   const srv = new Map();
   (actuel.notes || []).forEach(function (o) { if (o && o.id) srv.set(String(o.id), o); });
@@ -686,5 +686,16 @@ function proteger(actuel, d) {
     return o;
   });
   const del = (d.del || []).filter(function (x) { return !(x && /^sk_/.test(String(x.id))); });
-  return { notes: notes, projects: d.projects, del: del };
+  // les cases d'un chantier (p.ck) : seuls les admins les changent
+  const spj = new Map();
+  (actuel.projects || []).forEach(function (p) { if (p && p.id) spj.set(String(p.id), p); });
+  const projects = (d.projects || []).map(function (p) {
+    if (!p || !p.id) return p;
+    const s = spj.get(String(p.id)), avant = s && s.ck ? JSON.stringify(s.ck) : '', apres = p.ck ? JSON.stringify(p.ck) : '';
+    if (avant === apres) return p;
+    const c = JSON.parse(JSON.stringify(p));
+    if (s && s.ck) c.ck = s.ck; else delete c.ck;
+    return c;
+  });
+  return { notes: notes, projects: projects, del: del };
 }

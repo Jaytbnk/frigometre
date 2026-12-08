@@ -434,6 +434,7 @@ details a{color:var(--cu)}
 .optc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:14px;color:var(--mute)}
 .optc button{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
 .optc button[aria-pressed=true]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok)}
+.optc button[disabled]{opacity:.55;cursor:not-allowed}
 .nform[hidden]{display:none!important}
 .nform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .nform .full{grid-column:1/-1}
@@ -1892,7 +1893,7 @@ function ntRender(){
  pjFix();const inPj=NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj).filter(n=>!q||hay(n).includes(q));
  const nLeak=inPj.filter(isLeak).length;if(st.nf==='L'&&!nLeak)st.nf='';const nAn=inPj.filter(anNeed).length,nFl=inPj.filter(flNeed).length;
  $('#nfilt').innerHTML=FILT.filter(([v])=>(v!=='L'||nLeak)&&(v!=='A'||nAn||st.nf==='A')&&(v!=='F'||nFl||st.nf==='F')).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':v==='A'?'#d8b27a':v==='F'?'#7fd3a8':SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>inFilt(n,v)).length}</b></button>`).join('');
- {const pj=realPj();$('#nopt').innerHTML=pj?'<span>Cases de ce chantier</span>'+ALLK.map(([k])=>`<button type="button" data-ck="${k}" aria-pressed="${ckOn({pj},k)}">${CKS[k]}</button>`).join('')+'<small class="opth">Pour toute l\'équipe. Une case enlevée disparaît des logements et ne compte plus pour « prêt pour la pression » ni pour la mise en marche. Électricité est une case en plus, jamais obligatoire. Filage et finition, s\'ils sont actifs, sont demandés avant la mise en marche.</small>':'<span>Cases</span><small class="opth">Choisis un chantier pour régler ses cases.</small>'}
+ {const pj=realPj(),can=!TEAM||isAdmin();$('#nopt').innerHTML=pj?'<span>Cases de ce chantier</span>'+ALLK.map(([k])=>`<button type="button" data-ck="${k}" aria-pressed="${ckOn({pj},k)}"${can?'':' disabled'}>${CKS[k]}</button>`).join('')+(can?'':'<small class="opth"><b>Seuls les admins peuvent ajouter ou enlever des cases.</b> Connecte-toi avec un compte admin (Mémoire d\'équipe › Compte).</small>')+'<small class="opth">Pour toute l\'équipe. Une case enlevée disparaît des logements et ne compte plus pour « prêt pour la pression » ni pour la mise en marche. Électricité est une case en plus, jamais obligatoire. Filage et finition, s\'ils sont actifs, sont demandés avant la mise en marche.</small>':'<span>Cases</span><small class="opth">Choisis un chantier pour régler ses cases.</small>'}
  progUI(NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj));bakUI();moiUI();
  if(FZ&&st.nx!==FZ.id)FZ=null;
  const list=inPj.filter(n=>inFilt(n,st.nf)||(FZ&&FZ.id===n.id&&FZ.f===st.nf)).sort(byLog);
@@ -1924,7 +1925,7 @@ function progUI(list){
 $('#nmoiok').addEventListener('click',()=>{const v=$('#nmoin').value.trim().slice(0,30);if(!v){$('#nmoin').focus();return}MOI=v;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();teamHead();ntRender()});
 $('#nmoin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nmoiok').click()}});
 $('#moich').addEventListener('click',()=>{MOI='';try{localStorage.removeItem('frigoMoi')}catch(e){}moiUI();teamHead();$('#nmoin').value='';scTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nmoin').focus(),300)});
-$('#nopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ck){const p=PJ.find(x=>x.id===realPj());if(!p)return;const k=b.dataset.ck,cur=ALLK.map(([x])=>x).filter(x=>ckOn({pj:p.id},x));p.ck=cur.includes(k)?cur.filter(x=>x!==k):ALLK.map(([x])=>x).filter(x=>x===k||cur.includes(x));p.u=now();ntSave();ntRender();return}const k=b.dataset.o;if(!k)return;st.xopt=st.xopt.includes(k)?st.xopt.filter(x=>x!==k):[...st.xopt,k];save();ntRender()});
+$('#nopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ck){if(TEAM&&!isAdmin())return;const p=PJ.find(x=>x.id===realPj());if(!p)return;const k=b.dataset.ck,cur=ALLK.map(([x])=>x).filter(x=>ckOn({pj:p.id},x));p.ck=cur.includes(k)?cur.filter(x=>x!==k):ALLK.map(([x])=>x).filter(x=>x===k||cur.includes(x));p.u=now();ntSave();ntRender();return}const k=b.dataset.o;if(!k)return;st.xopt=st.xopt.includes(k)?st.xopt.filter(x=>x!==k):[...st.xopt,k];save();ntRender()});
 // photos (gardées dans ce téléphone ; partagées par la mémoire d'équipe si elle est active)
 const PDB=(()=>{let p=null;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('frigoPhotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  const tx=(m,f)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('ph',m),q=f(t.objectStore('ph'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
@@ -2061,7 +2062,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-08T22:05:36Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-08T22:16:29Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
