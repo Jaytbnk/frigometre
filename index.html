@@ -1358,10 +1358,10 @@ const fd=ds=>{if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new 
 const since=ds=>{const d=daysSince(ds);return d==null||d<0?'':d===0?' · aujourd\'hui':` · depuis ${d} jour${d>1?'s':''}`};
 const F=['log','n','locd'];
 const STEPS=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Lignes faites'],['fl','Flares faits']];
-// lignes qui DESCENDENT au sous-sol : sleeve dans le plancher du logement, auto-nivelant / scellant à faire ici
-// (les lignes qui montent au toit passent dans la dalle du dessus : rien à faire dans ce logement)
+// auto-nivelant / scellant : seulement au PLANCHER du logement, là où un sleeve passe (selon les plans).
+// n.sl = lignes qui passent dans son plancher (ex. « 308 309 »). Sans info des plans : condenseur au sous-sol.
 const SLV=[['an','Auto-nivelant / scellant fait']];
-const slvNeed=n=>n.loc==='ssol';
+const slvNeed=n=>!!n.sl||n.loc==='ssol';
 const OPT=[['fil','Filage fait'],['dr','Drain fait'],['fin','Finition faite']];
 const REQ_MM=[['fil','filage'],['fin','finition']]; // obligatoires avant la mise en marche
 const MM_NEED=[['cond','condenseur'],['tete','tête'],['lig','lignes'],['fl','flares'],['fil','filage'],['fin','finition']];
@@ -1386,6 +1386,7 @@ function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:Str
  if(x.mm)o.mm=String(x.mm);
  if(x.eq)o.eq=String(x.eq).slice(0,80);
  if(x.ty)o.ty=String(x.ty).slice(0,12);
+ if(x.sl)o.sl=String(x.sl).slice(0,80);
  if(x.by&&typeof x.by==='object'){const b={};Object.keys(x.by).slice(0,20).forEach(k=>{if(/^\w{1,6}$/.test(k)&&x.by[k])b[k]=String(x.by[k]).slice(0,30)});if(Object.keys(b).length)o.by=b}
  let pr=cleanPr(x.pr);if(!pr&&(x.p||x.date||x.ta))pr={date:String(x.date||''),p:String(x.p||''),ta:String(x.ta||'')};if(pr)o.pr=pr;
  let c=cleanChk(x.chk);if(!c&&(x.r||x.v))c=cleanChk({v:x.v,r:x.r});if(c)o.chk=c;
@@ -1640,7 +1641,7 @@ function card(n){
   return `<div class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}</span>${sg===0?`<span class="dots" aria-label="${STEPS.filter(([k])=>n.ins[k]).length} étapes sur 4">${STEPS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':sg===3&&!mmReady(n)?`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`:''}<i class="opn" aria-hidden="true"></i></button></div>`}
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
  let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>${n.ty?`<div class="cty">${esc(tyTxt(n.ty))}</div>`:''}`;
- h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}${n.eq?`<div class="ceq">${esc(n.eq)}</div>`:''}</div>`;
+ h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}${n.eq?`<div class="ceq">${esc(n.eq)}</div>`:''}${n.sl?`<div class="ceq">Sleeve dans le plancher (auto-nivelant) : lignes ${esc(n.sl.split(' ').join(', '))}</div>`:''}</div>`;
  h+=`<div class="ck4">${STEPS.concat(slvNeed(n)||n.ins.an?SLV:[],OPT.filter(([k])=>showOpt(k,n.ins))).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
  if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
@@ -1672,7 +1673,7 @@ const byLog=(a,b)=>{const x=String(a.log).trim(),y=String(b.log).trim(),dx=/^\d/
 function ntRender(){
  pjUI();try{planUI()}catch(e){}try{infoUI()}catch(e){}
  const q=$('#nsearch').value.trim().toLowerCase();
- const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,n.eq||'',n.ty?'unité '+n.ty:'',LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
+ const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,n.eq||'',n.ty?'unité '+n.ty:'',n.sl?'sleeve '+n.sl:'',LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
  pjFix();const inPj=NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj).filter(n=>!q||hay(n).includes(q));
  const nLeak=inPj.filter(isLeak).length;if(st.nf==='L'&&!nLeak)st.nf='';const nAn=inPj.filter(anNeed).length,nFl=inPj.filter(flNeed).length;
  $('#nfilt').innerHTML=FILT.filter(([v])=>(v!=='L'||nLeak)&&(v!=='A'||nAn||st.nf==='A')&&(v!=='F'||nFl||st.nf==='F')).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':v==='A'?'#d8b27a':v==='F'?'#7fd3a8':SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>inFilt(n,v)).length}</b></button>`).join('');
