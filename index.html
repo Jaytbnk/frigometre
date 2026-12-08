@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('sa')}catch(e){}</script>
 <meta name="theme-color" content="#071120">
 <title>TaillonPro</title>
 <meta name="application-name" content="TaillonPro">
@@ -899,12 +900,14 @@ details.mini[open]>summary{color:var(--ink)}
 
 /* barre du bas : plus petite et immobile (marge du bas figée au chargement, pas de rebond) */
 @media(max-width:720px){
- nav{padding:4px 10px max(4px,calc(var(--sab,0px) - 12px));transform:translateZ(0);will-change:transform}
+ nav{padding:4px 10px max(4px,calc(var(--sab,0px) - 12px))}
  .tab{flex-direction:row;gap:8px;min-height:42px;font-size:14.5px;padding:4px 10px;border-radius:11px}
  .tab svg{width:19px;height:19px}
  body{padding-bottom:calc(62px + var(--sab,0px))}
 }
-html.sa,html.sa body{overscroll-behavior-y:none}
+html.sa{height:100%;overflow:hidden}
+html.sa body{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:none}
+html.sa body::after{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:rgba(7,17,32,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:60;pointer-events:none}
 </style>
 <script>
 {
@@ -1255,7 +1258,7 @@ function th(){
 }
 $('#thsys').addEventListener('change',e=>{st.ths=+e.target.value;st.thm='';save();th()});
 $('#thm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.thm=b.dataset.m;save();th()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){st.tab=b.dataset.go;all();window.scrollTo(0,0)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){st.tab=b.dataset.go;all();scTo({top:0})}});
 
 // ---------- relais d'interverrouillage ----------
 st.rm=st.rm||'heat';st.rr=st.rr??1;
@@ -1360,6 +1363,10 @@ const mmReady=n=>!mmMiss(n).length;
 const showOpt=(k,ins)=>REQ_MM.some(([r])=>r===k)||st.xopt.includes(k)||ins[k];
 const OLD_OPT=[['el','Électricité faite']]; // gardé dans les données, plus affiché
 const LOCS={balcon:'Balcon',toit:'Toit',ssol:'Sous-sol',autre:'Autre'};
+// app de l'écran d'accueil : c'est le corps de la page qui défile (la barre du bas reste collée)
+const scEl=()=>document.documentElement.classList.contains('sa')?document.body:null;
+const scTo=o=>{const e=scEl();try{(e||window).scrollTo(o)}catch(x){if(e)e.scrollTop=o.top||0;else window.scrollTo(0,o.top||0)}};
+const scY=()=>{const e=scEl();return e?e.scrollTop:window.scrollY};
 // Le Hector : infos tirées des plans Autodesk (plans REF MC Ventilation, 7 déc. 2026)
 const PLAN_HECTOR='101s2A 102s2C 103s2A 104s2B 105s2B 107bgC:18AC 108bgC:18AC 109bgC:18AC 110bgC:18AC 111bdC:18AC 112bdC:18AC 113bgB:12AC 114bgB:12AC 115bdB:12AC 116bdD:24C 117bdC:18AC 118bdD:24C 119bdD:24C 120bdB:12AC 121bdC:18AC 122bdC:18AC 123bdD:24C 124bdD:24C 125bdD:24C 126bdC:18AC 127bdA:09AC 128bdA:09AC 129bdA:09AC 130bdA:09AC 131bdA:09AC 132bdB:12AC 133bdC:18AC 134bgB:12AC 135bgB:12AC 136bgB:12AC 137bgB:12AC 138bgB:12AC 201bgB:12AC/BB01 202s1B/B03 203s1B/B02 204s1B/B01 205bgD:24C/C01 206bgC:24AE/C02 207s1A/B07 208s1C/C03 209s1C/A05 210s1A/B13 211s1D/D01 212s1B 213s1B 214s1B/B12 215bgB:12AC/B11 216bgB:12AC/B10 217bgB:12AC/B09 218bgB:12AC/B34 219bdB:12AC/B35 220bdB:12AC/B08 221s1bA/A06-A 222s1bA/A07-A 223bdA:09AC/A08 224bdB:12AC/B22 225bdB:12AC/B25 226bdC:24AE/C06 227bdD:24C/C07 228bdB:12AC/B23 229rB/B21-A 230bdC:18AC/C09 231bdC:24AE/B24 232bdD:24C/C10 233bdC:24AE/CC01 234bdC:18AC/D05 235bdB:12AC 236bdA:09AC/B20 237bdB:09AC/B37 238bdA:09AC/B38 239bdB:12AC/B14 240bdB:12AC/B06 241bdB:12AC/B32 242bgB:12AC/B31 243bgB:12AC/B05 244bgB:12AC/B04 245bgA:09AC/A02 246s1B/A01 301bgB:12AC/BB01 302s1C/B03 303s1B/B02 304s1C/B01 305bgD:24C/C01 306bgC:24AE/C02 307s1A/B07 308tD/C03 309tC/A05 310s1C/A09 311s1A/B13 312s1D/D01 313s1B/A04-A 314s1B/A03-A 315s1B/B12 316bgB:12AC/B11 317bgB:12AC/B10 318bgB:12AC/B09 319bgB:12AC/B34 320bdB:12AC/B35 321bdB:12AC/B08 322rA/A06-A 323rA/A07-A 324bdA:09AC/A08 325bdB:12AC/B22 326bdB:12AC/B25 327bdC:24AE/C06 328bdD:24C/C07 329bdB:12AC/B23 330rB/B21-A 331bdC:18AC/C09 332bdC:24AE/B24 333bdD:24C/C10 334bdC:24AE/CC01 335bdC:18AC/D05 336bdB:12AC 337bdA:09AC/B20 338bdB:09AC/B37 339bdA:09AC/B38 340bdB:12AC/B14 341bdB:12AC/B06 342bdB:12AC/B32 343bgB:12AC/B31 344bgB:12AC/B05 345bgB:12AC/B04 346bgA:09AC/A02 347s1B/A01 401bgB:12AC/BB01 402tB/B03 403tB/B02 404tD/B01 405bgD:24C/C01 406bgC:24AE/C05 407tD/B07 408tD/C03 409tC/A05 410tC/A09 411tA/C13 412bdD:24AE/C14 413bdC:18AC/C15 414tB 415bgB:12AC/B11 416bgB:12AC/B10 417bgB:12AC/B09 418bgB:12AC/B34 419bdB:12AC/B35 420bdB:12AC/B08 421rA 422bdA:09AC/A11 423bdA:09AC/A10 424bdC:12AC/C16 425bdD:24AE/D06 426bdD:24C/C08 427bdB:12AC/B23 428rB/B21-A 429bdC:18AC/C09 430bdC:24AE/B24 431bdD:24C/C10 432bdB:24AE/B41 433bdC:18AC/C18 434bdB:12AC 435bdA:09AC/B20 436bdB:09AC/B37 437bdA:09AC/B38 438bdB:12AC/B14 439bdB:12AC/B06 440bdB:12AC/B32 441bgB:12AC/B31 442bgB:12AC/B05 443bgB:12AC/B04 444bgA:09AC/A02 445tA/A01 501bgB:12AC/BB01 502tB/B03 503tB/B02 504tB/B01 505bgD:24C/C01 506bgC:24AE/C05 507tD/B07 508tD/C03 509tC/A05 510tC/A09 511tB/C13 512tC/C14 513tC/C15 514tB/B12 515bgB:12AC/B11 516bgB:12AC/B10 517bgB:12AC/B09 518bgB:12AC/B34 519bdB:12AC/B35 520bdB:12AC/B08 521rA/A06-A 522rA 523bdA:09AC/A10 524bdC:12AC/C19 525bdD:36AC/C11 526bdB:12AC/B26 527rB/B21-A 528bdB:18AC/B39 529bdB:24AE/A19 530bdD:36AC/C17 531bdD:36AC/C18 532bdB:12AC 533bdA:09AC/B20 534bdB:09AC/B37 535bdA:09AC/B38 536bdB:12AC/B14 537bdB:12AC/B06 538bdB:12AC/B32 539bgB:12AC/B31 540bgB:12AC/B05 541bgB:12AC/B04 542bgA:09AC/A02 543tA 601bgB:12AC/BB01 602tB/B03 603tB/B02 604tC/B01 605bgD:24C/C01 606bgD:24AE/CC02 607bdC:12AC/D08 608bdC:12AC/D07 609tB 610tA/A20 611tB/B12 612bgB:12AC/B11 613bgB:12AC/B10 614bgB:12AC/B09 615bgB:12AC/B34 616bdB:12AC/B35 617bdB:12AC/B08 618rA/A06-A 619rA 620bdB:09AC/A10 621bdC:12AC/C19 622bdD:36AC/C11 623bdC:12AC/B26 624rB/B21-A 625bdC:18AC/B39 626bdB:12AC/A19 627bdD:24C/C17 628bdD:36AC/C18 629bdB:12AC 630bdA:09AC/B20 631bdB:09AC/B37 632bdA:09AC/B38 633bdB:12AC/B14 634bdB:12AC/B06 635bdB:12AC/B32 636bgB:12AC/B31 637bgB:12AC/B05 638bgB:12AC/B04 639bgA:09AC/A02 640tA 701tC/C04 702tB/B42 703tB 704tB/B18 705tB/B17 706tB/B36 707tD/D04 708tD/D03 709tB/B33 710tB/B16 711tB/B15 712bgD:48AC/D02';
 const PLAN_TY=Object.fromEntries('A01=400 A02=400 A03-A=400 A04-A=401 A05=401 A06-A=401 A07-A=402 A08=402 A09=403 A10=403 A11=403 A19=406 A20=406 B01=407 B02=407 B03=407 B04=408 B05=408 B06=409 B07=410 B08=410 B09=411 B10=411 B11=412 B12=413 B13=413 B14=413 B15=414 B16=414 B17=414 B18=415 B20=415 B21-A=416 B22=416 B23=417 B24=418 B25=418 B26=419 B31=420 B32=421 B33=422 B34=422 B35=423 B36=423 B37=424 B38=424 B39=425 B41=426 BB01=426 C01=427 C02=427 C03=427 C04=428 C05=428 C06=428 C07=429 C08=430 C09=430 C10=430 C11=431 C13=432 C14=432 C15=433 C16=433 C17=433 C18=434 C19=434 CC01=435 CC02=435 D01=436 D02=436 D03=436 D04=437 D05=437 D06=438 D07=438 D08=438'.split(' ').map(x=>x.split('=')));
@@ -1683,7 +1690,7 @@ function progUI(list){
   <div class="pg-bar${anim?' anim':''}" role="img" aria-label="Avancement du chantier : ${pct} pour cent">${cells.map(([i,on],j)=>`<i style="--c:${SCOL[i]};--d:${j*14}ms"${on?'':' class="off"'}></i>`).join('')}</div>`}
 $('#nmoiok').addEventListener('click',()=>{const v=$('#nmoin').value.trim().slice(0,30);if(!v){$('#nmoin').focus();return}MOI=v;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();teamHead();ntRender()});
 $('#nmoin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nmoiok').click()}});
-$('#moich').addEventListener('click',()=>{MOI='';try{localStorage.removeItem('frigoMoi')}catch(e){}moiUI();teamHead();$('#nmoin').value='';window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nmoin').focus(),300)});
+$('#moich').addEventListener('click',()=>{MOI='';try{localStorage.removeItem('frigoMoi')}catch(e){}moiUI();teamHead();$('#nmoin').value='';scTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nmoin').focus(),300)});
 $('#nopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.o;st.xopt=st.xopt.includes(k)?st.xopt.filter(x=>x!==k):[...st.xopt,k];save();ntRender()});
 // photos (gardées dans ce téléphone ; partagées par la mémoire d'équipe si elle est active)
 const PDB=(()=>{let p=null;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('frigoPhotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -1730,7 +1737,7 @@ $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-
  if(b.dataset.x){ntRm=null;st.nx=st.nx===b.dataset.x?null:b.dataset.x;ntOpenA=st.nx||'';ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm&&!mmReady(n)){ntRender();return}if(b.dataset.mm)n.mm=today();else delete n.mm;setBy(n,'mm',!!b.dataset.mm);n.u=now();ntSave();ntRender();return}
  if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else{n.ins[k]=today();ntPop=n.id+'|'+k}setBy(n,k,!!n.ins[k]);n.u=now();ntSave();ntRender();return}
- if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));window.scrollTo({top:0,behavior:'smooth'})}
+ if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));scTo({top:0,behavior:'smooth'})}
  else if(b.dataset.rp){ntAct={id:b.dataset.rp,kind:'pr',redo:true};ntDel=null;ntRm=null;ntRender();const el=$('#a_p');if(el)el.focus()}
  else if(b.dataset.pe){ntAct={id:b.dataset.pe,kind:'pr'};ntDel=null;ntRm=null;ntRender();const el=$('#a_p');if(el)el.focus()}
  else if(b.dataset.rm){ntRm={id:b.dataset.rm,kind:b.dataset.rk};ntAct=null;ntDel=null;ntRender()}
@@ -1817,9 +1824,9 @@ if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||locat
  document.body.appendChild(el);const lab=el.querySelector('span');
  let y0=null,x0=0,arm=false,busy=false;
  const reset=()=>{el.classList.remove('show','arm','drag');el.style.transform=''};
- addEventListener('touchstart',e=>{if(busy||window.scrollY>2||!$('#phv').hidden||!$('#nformc').hidden||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;arm=false},{passive:true});
+ addEventListener('touchstart',e=>{if(busy||scY()>2||!$('#phv').hidden||!$('#nformc').hidden||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;arm=false},{passive:true});
  addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);
-  if(dy<=8||dx>dy||window.scrollY>2){reset();arm=false;return}
+  if(dy<=8||dx>dy||scY()>2){reset();arm=false;return}
   el.classList.add('show','drag');el.style.transform=`translate(-50%,${Math.min(dy*.5,80)-20}px)`;arm=dy>120;el.classList.toggle('arm',arm);lab.textContent=arm?'Relâche pour actualiser':'Tire pour actualiser'},{passive:true});
  addEventListener('touchend',async()=>{if(y0==null)return;y0=null;if(!arm){reset();return}
   busy=true;el.classList.remove('drag');el.classList.add('busy');el.style.transform='translate(-50%,40px)';lab.textContent='Actualisation…';
@@ -1829,7 +1836,7 @@ if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||locat
 })();
 ntRender();if(JOIN)teamJoin(JOIN.code,JOIN.url);else if(TEAM)teamStart();else{teamUI();cloudInit()}
 $('#vnote').addEventListener('click',()=>vacToNote());
-function vacToNote(){const b=curVB();st.tab='nt';all();window.scrollTo(0,0);ntOpen(null);$('#n_n').value=`Test de vide — ${b.n} : ${$('#va1').value||'—'} microns${$('#vat').value?` après ${$('#vat').value} ${st.du.vat==='h'?'h':'min'}`:''}`}
+function vacToNote(){const b=curVB();st.tab='nt';all();scTo({top:0});ntOpen(null);$('#n_n').value=`Test de vide — ${b.n} : ${$('#va1').value||'—'} microns${$('#vat').value?` après ${$('#vat').value} ${st.du.vat==='h'?'h':'min'}`:''}`}
 // ---------- état / unités ----------
 function reunit(kind,nv){
  if(kind==='T'&&nv!==st.T){const old=st.T;['st','lt','qt','ra','sa','ea','oa','hrt'].filter(id=>$('#'+id)).forEach(id=>{const v=num($('#'+id).value);if(isFinite(v)){const c=toC(v);st.T=nv;$('#'+id).value=fmt(fromC(c),1).replace(/,0$/,'');st.T=old}});st.T=nv}
@@ -1858,7 +1865,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.ref=b.dataset.r;closeSheets();all()}});
 $('#uT').addEventListener('click',e=>{const b=e.target.closest('button');if(b){reunit('T',b.dataset.v);all()}});
 $('#uP').addEventListener('click',e=>{const b=e.target.closest('button');if(b){reunit('P',b.dataset.v);all()}});
-$$('.tab').forEach(b=>b.addEventListener('click',()=>{st.tab=b.dataset.g==='out'?'tools':'nt';all();window.scrollTo(0,0)}));
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{st.tab=b.dataset.g==='out'?'tools':'nt';all();scTo({top:0})}));
 ['sp','st','lp','lt'].forEach(id=>$('#'+id).addEventListener('input',()=>{calcSH();tdCalc()}));
 ['qt','qp'].forEach(id=>$('#'+id).addEventListener('input',calcPT));
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const inp=$('#'+b.dataset.s),isP=['sp','lp','qp'].includes(b.dataset.s),stp=isP?PS[st.P]:1,v=num(inp.value);
