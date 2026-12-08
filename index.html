@@ -110,12 +110,12 @@ nav{display:flex;gap:4px}
    <div class="u" id="uT" aria-label="Unité de température"><button data-v="F">°F</button><button data-v="C">°C</button></div>
    <div class="u" id="uP" aria-label="Unité de pression"><button data-v="psi">psig</button><button data-v="kpa">kPa</button><button data-v="bar">bar</button></div>
   </div>
-  <nav role="tablist">
-   <button class="tab" role="tab" data-g="nts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Chantier</button>
-   <button class="tab" role="tab" data-g="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18"/></svg>Outils</button>
-  </nav>
  </div>
 </header>
+<nav role="tablist" class="wrap">
+   <button class="tab" role="tab" data-g="nts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Chantier</button>
+   <button class="tab" role="tab" data-g="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18"/></svg>Outils</button>
+</nav>
 
 <style>
 main.wrap{padding-top:22px;padding-bottom:44px}
@@ -900,17 +900,17 @@ details.mini[open]>summary{color:var(--ink)}
 
 /* barre du bas : plus petite et immobile (marge du bas figée au chargement, pas de rebond) */
 @media(max-width:720px){
- nav{padding:3px 10px max(4px,calc(var(--sab,0px) - 16px))}
+ nav.wrap{position:sticky;top:0;bottom:auto;left:auto;right:auto;z-index:50;gap:6px;padding:6px max(4vw,14px);margin:0 auto 2px;border-top:0;border-bottom:1px solid rgba(73,225,240,.12);box-shadow:0 8px 20px -12px rgba(0,0,0,.6);background:rgba(7,17,32,.86)}
+ html.sa nav.wrap{top:env(safe-area-inset-top)}
+ main.wrap{padding-top:14px}
  .tab{flex-direction:row;gap:8px;min-height:38px;font-size:14.5px;padding:3px 10px;border-radius:10px}
  .tab svg{width:18px;height:18px}
- body{padding-bottom:calc(52px + var(--sab,0px))}
+ body{padding-bottom:env(safe-area-inset-bottom)}
  header .top{padding-top:max(8px,calc(env(safe-area-inset-top) - 6px));padding-bottom:6px}
  h1{font-size:26px!important}
  details.teamd>summary{min-height:40px;padding:5px 12px}
 }
-html.sa{height:calc(100% + var(--gap,0px));overflow:hidden}
-html.sa nav{bottom:calc(-1 * var(--gap,0px))}
-html.sa body{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:none}
+html.sa,html.sa body{overscroll-behavior-y:none}
 html.sa body::after{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:rgba(7,17,32,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:60;pointer-events:none}
 </style>
 <script>
@@ -1367,8 +1367,7 @@ const mmReady=n=>!mmMiss(n).length;
 const showOpt=(k,ins)=>REQ_MM.some(([r])=>r===k)||st.xopt.includes(k)||ins[k];
 const OLD_OPT=[['el','Électricité faite']]; // gardé dans les données, plus affiché
 const LOCS={balcon:'Balcon',toit:'Toit',ssol:'Sous-sol',autre:'Autre'};
-// app de l'écran d'accueil : c'est le corps de la page qui défile (la barre du bas reste collée)
-const scEl=()=>document.documentElement.classList.contains('sa')?document.body:null;
+const scEl=()=>null; // la page défile normalement (la barre est en haut)
 const scTo=o=>{const e=scEl();try{(e||window).scrollTo(o)}catch(x){if(e)e.scrollTop=o.top||0;else window.scrollTo(0,o.top||0)}};
 const scY=()=>{const e=scEl();return e?e.scrollTop:window.scrollY};
 // Le Hector : infos tirées des plans Autodesk (plans REF MC Ventilation, 7 déc. 2026)
@@ -1820,9 +1819,6 @@ if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||locat
 // Barre du bas : la marge de sécurité (barre d'accueil de l'iPhone) est mesurée une fois, pour que la barre ne bouge pas quand le navigateur cache ses outils
 (function(){const set=()=>{const p=document.createElement('div');p.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:0;padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';document.body.appendChild(p);const v=parseFloat(getComputedStyle(p).paddingBottom)||0;p.remove();document.documentElement.style.setProperty('--sab',Math.min(v,40)+'px')};
  set();let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;set()}});addEventListener('orientationchange',()=>setTimeout(set,300));
- // iPhone (app de l'écran d'accueil) : la fenêtre est parfois plus courte que l'écran de la hauteur de la barre d'état, ce qui laisse un vide sous la barre du bas
- const gap=()=>{if(!document.documentElement.classList.contains('sa'))return;const sh=innerHeight>innerWidth?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);let g=Math.round(sh-innerHeight);if(!(g>0&&g<=100))g=0;document.documentElement.style.setProperty('--gap',g+'px')};
- gap();addEventListener('resize',gap);addEventListener('orientationchange',()=>setTimeout(gap,300));
  if(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))document.documentElement.classList.add('sa')})();
 // Tirer pour actualiser (app ajoutée à l'écran d'accueil : Safari n'offre plus ce geste)
 (function(){const SA=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!SA)return;
