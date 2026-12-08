@@ -540,8 +540,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 </div>
     <div id="teamc" hidden><p style="margin:0 0 6px;font-weight:600;color:var(--ok)" id="teamname">Connecté à la mémoire d'équipe.</p><p class="nwarn" style="margin-top:0">Tu vois maintenant les logements de ton équipe. Tes notes personnelles reviennent quand tu quittes.</p>
      <p style="margin:8px 0">Numéro d'équipe : <b id="teamcode" style="font:800 22px/1 Figtree,sans-serif;letter-spacing:.12em;color:var(--cu)"></b></p>
-     <div class="nbtns"><button class="btn pri" type="button" id="team_inv">Copier le lien d'invitation</button><button class="btn" type="button" id="team_now">Synchroniser maintenant</button><button class="btn" type="button" id="team_imp" hidden></button><button class="btn dan" type="button" id="team_off">Quitter</button></div>
-     <div id="teamoffc" hidden class="tact" style="margin-top:10px"><span class="nconf" id="teamofft"></span><button data-off="1">Quitter quand même</button><button data-off="0">Annuler</button></div></div>
+     <div class="nbtns"><button class="btn pri" type="button" id="team_inv">Copier le lien d'invitation</button><button class="btn" type="button" id="team_imp" hidden></button><button class="btn dan" type="button" id="team_off">Quitter</button></div></div>
     <p class="nwarn" id="teammsg"></p>
    </div></details>
    <div class="card" id="nmoi" hidden style="margin:0 0 12px;padding:14px;border:1.5px solid var(--cu)"><label class="lab" for="nmoin" style="min-height:0;font-weight:700;color:var(--ink);font-size:16px">Ton prénom ?</label><p class="tnote" style="margin:2px 0 8px">Il sera noté à côté de ce que tu coches (condenseur, tête, pression…), pour savoir qui a fait quoi.</p><div style="display:flex;gap:8px"><input class="nin" id="nmoin" autocomplete="given-name" placeholder="ex. Jay" style="flex:1"><button class="btn pri" type="button" id="nmoiok">OK</button></div></div>
@@ -1466,7 +1465,7 @@ function teamHead(){const d=$('#teamd'),err=d&&d.classList.contains('err');
  $('#tdot').className='tdot'+(TEAM?' on':'');
  $('#tpills').innerHTML=TEAM&&!err?`${MOI?`<span class="tpill">${ICP}${esc(MOI)}</span>`:''}<span class="tpill tp2">${ICT}${esc(tn)}</span>`:''}
 function teamUI(){teamHead();
- if($('#teamcode'))$('#teamcode').textContent=TEAM?TEAM.code:'';$('#teamf').hidden=!!TEAM;$('#teamc').hidden=!TEAM;$('#teamurlw').hidden=!!SERVEUR;$('#teamoffc').hidden=true;
+ if($('#teamcode'))$('#teamcode').textContent=TEAM?TEAM.code:'';$('#teamf').hidden=!!TEAM;$('#teamc').hidden=!TEAM;$('#teamurlw').hidden=!!SERVEUR;
  if(!TEAM)return;$('#teamname').textContent=TEAM.nom?`Connecté à ${teamLabel(TEAM)}.`:'Connexion à la mémoire d\'équipe…';
  const n=personal().length,ib=$('#team_imp');ib.hidden=!n||!TEAM.nom;ib.textContent=`Ajouter mes ${n} logement${n>1?'s':''} personnel${n>1?'s':''} à ${teamLabel(TEAM)}`}
 function teamStart(){teamUI();clearInterval(teamTimer);if(!TEAM)return;teamSync();teamTimer=setInterval(()=>{if(document.visibilityState==='visible')teamSync()},60000)}
@@ -1479,7 +1478,6 @@ async function teamJoin(code,url){code=normCode(code);url=(url||SERVEUR||'').tri
  if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?(nv?`Nouvelle mémoire créée pour l'équipe ${code}. Donne ce numéro à tes collègues.`:`Bienvenue dans ${teamLabel(TEAM)}.`)+' Tes notes personnelles sont mises de côté et reviennent si tu quittes.':'Pas encore synchronisé : vérifie la connexion.';teamUI()}
 $('#team_on').addEventListener('click',()=>teamJoin($('#team_code').value,SERVEUR||$('#team_url').value));
 $('#team_code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#team_on').click()}});
-$('#team_now').addEventListener('click',()=>teamSync());
 
 
 $('#team_imp').addEventListener('click',()=>{if(!TEAM)return;
@@ -1492,8 +1490,7 @@ $('#team_imp').addEventListener('click',()=>{if(!TEAM)return;
 function teamLeave(){const t=TEAM;dropTeamCache(t);setTeam(null);$('#teamd').open=true;$('#teammsg').textContent=`Tu as quitté ${teamLabel(t)}. Ses logements restent dans sa mémoire d'équipe ; tes notes personnelles sont revenues.`}
 $('#team_off').addEventListener('click',async()=>{if(!TEAM)return;$('#teammsg').textContent='Envoi des derniers changements…';
  if(await teamSync())teamLeave();
- else if(TEAM){$('#teammsg').textContent='';$('#teamofft').textContent='Pas de connexion : les changements pas encore envoyés seront perdus.';$('#teamoffc').hidden=false}});
-$('#teamoffc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.off==='1')teamLeave();else $('#teamoffc').hidden=true});
+ else if(TEAM){$('#teammsg').textContent='Pas de connexion : tu restes dans l\'équipe pour ne pas perdre tes derniers changements. Réessaie « Quitter » quand tu as du réseau.'}});
 $('#team_inv').addEventListener('click',async()=>{if(!TEAM)return;
  const link='https://jaytbnk.github.io/frigometre/?'+(SERVEUR&&TEAM.url===SERVEUR?'code='+encodeURIComponent(TEAM.code):'equipe='+btoa(unescape(encodeURIComponent(JSON.stringify({url:TEAM.url,code:TEAM.code})))));
  try{await navigator.clipboard.writeText(link);$('#teammsg').textContent=`Lien copié. Envoie-le à tes collègues : il les connecte directement à l'équipe.`}catch(e){$('#teammsg').textContent=link}});
