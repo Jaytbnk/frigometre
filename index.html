@@ -900,8 +900,7 @@ details.mini[open]>summary{color:var(--ink)}
 
 /* barre du bas : plus petite et immobile (marge du bas figée au chargement, pas de rebond) */
 @media(max-width:720px){
- nav.wrap{position:sticky;top:0;bottom:auto;left:auto;right:auto;z-index:50;gap:6px;padding:6px max(4vw,14px);margin:0 auto 2px;border-top:0;border-bottom:1px solid rgba(73,225,240,.12);box-shadow:0 8px 20px -12px rgba(0,0,0,.6);background:rgba(7,17,32,.86)}
- html.sa nav.wrap{top:env(safe-area-inset-top)}
+ nav.wrap{position:relative;top:auto;bottom:auto;left:auto;right:auto;z-index:50;gap:6px;padding:6px max(4vw,14px);margin:0 auto 2px;border-top:0;border-bottom:1px solid rgba(73,225,240,.12);box-shadow:0 8px 20px -12px rgba(0,0,0,.6);background:rgba(7,17,32,.86)}
  main.wrap{padding-top:14px}
  .tab{flex-direction:row;gap:8px;min-height:38px;font-size:14.5px;padding:3px 10px;border-radius:10px}
  .tab svg{width:18px;height:18px}
@@ -1656,7 +1655,7 @@ function card(n){
 const FILT=[['','Tous'],['L','Fuites'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
 st.ngc=st.ngc||{g4:true};
 st.nf=st.nf??'';
-const byLog=(a,b)=>String(a.log).localeCompare(String(b.log),'fr',{numeric:true});
+const byLog=(a,b)=>{const x=String(a.log).trim(),y=String(b.log).trim(),dx=/^\d/.test(x),dy=/^\d/.test(y);return dx!==dy?(dx?1:-1):x.localeCompare(y,'fr',{numeric:true,sensitivity:'base'})};
 function ntRender(){
  pjUI();try{planUI()}catch(e){}try{infoUI()}catch(e){}
  const q=$('#nsearch').value.trim().toLowerCase();
