@@ -725,7 +725,8 @@ footer b span{color:var(--cu)}
  --ink:#e3eef9;--mute:#8aa1bb;--cu:#49e1f0;--lo:#5c9dff;--hi:#ff6b6b;--ok:#3edc8c;--vio:#a693ff;--face:#eef3f8;
  --st0:#8e7cf0;--st1:#49e1f0;--st2:#5c9dff;--st3:#f3b94e;--st4:#3edc8c;
  --sh:inset 0 1px 0 rgba(255,255,255,.035),0 14px 32px -22px rgba(0,0,0,.9)}
-body{background:radial-gradient(130% 55% at 50% -12%,rgba(73,225,240,.13),transparent 62%),radial-gradient(90% 40% at 100% 100%,rgba(92,157,255,.07),transparent 60%),var(--bg);background-attachment:fixed}
+html{background:var(--bg)}body{background:transparent}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(130% 55% at 50% -12%,rgba(73,225,240,.13),transparent 62%),radial-gradient(90% 40% at 100% 100%,rgba(92,157,255,.07),transparent 60%),var(--bg)}
 ::selection{background:rgba(73,225,240,.35)}
 /* en-tête */
 header{background:transparent}
@@ -895,6 +896,15 @@ details.mini[open]>summary{color:var(--ink)}
 .infoc{max-width:720px;margin-top:12px;padding:0}.infoc>summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;min-height:48px}.infoc>summary::-webkit-details-marker{display:none}.infoc>summary small{font-weight:500;color:var(--mute);font-size:13px}.infoc>summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}.infoc[open]>summary::after{transform:rotate(-135deg)}.infoc .ib{padding:0 18px 16px}.infoc h4{margin:16px 0 4px;font-size:14px;color:var(--cu)}.infoc #ninfob>h4:first-child{margin-top:2px}.infoc p{margin:3px 0;font-size:14.5px;line-height:1.45}.infoc ul{margin:3px 0;padding-left:18px}.infoc li{font-size:14.5px;line-height:1.45;margin:3px 0;overflow-wrap:anywhere}.infoc textarea{min-height:260px;font-size:14px;line-height:1.4}
 
 .spill.sp3b{color:#ffd27a;background:rgba(243,185,78,.14);border:1.5px dashed var(--st3);font-weight:700}
+
+/* barre du bas : plus petite et immobile (marge du bas figée au chargement, pas de rebond) */
+@media(max-width:720px){
+ nav{padding:4px 10px max(4px,calc(var(--sab,0px) - 12px));transform:translateZ(0);will-change:transform}
+ .tab{flex-direction:row;gap:8px;min-height:42px;font-size:14.5px;padding:4px 10px;border-radius:11px}
+ .tab svg{width:19px;height:19px}
+ body{padding-bottom:calc(62px + var(--sab,0px))}
+}
+html.sa,html.sa body{overscroll-behavior-y:none}
 </style>
 <script>
 {
@@ -1796,6 +1806,10 @@ cgUI(true);
 $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+// Barre du bas : la marge de sécurité (barre d'accueil de l'iPhone) est mesurée une fois, pour que la barre ne bouge pas quand le navigateur cache ses outils
+(function(){const set=()=>{const p=document.createElement('div');p.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:0;padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';document.body.appendChild(p);const v=parseFloat(getComputedStyle(p).paddingBottom)||0;p.remove();document.documentElement.style.setProperty('--sab',Math.min(v,40)+'px')};
+ set();let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;set()}});addEventListener('orientationchange',()=>setTimeout(set,300));
+ if(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))document.documentElement.classList.add('sa')})();
 // Tirer pour actualiser (app ajoutée à l'écran d'accueil : Safari n'offre plus ce geste)
 (function(){const SA=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!SA)return;
  const el=document.createElement('div');el.className='ptr';el.setAttribute('role','status');
