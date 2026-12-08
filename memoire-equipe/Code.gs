@@ -349,14 +349,17 @@ function traiter(corps) {
   } finally { v0.releaseLock(); }
   if (cie && cie.bloque) return { ok: false, error: 'bloque' };
   if (!cie) return { ok: false, error: 'code' };
+  if (corps.action && /^acc_/.test(corps.action)) return comptes(cie, corps);
   if (corps.action) return photo(cie, corps);
   const verrou = LockService.getScriptLock();
   verrou.waitLock(25000);
   try {
     const actuel = lire(cie.ss);
+    const role = roleSession(cie, corps.session);
+    if (corps.data && role !== 'admin') corps.data = proteger(actuel, corps.data);
     const fusion = corps.data ? fusionner(actuel, corps.data) : actuel;
     if (corps.data && signature(fusion) !== signature(actuel)) ecrire(cie.ss, fusion);
-    return { ok: true, nom: cie.nom, jeton: cie.jeton, cid: cie.cid, nouveau: !!cie.nouveau, data: fusion };
+    return { ok: true, nom: cie.nom, jeton: cie.jeton, cid: cie.cid, nouveau: !!cie.nouveau, role: role || '', data: fusion };
   } finally {
     verrou.releaseLock();
   }
@@ -453,4 +456,124 @@ function ecrire(ss, d) {
   remplacer(feuille(ss, 'Logements', ENT_LOG), ENT_LOG, logs);
   remplacer(feuille(ss, 'Projets', ENT_PJ), ENT_PJ, d.projects.map(function (p) { return [txt(p.name), txt(p.id), JSON.stringify(p)]; }));
   remplacer(feuille(ss, 'Supprimés', ENT_DEL), ENT_DEL, d.del.map(function (x) { return [x.id, x.u]; }));
+}
+
+// ---------- comptes (nom, courriel, mot de passe) et droits admin ----------
+// Un onglet « Comptes » dans le fichier de chaque équipe. Le premier compte créé dans une équipe est admin ;
+// un admin peut ensuite nommer d'autres admins. Tu peux aussi changer la colonne « Rôle » à la main (admin / membre).
+const ENT_ACC = ['Nom', 'Courriel', 'Rôle', 'Créé le', 'Mot de passe (chiffré)', 'Sessions (ne pas modifier)', 'Code oubli (chiffré)', 'Code expire', 'Essais'];
+function feuilleAcc(cie) {
+  const f = feuille(cie.ss, 'Comptes', ENT_ACC);
+  if (f.getRange(1, ENT_ACC.length).getValue() !== ENT_ACC[ENT_ACC.length - 1]) f.getRange(1, 1, 1, ENT_ACC.length).setValues([ENT_ACC]);
+  return f;
+}
+function sha(t) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t))); }
+function normCourriel(e) { return String(e || '').trim().toLowerCase(); }
+function lireComptes(cie) {
+  const f = feuilleAcc(cie), v = lignes(f);
+  return { f: f, L: v.map(function (r, i) { let ses = []; try { ses = JSON.parse(r[5] || '[]'); } catch (e) {}
+    return { rang: i + 2, nom: String(r[0]), email: normCourriel(r[1]), role: /^admin/i.test(String(r[2])) ? 'admin' : 'membre', mdp: String(r[4] || ''), ses: Array.isArray(ses) ? ses : [], code: String(r[6] || ''), exp: +r[7] || 0, essais: +r[8] || 0 }; }) };
+}
+function ecrireCompte(f, a) {
+  f.getRange(a.rang, 1, 1, ENT_ACC.length).setNumberFormat('@').setValues([[a.nom, a.email, a.role, a.cree || f.getRange(a.rang, 4).getValue(), a.mdp, JSON.stringify(a.ses.slice(-15)), a.code, String(a.exp || ''), String(a.essais || 0)]]);
+}
+function nouvelleSession(a) { const t = nouveauJeton(); a.ses.push(sha(t)); return t; }
+function compteSession(cie, session) {
+  if (!session || String(session).length < 20) return null;
+  const h = sha(session), C = lireComptes(cie);
+  for (let i = 0; i < C.L.length; i++) if (C.L[i].ses.indexOf(h) >= 0) return { a: C.L[i], C: C };
+  return null;
+}
+function roleSession(cie, session) { try { const r = compteSession(cie, session); return r ? r.a.role : ''; } catch (e) { return ''; } }
+function publicCompte(a) { return { nom: a.nom, email: a.email, role: a.role }; }
+// anti-devinette : 8 essais ratés par courriel par 15 minutes
+function tropEssais(cle) {
+  const c = CacheService.getScriptCache(), n = +(c.get(cle) || 0);
+  return n >= 8;
+}
+function rate(cle) { const c = CacheService.getScriptCache(); c.put(cle, String((+(c.get(cle) || 0)) + 1), 900); }
+
+function comptes(cie, corps) {
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(25000);
+  try {
+    const act = corps.action, email = normCourriel(corps.email), C = lireComptes(cie);
+    const trouve = function (e) { for (let i = 0; i < C.L.length; i++) if (C.L[i].email === e) return C.L[i]; return null; };
+    const okMdp = function (m) { return String(m || '').length >= 4; };
+    const okCourriel = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+    if (act === 'acc_inscrire') {
+      const nom = String(corps.nom || '').trim().slice(0, 30);
+      if (!nom) return { ok: false, error: 'nom' };
+      if (!okCourriel) return { ok: false, error: 'courriel' };
+      if (!okMdp(corps.mdp)) return { ok: false, error: 'mdp' };
+      if (trouve(email)) return { ok: false, error: 'existe' };
+      const admin = !C.L.some(function (a) { return a.role === 'admin'; });
+      C.f.appendRow(['', '', '', new Date(), '', '', '', '', '']);
+      const a = { rang: C.f.getLastRow(), nom: nom, email: email, role: admin ? 'admin' : 'membre', mdp: hacher(String(corps.mdp)), ses: [], code: '', exp: 0, essais: 0, cree: new Date() };
+      const t = nouvelleSession(a); ecrireCompte(C.f, a);
+      return { ok: true, compte: publicCompte(a), session: t };
+    }
+    if (act === 'acc_connexion') {
+      const cle = 'cx|' + cie.cid + '|' + email;
+      if (tropEssais(cle)) return { ok: false, error: 'attends' };
+      const a = trouve(email);
+      if (!a || !verifierMdp(a.mdp, String(corps.mdp || ''))) { rate(cle); return { ok: false, error: 'mauvais' }; }
+      const t = nouvelleSession(a); ecrireCompte(C.f, a);
+      return { ok: true, compte: publicCompte(a), session: t };
+    }
+    if (act === 'acc_oubli') {
+      const cle = 'ob|' + cie.cid + '|' + email;
+      if (tropEssais(cle)) return { ok: false, error: 'attends' };
+      rate(cle);
+      const a = trouve(email);
+      if (a) {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        a.code = sha(code + '|' + a.email); a.exp = Date.now() + 20 * 60 * 1000; a.essais = 0; ecrireCompte(C.f, a);
+        MailApp.sendEmail(a.email, 'TaillonPro — ton code : ' + code,
+          'Bonjour ' + a.nom + ',\n\nTon code pour changer ton mot de passe TaillonPro : ' + code + '\n\nIl est valide 20 minutes. Si ce n\'est pas toi qui l\'as demandé, ignore ce courriel.\n\n' + LIEN_APP);
+      }
+      return { ok: true };   // même réponse que le courriel existe ou non
+    }
+    if (act === 'acc_reinit') {
+      const a = trouve(email);
+      if (!a || !a.code || Date.now() > a.exp) return { ok: false, error: 'code' };
+      if (a.essais >= 6) { a.code = ''; ecrireCompte(C.f, a); return { ok: false, error: 'code' }; }
+      if (sha(String(corps.code || '').trim() + '|' + a.email) !== a.code) { a.essais++; ecrireCompte(C.f, a); return { ok: false, error: 'code' }; }
+      if (!okMdp(corps.mdp)) return { ok: false, error: 'mdp' };
+      a.mdp = hacher(String(corps.mdp)); a.code = ''; a.exp = 0; a.essais = 0; a.ses = [];
+      const t = nouvelleSession(a); ecrireCompte(C.f, a);
+      return { ok: true, compte: publicCompte(a), session: t };
+    }
+    // actions qui demandent d'être connecté
+    const moi = compteSession(cie, corps.session);
+    if (!moi) return { ok: false, error: 'session' };
+    if (act === 'acc_moi') return { ok: true, compte: publicCompte(moi.a) };
+    if (act === 'acc_sortir') { const h = sha(corps.session); moi.a.ses = moi.a.ses.filter(function (x) { return x !== h; }); ecrireCompte(C.f, moi.a); return { ok: true }; }
+    if (moi.a.role !== 'admin') return { ok: false, error: 'admin' };
+    if (act === 'acc_liste') return { ok: true, comptes: C.L.map(publicCompte) };
+    if (act === 'acc_role') {
+      const a = trouve(email), r = corps.role === 'admin' ? 'admin' : 'membre';
+      if (!a) return { ok: false, error: 'introuvable' };
+      if (r === 'membre' && a.role === 'admin' && C.L.filter(function (x) { return x.role === 'admin'; }).length < 2) return { ok: false, error: 'dernier' };
+      a.role = r; ecrireCompte(C.f, a);
+      return { ok: true, comptes: C.L.map(publicCompte) };
+    }
+    return { ok: false, error: 'action' };
+  } finally { verrou.releaseLock(); }
+}
+
+// Ce qu'un non-admin ne peut pas faire : marquer un stock manquant comme acheté, ou l'effacer.
+function proteger(actuel, d) {
+  const srv = new Map();
+  (actuel.notes || []).forEach(function (o) { if (o && o.id) srv.set(String(o.id), o); });
+  const notes = (d.notes || []).map(function (o) {
+    if (!o || o.k !== 'sk') return o;
+    const s = srv.get(String(o.id));
+    const fait = !!(o.done && o.done.t), avant = !!(s && s.done && s.done.t);
+    if (fait && !avant) { const c = JSON.parse(JSON.stringify(o)); delete c.done; return c; }
+    if (!fait && avant) { const c = JSON.parse(JSON.stringify(o)); c.done = s.done; return c; }
+    return o;
+  });
+  const del = (d.del || []).filter(function (x) { return !(x && /^sk_/.test(String(x.id))); });
+  return { notes: notes, projects: d.projects, del: del };
 }
