@@ -112,7 +112,6 @@ nav{display:flex;gap:4px}
   </div>
  </div>
 </header>
-<div id="pjpick" class="pjpick" hidden role="dialog" aria-modal="true" aria-labelledby="pjpickt"><div class="pjpc"><b id="pjpickt">Sur quel chantier tu travailles ?</b><div id="pjpl"></div></div></div>
 <nav role="tablist" class="wrap">
    <button class="tab" role="tab" data-g="nts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Chantier</button>
    <button class="tab" role="tab" data-g="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18"/></svg>Outils</button>
@@ -912,11 +911,6 @@ details.mini[open]>summary{color:var(--ink)}
 }
 html.sa,html.sa body{overscroll-behavior-y:none}
 html.sa body::after{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:rgba(7,17,32,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:60;pointer-events:none}
-
-.pjpick{position:fixed;inset:0;z-index:90;background:rgba(3,8,16,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 70px) 16px 16px}.pjpick[hidden]{display:none}
-.pjpc{width:100%;max-width:420px;background:var(--card);border:1px solid rgba(73,225,240,.35);border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:pjin .18s ease-out}.pjpc>b{display:block;font-size:17px;margin:0 0 10px}
-#pjpl{display:grid;gap:8px}#pjpl button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(73,225,240,.06);color:var(--ink);font:700 16px Figtree,sans-serif;text-align:left}#pjpl button small{font-weight:500;color:var(--mute);font-size:13.5px;white-space:nowrap}#pjpl button:active{background:rgba(73,225,240,.18)}
-@keyframes pjin{from{transform:translateY(-8px);opacity:0}}@media(prefers-reduced-motion:reduce){.pjpc{animation:none}}
 </style>
 <script>
 {
@@ -1482,7 +1476,7 @@ async function teamJoin(code,url){code=normCode(code);url=(url||SERVEUR||'').tri
  if(TEAM&&TEAM.code===code&&TEAM.url===url){teamStart();return}
  $('#teammsg').textContent='Connexion…';setTeam({url,code});$('#teamd').open=false;try{$('#nsync').textContent='connexion…'}catch(e){}
  const ok=await teamSync();const nv=TEAM&&TEAM.nouv;if(TEAM)delete TEAM.nouv;if(ok&&TEAM&&TEAM.code===code)$('#teamd').open=false;
- if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?(nv?`Nouvelle mémoire créée pour l'équipe ${code}. Donne ce numéro à tes collègues.`:`Bienvenue dans ${teamLabel(TEAM)}.`)+' Tes notes personnelles sont mises de côté et reviennent si tu quittes.':'Pas encore synchronisé : vérifie la connexion.';teamUI();if(ok&&TEAM&&TEAM.code===code)pjPick()}
+ if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?(nv?`Nouvelle mémoire créée pour l'équipe ${code}. Donne ce numéro à tes collègues.`:`Bienvenue dans ${teamLabel(TEAM)}.`)+' Tes notes personnelles sont mises de côté et reviennent si tu quittes.':'Pas encore synchronisé : vérifie la connexion.';teamUI()}
 $('#team_on').addEventListener('click',()=>teamJoin($('#team_code').value,SERVEUR||$('#team_url').value));
 $('#team_code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#team_on').click()}});
 $('#team_now').addEventListener('click',()=>teamSync());
@@ -1581,11 +1575,6 @@ function infoUI(){const pj=realPj(),p=PJ.find(x=>x.id===pj);$('#ninfo').hidden=!
 $('#ninfoed').addEventListener('click',()=>{const p=PJ.find(x=>x.id===realPj());if(!p)return;$('#ninfot').value=p.info||'';$('#ninfof').hidden=false;$('#ninfobt').hidden=true;$('#ninfob').hidden=true;$('#ninfot').focus()});
 $('#ninfono').addEventListener('click',()=>{$('#ninfof').hidden=true;$('#ninfob').hidden=false;infoUI()});
 $('#ninfook').addEventListener('click',()=>{const p=PJ.find(x=>x.id===realPj());if(!p)return;const v=$('#ninfot').value.replace(/\s+$/,'');if(v)p.info=v.slice(0,20000);else delete p.info;p.u=now();$('#ninfof').hidden=true;$('#ninfob').hidden=false;ntSave();ntRender()});
-// choix du chantier après la connexion à l'équipe
-function pjPick(){const cnt=id=>NT.filter(n=>id==='_none'?!pjName(n.pj):n.pj===id).length,none=cnt('_none');
- const L=PJ.map(p=>[p.id,p.name,cnt(p.id)]).concat(none?[['_none','Sans projet',none]]:[]);if(L.length<2)return;
- $('#pjpl').innerHTML=L.map(([id,nm,k])=>`<button type="button" data-pk="${esc(id)}"><span>${esc(nm)}</span><small>${k} logement${k>1?'s':''}</small></button>`).join('');$('#pjpick').hidden=false}
-$('#pjpick').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b&&e.target.closest('.pjpc'))return;if(b){st.pj=b.dataset.pk;save();st.tab='nt';all();scTo({top:0});ntRender()}$('#pjpick').hidden=true});
 // formulaire « Ajouter / Modifier un logement »
 let fLoc='',fIns={},fD='1/4';
 st.xopt=Array.isArray(st.xopt)?st.xopt:[];if((st.xoptV||0)<2){if(!st.xopt.includes('fil'))st.xopt.unshift('fil');st.xoptV=2}if(st.xoptV<3){st.xopt=st.xopt.filter(k=>k!=='el');if(!st.xopt.includes('fin'))st.xopt.push('fin');st.xoptV=3}st.chm=st.chm||'mit';
