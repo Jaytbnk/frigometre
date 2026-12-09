@@ -1591,7 +1591,7 @@ function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
  const mergeList=(loc,rem,clean)=>{(Array.isArray(rem)?rem:[]).forEach(x=>{if(!x||!x.id)return;const c=clean(x),l=loc.find(y=>y.id===c.id);if(!l){if(!dead(c.id,c.u)){loc.push(c);ch=true}}else if((c.u||0)>(l.u||0)||((c.u||0)===(l.u||0)&&canon(c)!==canon(l))){Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,c);ch=true}});
   for(let i=loc.length-1;i>=0;i--)if(dead(loc[i].id,loc[i].u)){if(loc===NT)trashAdd(loc[i]);loc.splice(i,1);ch=true}};
  const rn=Array.isArray(r.notes)?r.notes:[];mergeList(NT,rn.filter(x=>x&&x.k!=='jr'&&x.k!=='sk'),x=>cleanNote(x));mergeList(JR,rn.filter(x=>x&&x.k==='jr'),cleanJr);mergeList(SK,rn.filter(x=>x&&x.k==='sk'),cleanSk);if(skMigrate())ch=true;
- mergeList(PJ,r.projects,x=>({id:String(x.id),name:String(x.name||''),u:+x.u||0,...(x.info?{info:String(x.info).slice(0,20000)}:{}),...(Array.isArray(x.ck)?{ck:x.ck.map(String).filter(k=>/^\w{1,6}$/.test(k)).slice(0,20)}:{})}));
+ mergeList(PJ,r.projects,x=>({id:String(x.id),name:String(x.name||''),u:+x.u||0,...(x.info?{info:String(x.info).slice(0,20000)}:{}),...(Array.isArray(x.ck)?{ck:x.ck.map(String).filter(k=>/^\w{1,6}$/.test(k)).slice(0,20)}:{}),...(x.adm?{adm:String(x.adm).slice(0,40)}:{})}));
  return ch}
 const inArtifact=()=>!!(window.claude&&typeof claude.use==='function');
 let teamTimer=null,teamP=null,teamAgain=false;
@@ -2216,7 +2216,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T04:06:23Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T04:11:27Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
