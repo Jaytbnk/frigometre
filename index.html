@@ -1711,7 +1711,8 @@ $('#npjyes').addEventListener('click',()=>{if(!canAdm())return;const id=st.pj;PJ
 let planUndo=null;
 const isHector=()=>!!realPj()&&/hector/i.test(pjName(realPj()));
 function planCount(){const pj=realPj(),p=PJ.find(x=>x.id===pj);let a=0,c=0;planRows().forEach(r=>{const ex=NT.find(n=>n.pj===pj&&normLog(n.log)===normLog(r.log));if(!ex)a++;else if(!ex.eq||!ex.loc||(r.ty&&!ex.ty))c++});return{a,c,i:!(p&&p.info)}}
-function planUI(){const on=isHector()&&canAdm();$('#nplan').hidden=!on;if(!on)return;const {a,c,i}=planCount(),tot=planRows().length,todo=a||c||i;
+// ajout des logements depuis les plans Autodesk : retiré de l'app (fait par Claude au besoin)
+function planUI(){const on=false;$('#nplan').hidden=!on;if(!on)return;const {a,c,i}=planCount(),tot=planRows().length,todo=a||c||i;
  $('#nplant').textContent=todo?`${tot} logements trouvés dans les plans REF (emplacement du condenseur, modèle SlimAir, type d'unité). ${a?`${a} manquent dans ce projet.`:'Ils sont tous déjà dans ce projet.'}${c?` ${c} existants peuvent être complétés (seulement ce qui est vide).`:''}${i?' La section Info chantier sera remplie.':''}`:`Les ${tot} logements des plans sont dans ce projet, avec l'emplacement du condenseur, le modèle et le type. L'info chantier est remplie.`;
  $('#nplanb').hidden=!todo&&!planUndo;$('#nplango').hidden=!todo;
  let u=$('#nplanundo');if(planUndo&&!u){u=document.createElement('button');u.className='btn';u.type='button';u.id='nplanundo';u.textContent='Annuler cet ajout';$('#nplanb').appendChild(u)}if(u)u.hidden=!planUndo}
@@ -2215,7 +2216,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T03:59:09Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T04:06:23Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
