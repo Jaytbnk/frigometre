@@ -516,8 +516,8 @@ function nouveauCompteG(G, nom, email, mdp) {
   return a;
 }
 // La première fois : on reprend les comptes faits dans les équipes (même mot de passe, mêmes sessions : personne n'est déconnecté).
-function migrerComptes(fG) {
-  const G = { f: fG, L: [] };
+function migrerComptes(fG, G0) {
+  const G = G0 || { f: fG, L: [] };
   const f = feuilleCie(), v = f.getDataRange().getValues();
   for (let i = 1; i < v.length; i++) {
     let cie = null;
@@ -608,6 +608,8 @@ function comptes_(cie, corps) {
   try {
     const act = corps.action, email = normCourriel(corps.email), G = lireComptesG();
     const trouve = function (e) { for (let i = 0; i < G.L.length; i++) if (G.L[i].email === e) return G.L[i]; return null; };
+    // compte créé avec une ancienne version (dans l'onglet « Comptes » d'une équipe) mais pas encore dans « Comptes (tous) » : on le reprend
+    if (email && !trouve(email) && /^acc_(connexion|oubli|inscrire|reinit)$/.test(act)) { try { migrerComptes(G.f, G); } catch (e) {} }
     const okMdp = function (m) { return String(m || '').length >= 4; };
     const okCourriel = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
     const reponse = function (a, t) { const role = cie ? entrer(cie, a, G) : ''; return { ok: true, compte: publicCompte(a, role), session: t, equipes: equipesDe(a) }; };
