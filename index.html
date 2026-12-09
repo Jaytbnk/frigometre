@@ -1496,6 +1496,9 @@ const CKS={cond:'Condenseur',tete:'Tête',lig:'Piping',fl:'Flares',an:'Auto-nive
 const ckDef=k=>k==='el'?false:k==='dr'?!!(st.xopt&&st.xopt.includes('dr')):true;
 // poids dans l'avancement du chantier : le piping (lignes) est le plus gros travail
 const STW=k=>k==='lig'?4:1;
+// avancement du chantier : seulement condenseur, tête, piping (x4) et mise en marche (pas les flares, la pression ni la vérification)
+const PRG=['cond','tete','lig'];
+const prgPts=n=>{const R=reqS(n).filter(([k])=>PRG.includes(k)),bad=!!(n.chk&&n.chk.r==='bad');return [R.filter(([k])=>n.ins&&n.ins[k]).reduce((a,[k])=>a+STW(k),0)+(n.mm&&!bad?1:0),R.reduce((a,[k])=>a+STW(k),0)+1]};
 const pjCk=pj=>{const p=PJ.find(x=>x.id===pj);return p&&Array.isArray(p.ck)?p.ck:null};
 const ckOn=(n,k)=>{const c=pjCk(n&&n.pj);return c?c.includes(k):ckDef(k)};
 const reqS=n=>STEPS.filter(([k])=>ckOn(n,k));
@@ -1908,7 +1911,7 @@ function pickGo(id){st.pj=id;save();PICK=false;PICKF=false;try{sessionStorage.se
 const pjAddr=p=>{const L=String(p&&p.info||'').split('\n').map(x=>x.trim()),i=L.findIndex(x=>/^##\s*projet/i.test(x)),a=(i>=0?L.slice(i+1):L).find(x=>x&&!/^##/.test(x));return a?a.replace(/^[-•]\s+/,''):''};
 const relDay=t=>{const d=dstr(t),n=new Date();if(d===dstr(n))return'aujourd\'hui';n.setDate(n.getDate()-1);if(d===dstr(n))return'hier';return fd(d)};
 function pjStats(id){const L=NT.filter(n=>id==='_none'?!pjName(n.pj):n.pj===id),c=[0,0,0,0,0];let x=0,y=0,leak=0,pr=0,mm=0,last=0,who='';
- L.forEach(n=>{c[stage(n)]++;if(isLeak(n))leak++;if(n.pr)pr++;if(n.mm)mm++;const R=reqS(n);x+=R.filter(([k])=>n.ins[k]).reduce((a,[k])=>a+STW(k),0)+(n.pr?1:0)+(n.chk&&n.chk.r!=='bad'?1:0)+(n.mm&&n.chk&&n.chk.r!=='bad'?1:0);y+=R.reduce((a,[k])=>a+STW(k),0)+3;(n.h||[]).forEach(e=>{if(e[0]>last){last=e[0];who=e[1]}})});
+ L.forEach(n=>{c[stage(n)]++;if(isLeak(n))leak++;if(n.pr)pr++;if(n.mm)mm++;{const [a,b]=prgPts(n);x+=a;y+=b}(n.h||[]).forEach(e=>{if(e[0]>last){last=e[0];who=e[1]}})});
  return {N:L.length,c,pct:y?Math.round(x/y*100):0,leak,pr,mm,inst:L.length-c[0],last,who}}
 // ouvert depuis le widget : …/?chantier=Hector → ce chantier directement
 let WANTPJ='';try{WANTPJ=(new URLSearchParams(location.search).get('chantier')||'').trim().toLowerCase()}catch(e){}
@@ -2089,7 +2092,7 @@ function phaseHTML(list,C,cls){const N=list.length;return `<div class="${cls}">$
 function progUI(list){
  const el=$('#nprog'),N=list.length;
  if(!N){el.innerHTML='<p class="pg-empty">Aucun logement dans ce chantier. Ajoute le premier avec « + Ajouter un logement ».</p>';progKey='';return}
- const pts=n=>{const R=reqS(n);return [R.filter(([k])=>n.ins[k]).reduce((a,[k])=>a+STW(k),0)+(n.pr?1:0)+(n.chk&&n.chk.r!=='bad'?1:0)+(n.mm&&n.chk&&n.chk.r!=='bad'?1:0),R.reduce((a,[k])=>a+STW(k),0)+3]};
+ const pts=prgPts;
  const tot=list.reduce((a,n)=>{const[x,y]=pts(n);return[a[0]+x,a[1]+y]},[0,0]),pct=tot[1]?Math.round(tot[0]/tot[1]*100):0;
  const leak=list.filter(n=>stage(n)===3&&n.chk.r==='bad').length;
  // la barre = ligne du temps du chantier, allumée jusqu'au pourcentage fait ; couleur de chaque phase
@@ -2246,7 +2249,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T04:45:15Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T04:48:23Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
