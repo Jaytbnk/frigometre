@@ -810,6 +810,13 @@ select.nin,select.thsel{background-image:none}
 .pka{display:block;margin-top:3px;font-size:13.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pks{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:14px;color:var(--mute)}
 .pks b{color:var(--ink);font-variant-numeric:tabular-nums}.pks .lk b{color:var(--hi)}
+.phs{display:grid;gap:7px;margin-top:12px}
+.phr{display:grid;grid-template-columns:84px minmax(0,1fr) 52px;align-items:center;gap:10px}
+.phl{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.php{text-align:right;font:800 15px Figtree,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.php small{font-size:11px;font-weight:600;color:var(--mute);margin-left:1px}
+.phb{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;height:14px;padding:3px;border-radius:7px;background:#050d18;border:1px solid var(--line)}
+.pkph .phb{grid-template-columns:repeat(20,minmax(0,1fr));height:12px}.pkph{gap:5px;margin-top:10px}.pkph .phr{grid-template-columns:78px minmax(0,1fr) 46px}
+.phb i{border-radius:2px;background:var(--c);box-shadow:0 0 6px -2px var(--c)}.phb i.off{background:color-mix(in srgb,var(--c) 16%,#0a1626);box-shadow:none}
 .pkb{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;height:16px;margin-top:12px;padding:3px;border-radius:8px;background:#050d18;border:1px solid var(--line);box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
 .pkb i{border-radius:2px;background:var(--c);box-shadow:0 0 7px -2px var(--c)}
 .pkb i.off{background:color-mix(in srgb,var(--c) 18%,#0a1626);box-shadow:none}
@@ -1901,7 +1908,7 @@ function pickUI(){const ids=PJ.map(p=>p.id);if(NT.some(n=>!pjName(n.pj)))ids.pus
   const C=30,lit=Math.round(S.pct/100*C),ph=f=>f<.7?0:f<.8?2:f<.9?3:4;
   const seg=Array.from({length:C},(_,j)=>`<i style="--c:${SCOL[ph((j+.5)/C)]}"${j<lit?(j===lit-1?' class="tip"':''):' class="off"'}></i>`).join('');
   const pl=`<span class="on">Installation</span><span${S.pct>=70?' class="on"':''}>Pression → marche</span>`;
-  return `<button type="button" class="pkc${id===st.pj?' cur':''}" data-pick="${esc(id)}"><span class="pkt"><b>${esc(p?p.name:'Sans projet')}</b><span>${S.pct}<small>%</small></span></span>${p&&p.adm?`<span class="pkad">Admin : ${esc(p.adm)}</span>`:''}${a?`<span class="pka">${esc(a)}</span>`:''}<span class="pks"><span><b>${S.N}</b> logement${S.N>1?'s':''}</span><span><b>${S.inst}</b> installé${S.inst>1?'s':''}</span><span><b>${S.pr}</b> sous pression</span><span><b>${S.mm}</b> en marche</span>${S.leak?`<span class="lk"><b>${S.leak}</b> fuite${S.leak>1?'s':''}</span>`:''}</span><span class="pkb" role="img" aria-label="Avancement : ${S.pct} pour cent">${seg}</span><span class="pkp">${pl}</span>${S.last?`<span class="pkd">Dernière activité : ${esc(relDay(S.last))}${S.who?' · '+esc(S.who):''}</span>`:''}</button>`}).join('')}
+  return `<button type="button" class="pkc${id===st.pj?' cur':''}" data-pick="${esc(id)}"><span class="pkt"><b>${esc(p?p.name:'Sans projet')}</b><span>${S.pct}<small>%</small></span></span>${p&&p.adm?`<span class="pkad">Admin : ${esc(p.adm)}</span>`:''}${a?`<span class="pka">${esc(a)}</span>`:''}<span class="pks"><span><b>${S.N}</b> logement${S.N>1?'s':''}</span><span><b>${S.inst}</b> installé${S.inst>1?'s':''}</span>${S.leak?`<span class="lk"><b>${S.leak}</b> fuite${S.leak>1?'s':''}</span>`:''}</span>${phaseHTML(NT.filter(n=>id==='_none'?!pjName(n.pj):n.pj===id),20,'phs pkph')}${S.last?`<span class="pkd">Dernière activité : ${esc(relDay(S.last))}${S.who?' · '+esc(S.who):''}</span>`:''}</button>`}).join('')}
 $('#npickl').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pickGo(b.dataset.pick)});
 $('#npjt').addEventListener('click',pickOpen);
 $('#npicknew').addEventListener('click',()=>{if(!canAdm()){flash(ADMMSG);return}PICK=false;try{sessionStorage.setItem('tpPick','1')}catch(e){}ntRender();$('#npjadd').click()});
@@ -2056,6 +2063,12 @@ function ntRender(){
 // avancement du chantier (barre segmentée)
 const SCOL=['var(--st0)','var(--st1)','var(--st2)','var(--st3)','var(--st4)'];
 let progKey='';
+// chaque phase avance en même temps (un étage peut être en marche pendant qu'un autre s'installe)
+function phaseStats(list){const N=list.length||1;let ix=0,iy=0,pr=0,ck=0,mm=0;
+ list.forEach(n=>{const R=reqS(n);ix+=R.filter(([k])=>n.ins[k]).reduce((a,[k])=>a+STW(k),0);iy+=R.reduce((a,[k])=>a+STW(k),0);if(n.pr)pr++;if(n.chk&&n.chk.r!=='bad')ck++;if(n.mm&&!(n.chk&&n.chk.r==='bad'))mm++});
+ return [['Installation',iy?ix/iy:0,0,null],['Pression',pr/N,2,pr],['Vérifiée',ck/N,3,ck],['En marche',mm/N,4,mm]]}
+function phaseHTML(list,C,cls){const N=list.length;return `<div class="${cls}">${phaseStats(list).map(([t,f,c,k])=>{const lit=Math.round(f*C),pc=Math.round(f*100);
+ return `<div class="phr"><span class="phl">${t}</span><span class="phb" role="img" aria-label="${t} : ${pc} pour cent">${Array.from({length:C},(_,j)=>`<i style="--c:${SCOL[c]}"${j<lit?'':' class="off"'}></i>`).join('')}</span><span class="php">${k!=null?`${k}<small>/${N}</small>`:`${pc}<small>%</small>`}</span></div>`}).join('')}</div>`}
 function progUI(list){
  const el=$('#nprog'),N=list.length;
  if(!N){el.innerHTML='<p class="pg-empty">Aucun logement dans ce chantier. Ajoute le premier avec « + Ajouter un logement ».</p>';progKey='';return}
@@ -2068,7 +2081,7 @@ function progUI(list){
  let cells=[];for(let j=0;j<S;j++)cells.push([phase((j+.5)/S),j<lit]);
  const run=list.filter(n=>stage(n)===4).length,key=st.pj+'|'+N,anim=key!==progKey;progKey=key;
  el.innerHTML=`<div class="pg-top"><b class="pg-pct">${pct}<small>%</small></b><span class="pg-txt"><strong>${run} sur ${N}</strong> logement${N>1?'s':''} en marche${leak?` · <em>${leak} fuite${leak>1?'s':''}</em>`:''}</span></div>
-  <div class="pg-bar${anim?' anim':''}" role="img" aria-label="Avancement du chantier : ${pct} pour cent">${cells.map(([i,on],j)=>`<i style="--c:${SCOL[i]};--d:${j*14}ms"${on?'':' class="off"'}></i>`).join('')}</div>`}
+  ${phaseHTML(list,24,'phs')}`}
 $('#nmoiok').addEventListener('click',()=>{const v=$('#nmoin').value.trim().slice(0,30);if(!v){$('#nmoin').focus();return}MOI=v;$('#nmoi').classList.remove('need');$('#nmoiw').hidden=true;try{localStorage.setItem('frigoMoi',MOI)}catch(e){}moiUI();teamHead();ntRender()});
 $('#nmoin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nmoiok').click()}});
 $('#moich').addEventListener('click',()=>{MOI='';try{localStorage.removeItem('frigoMoi')}catch(e){}moiUI();teamHead();$('#nmoin').value='';scTo({top:0,behavior:'smooth'});setTimeout(()=>$('#nmoin').focus(),300)});
@@ -2216,7 +2229,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T04:28:16Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T04:33:05Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
