@@ -638,8 +638,10 @@ function comptes_(cie, corps) {
           MailApp.sendEmail(a.email, 'TaillonPro — ton code : ' + code,
             'Bonjour ' + a.nom + ',\n\nTon code pour changer ton mot de passe TaillonPro : ' + code + '\n\nIl est valide 20 minutes. Si ce n\'est pas toi qui l\'as demandé, ignore ce courriel.\n\n' + LIEN_APP);
         } catch (err) { return { ok: false, error: 'envoi', detail: String(err && err.message || err).slice(0, 300) }; }
+        return { ok: true };
       }
-      return { ok: true };   // même réponse que le courriel existe ou non
+      // petite équipe : on dit clairement qu'aucun compte n'a ce courriel (sinon on attend un courriel qui ne vient jamais)
+      return { ok: false, error: 'inconnu' };
     }
     if (act === 'acc_reinit') {
       const a = trouve(email);
@@ -662,6 +664,14 @@ function comptes_(cie, corps) {
     if (!mm || mm.role !== 'admin') return { ok: false, error: 'admin' };
     const liste = function () { return lireMembres(cie).L.map(function (m) { return publicCompte(m, m.role); }); };
     if (act === 'acc_liste') return { ok: true, comptes: liste() };
+    // un admin donne un code à un membre qui ne reçoit pas le courriel « mot de passe oublié »
+    if (act === 'acc_code') {
+      const m = membre(cie, { email: email }, M), a = trouve(email);
+      if (!m || !a) return { ok: false, error: 'introuvable' };
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      a.code = sha(code + '|' + a.email); a.exp = Date.now() + 60 * 60 * 1000; a.essais = 0; ecrireCompteG(G.f, a);
+      return { ok: true, code: code, nom: a.nom };
+    }
     if (act === 'acc_role') {
       const m = membre(cie, { email: email }, M), r = corps.role === 'admin' ? 'admin' : 'membre';
       if (!m) return { ok: false, error: 'introuvable' };
