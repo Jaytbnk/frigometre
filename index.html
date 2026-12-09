@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('sa')}catch(e){}</script>
 <meta name="theme-color" content="#071120">
-<title>TaillonPro</title>
-<meta name="application-name" content="TaillonPro">
-<meta name="apple-mobile-web-app-title" content="TaillonPro">
+<title>Checkpoint</title>
+<meta name="application-name" content="Checkpoint">
+<meta name="apple-mobile-web-app-title" content="Checkpoint">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -102,7 +102,7 @@ nav{display:flex;gap:4px}
  <div class="wrap">
   <div class="top">
    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgP" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5b3df5"/><stop offset=".35" stop-color="#d062e8"/><stop offset=".68" stop-color="#ffc94a"/><stop offset="1" stop-color="#3edc8c"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="13" fill="#0c1726" stroke="#22324a" stroke-width="1.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="#1d2b40" stroke-width="4.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="url(#lgP)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="61.3 81.7" transform="rotate(-90 24 24)"/><path d="M18.6 24.4l3.7 3.7 7.3-7.8" fill="none" stroke="#e8f1fb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-   <div class="ttl"><h1>Taillon<span>Pro</span></h1><p class="tag">Suivi de chantiers en équipe</p></div>
+   <div class="ttl"><h1>Check<span>point</span></h1><p class="tag">Suivi de chantiers en équipe</p></div>
    <div class="hctl" id="hctl"><button class="pill" id="refBtn" aria-expanded="false"><span id="refLab">R-410A</span><i class="car"></i></button><button class="pill ghost" id="unitBtn" aria-expanded="false" aria-label="Unités"><span id="unitLab">°F · psig</span><i class="car"></i></button></div>
   </div>
   <div class="sheet" id="refSheet" hidden><div class="chips" id="chips" role="radiogroup" aria-label="Réfrigérant"></div></div>
@@ -564,7 +564,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    </div></details>
    <div class="card" id="nmoi" hidden style="margin:0 0 12px;padding:14px;border:1.5px solid var(--cu)"><label class="lab" for="nmoin" style="min-height:0;font-weight:700;color:var(--ink);font-size:16px">Ton prénom ?</label><p class="tnote" style="margin:2px 0 8px">Obligatoire pour cocher une case : il est noté à côté de ce que tu coches (condenseur, tête, pression…), pour savoir qui a fait quoi.</p><p id="nmoiw" hidden style="margin:0 0 8px;color:var(--hi);font-weight:700">Écris ton prénom avant de cocher une case.</p><div style="display:flex;gap:8px"><input class="nin" id="nmoin" autocomplete="given-name" placeholder="ex. Jay" style="flex:1"><button class="btn pri" type="button" id="nmoiok">OK</button></div></div>
   </div>
-  <div class="card wel" id="nwel" hidden style="max-width:720px"><h2>Bienvenue sur TaillonPro</h2><p>Rejoins ton équipe pour voir ses chantiers, ou crée un projet juste pour toi.</p><div class="wb" id="nwelb"></div><div class="wnew"><label class="lab" for="nweln" style="min-height:0">Nouveau projet (sur ce téléphone seulement)</label><div class="skadd"><input class="nin" id="nweln" maxlength="60" placeholder="Nom du chantier"><button type="button" class="btn" id="nwelok">Créer</button></div></div></div>
+  <div class="card wel" id="nwel" hidden style="max-width:720px"><h2>Bienvenue sur Checkpoint</h2><p>Rejoins ton équipe pour voir ses chantiers, ou crée un projet juste pour toi.</p><div class="wb" id="nwelb"></div><div class="wnew"><label class="lab" for="nweln" style="min-height:0">Nouveau projet (sur ce téléphone seulement)</label><div class="skadd"><input class="nin" id="nweln" maxlength="60" placeholder="Nom du chantier"><button type="button" class="btn" id="nwelok">Créer</button></div></div></div>
   <div class="card pick" id="npick" hidden style="max-width:720px"><h2>Chantiers</h2><p class="pkn" id="npickn">Choisis le chantier sur lequel tu travailles.</p><div class="pkl" id="npickl"></div><div class="nbtns" id="npickb"><button class="btn" type="button" id="npicknew">+ Nouveau chantier</button></div></div>
   <div class="card" style="max-width:720px" id="npjcard">
    <div class="ntop"><button type="button" class="pjt" id="npjt" aria-label="Changer de chantier"><span id="npjtn"></span><small>Changer</small></button><select class="nin" id="npj" aria-label="Chantier" hidden></select><button class="btn gear" type="button" id="npjadd" aria-label="Nouveau projet" title="Nouveau projet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn gear" type="button" id="nset" aria-expanded="false" aria-label="Réglages du chantier"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
@@ -741,9 +741,9 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 footer{border-top:1px solid var(--line);padding:22px 0 30px;font-size:14px;color:var(--mute)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center}
 footer b{color:var(--ink);font-family:Figtree,sans-serif;font-size:18px}
-footer b span{color:var(--cu)}
+footer b span{background:linear-gradient(90deg,#49e1f0,#3edc8c);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
-<footer><div class="wrap"><div><b>Taillon<span>Pro</span></b> · <span id="appv"></span></div><div>Développé avec Claude</div></div></footer>
+<footer><div class="wrap"><div><b>Check<span>point</span></b> · <span id="appv"></span></div><div>Développé avec Claude</div></div></footer>
 
 <style id="theme">
 /* FrigoMètre — « cadran LCD de nuit » : panneau d'un manifold numérique dans une salle mécanique sombre.
@@ -955,7 +955,7 @@ select.nin,select.thsel{background-image:none}
 /* typo : Figtree partout, logo en script */
 /* en-tête : même langage que l'app (Figtree, dégradé de la barre d'avancement) */
 h1{font:800 26px/1.05 Figtree,system-ui,sans-serif;letter-spacing:-.6px;color:#e8f1fb}
-h1 span{margin-left:1px;background:linear-gradient(90deg,#49e1f0,#3edc8c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+h1 span{margin-left:0;background:linear-gradient(90deg,#49e1f0,#3edc8c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
 .logo{width:40px!important;height:40px!important;display:block!important;filter:drop-shadow(0 6px 14px rgba(91,61,245,.25))}
 .tag{display:block!important;margin:3px 0 0;font:500 13px/1.2 Figtree,sans-serif;color:#8ea3bd;letter-spacing:.1px}
 @media(max-width:720px){h1{font-size:24px!important}.logo{width:36px!important;height:36px!important}.tag{font-size:12.5px}}
@@ -1895,7 +1895,7 @@ $('#njrp').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e
 $('#njrn').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e=>e.day))].sort().filter(d=>d>jrDay);if(days.length){jrDay=days[0];jrUI()}});
 // ---------- comptes ----------
 let accMode='cx',accStep=1,accBusy=false,accList=null;
-const ACCERR={inconnu:'Aucun compte avec ce courriel. Vérifie l\'orthographe, ou crée un compte.',introuvable:'Ce compte n\'est pas dans l\'équipe.',nom:'Écris ton prénom.',courriel:'Courriel invalide.',mdp:'Mot de passe : au moins 4 caractères.',existe:'Un compte existe déjà avec ce courriel. Connecte-toi.',mauvais:'Courriel ou mot de passe incorrect.',attends:'Trop d\'essais. Réessaie dans 15 minutes.',code:'Code incorrect. Prends le code du dernier courriel reçu (6 chiffres).',expire:'Ce code est expiré (plus de 30 minutes). Touche « Oublié » pour en recevoir un nouveau.',essais:'Trop d\'essais avec un mauvais code. Demande un nouveau code.',session:'Ta session n\'est plus valide : reconnecte-toi.',admin:'Réservé aux admins.',dernier:'Il faut garder au moins un admin.',action:'Le serveur de l\'équipe doit être mis à jour pour les comptes (voir avec Taillon).',envoi:'Le serveur n\'a pas pu envoyer le courriel. Taillon : dans Apps Script, lance une fois la fonction « autoriserCourriel ».',serveur:'Erreur du serveur.'};
+const ACCERR={inconnu:'Aucun compte avec ce courriel. Vérifie l\'orthographe, ou crée un compte.',introuvable:'Ce compte n\'est pas dans l\'équipe.',nom:'Écris ton prénom.',courriel:'Courriel invalide.',mdp:'Mot de passe : au moins 4 caractères.',existe:'Un compte existe déjà avec ce courriel. Connecte-toi.',mauvais:'Courriel ou mot de passe incorrect.',attends:'Trop d\'essais. Réessaie dans 15 minutes.',code:'Code incorrect. Prends le code du dernier courriel reçu (6 chiffres).',expire:'Ce code est expiré (plus de 30 minutes). Touche « Oublié » pour en recevoir un nouveau.',essais:'Trop d\'essais avec un mauvais code. Demande un nouveau code.',session:'Ta session n\'est plus valide : reconnecte-toi.',admin:'Réservé aux admins.',dernier:'Il faut garder au moins un admin.',action:'Le serveur de l\'équipe doit être mis à jour pour les comptes (voir avec l\'admin).',envoi:'Le serveur n\'a pas pu envoyer le courriel. Admin : dans Apps Script, lance une fois la fonction « autoriserCourriel ».',serveur:'Erreur du serveur.'};
 const accErr=j=>(ACCERR[j.error]||'Erreur.')+(j.detail?' ('+j.detail+')':'');
 async function accCall(action,data){const url=TEAM?TEAM.url:SERVEUR;if(!url)throw new Error('serveur');const body=JSON.stringify({...(TEAM?{code:TEAM.code,jeton:TEAM.jeton||''}:{}),action,...data});
  // un raté de réseau (ou du serveur Google) : on réessaie une fois avant d'abandonner
@@ -2288,7 +2288,7 @@ $('#ntrl').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if
  if(NT.some(y=>normLog(y.log)===normLog(n.log)&&(y.pj||'')===(n.pj||'')))n.log=n.log+' (restauré)';
  if(n.pj&&!pjName(n.pj))n.pj='';DEL=DEL.filter(d=>d.id!==n.id);NT.push(n);
  try{localStorage.setItem(TRK(),JSON.stringify(a.filter(y=>y!==x)))}catch(e){}ntSave();ntRender();$('#nmsg').textContent=`Logement ${n.log} restauré.`});
-const bakName=()=>`TaillonPro-sauvegarde-${today()}${TEAM&&TEAM.nom?'-'+TEAM.nom.replace(/[^\w-]+/g,'_'):''}.json`;
+const bakName=()=>`Checkpoint-sauvegarde-${today()}${TEAM&&TEAM.nom?'-'+TEAM.nom.replace(/[^\w-]+/g,'_'):''}.json`;
 $('#ndl').addEventListener('click',async()=>{const txt=JSON.stringify({app:'FrigoMetre',v:6,date:new Date().toISOString(),cie:TEAM&&TEAM.nom||'',projects:PJ,notes:NT.concat(JR,SK),trash:trashGet()});
  if(inArtifact()){try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:bakName(),data:txt});st.lastBak=now();save();bakUI();$('#nmsg').textContent=`Copie enregistrée : ${NT.length} logements, ${PJ.length} projets (photos non incluses).`;return}}catch(e){$('#nmsg').textContent='Copie annulée ou refusée. Essaie « Copier en texte ».';return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=bakName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
@@ -2332,7 +2332,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T22:58:23Z',APPN='134';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+const APPV='2026-12-09T23:08:30Z',APPN='135';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';

@@ -1,7 +1,7 @@
 {
-  "name": "TaillonPro",
-  "short_name": "TaillonPro",
-  "description": "Notes de chantier et outils du frigoriste",
+  "name": "Checkpoint",
+  "short_name": "Checkpoint",
+  "description": "Suivi de chantiers en équipe",
   "lang": "fr-CA",
   "start_url": "./",
   "scope": "./",
