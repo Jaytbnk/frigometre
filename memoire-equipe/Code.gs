@@ -325,13 +325,16 @@ function photo(cie, corps) {
 }
 
 function doGet(e) {
-  return sortie(traiter({ code: e && e.parameter ? e.parameter.code : '' }));
+  try { return sortie(traiter({ code: e && e.parameter ? e.parameter.code : '' })); }
+  catch (err) { return sortie({ ok: false, error: 'serveur', detail: String(err && err.message || err).slice(0, 300) }); }
 }
 
+// toujours une réponse JSON : une erreur du script ne doit jamais ressembler à « pas de connexion » dans l'app
 function doPost(e) {
   let corps = {};
   try { corps = JSON.parse(e.postData.contents); } catch (err) {}
-  return sortie(traiter(corps));
+  try { return sortie(traiter(corps)); }
+  catch (err) { return sortie({ ok: false, error: 'serveur', detail: String(err && err.message || err).slice(0, 300) }); }
 }
 
 function sortie(obj) {
