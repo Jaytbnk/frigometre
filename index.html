@@ -559,9 +559,10 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   </div>
   <div class="card pick" id="npick" hidden style="max-width:720px"><h2>Chantiers</h2><p class="pkn" id="npickn">Choisis le chantier sur lequel tu travailles.</p><div class="pkl" id="npickl"></div><div class="nbtns" id="npickb"><button class="btn" type="button" id="npicknew">+ Nouveau chantier</button></div></div>
   <div class="card" style="max-width:720px" id="npjcard">
-   <div class="ntop"><button class="btn gear" type="button" id="npjall" aria-label="Tous les chantiers" title="Tous les chantiers"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button><button type="button" class="pjt" id="npjt" aria-label="Changer de chantier"><span id="npjtn"></span><small>Changer</small></button><select class="nin" id="npj" aria-label="Chantier" hidden></select><button class="btn gear" type="button" id="npjadd" aria-label="Nouveau projet" title="Nouveau projet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn gear" type="button" id="nset" aria-expanded="false" aria-label="Réglages du chantier"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+   <div class="ntop"><button type="button" class="pjt" id="npjt" aria-label="Changer de chantier"><span id="npjtn"></span><small>Changer</small></button><select class="nin" id="npj" aria-label="Chantier" hidden></select><button class="btn gear" type="button" id="npjadd" aria-label="Nouveau projet" title="Nouveau projet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn gear" type="button" id="nset" aria-expanded="false" aria-label="Réglages du chantier"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
    <div class="prog" id="nprog"></div>
    <div id="nsetp" class="setp" hidden>
+    <div id="nadmw" style="margin-bottom:12px"><label class="lab" for="nadm" style="min-height:0">Admin du chantier</label><div class="skadd" style="margin:4px 0 0"><input class="nin" id="nadm" list="nadml" maxlength="40" autocomplete="off" placeholder="Prénom de l'admin responsable"><button type="button" class="btn" id="nadmok">Enregistrer</button></div><datalist id="nadml"></datalist><small class="opth" id="nadmh"></small></div>
     <div class="optc" id="nopt"></div>
     <div class="nbtns" id="npjb"><button class="btn" type="button" id="npjren">Renommer le projet</button><button class="btn dan" type="button" id="npjdel">Supprimer le projet</button></div>
     <div id="nplan" class="planb" hidden><b>Plans Autodesk du Hector</b><p class="tnote" id="nplant"></p><div class="nbtns" id="nplanb"><button class="btn pri" type="button" id="nplango">Ajouter les logements des plans</button></div><div class="tact" id="nplanc" hidden><span class="nconf" id="nplanct"></span><button type="button" data-plan="1">Oui, ajouter</button><button type="button" data-plan="0">Non</button></div><p class="nwarn" id="nplanmsg"></p></div>
@@ -800,6 +801,7 @@ select.nin,select.thsel{background-image:none}
 .pkt b{font:800 19px/1.2 Figtree,sans-serif;flex:1;min-width:0}
 .pkt span{flex:none;font:700 22px/1 Figtree,sans-serif;color:var(--cu);font-variant-numeric:tabular-nums}
 .pkt span small{font-size:13px;margin-left:1px}
+.pkad{display:block;margin-top:2px;font-size:14px;font-weight:700;color:var(--vio)}
 .pka{display:block;margin-top:3px;font-size:13.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pks{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:14px;color:var(--mute)}
 .pks b{color:var(--ink);font-variant-numeric:tabular-nums}.pks .lk b{color:var(--hi)}
@@ -1444,6 +1446,8 @@ const showOpt=(k,ins)=>REQ_MM.some(([r])=>r===k)||st.xopt.includes(k)||ins[k];
 const ALLK=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Lignes faites'],['fl','Flares faits'],['an','Auto-nivelant / scellant fait'],['fil','Filage fait'],['dr','Drain fait'],['fin','Finition faite'],['el','Électricité faite']];
 const CKS={cond:'Condenseur',tete:'Tête',lig:'Lignes',fl:'Flares',an:'Auto-nivelant / scellant',fil:'Filage',dr:'Drain',fin:'Finition',el:'Électricité'};
 const ckDef=k=>k==='el'?false:k==='dr'?!!(st.xopt&&st.xopt.includes('dr')):true;
+// poids dans l'avancement du chantier : le piping (lignes) est le plus gros travail
+const STW=k=>k==='lig'?4:1;
 const pjCk=pj=>{const p=PJ.find(x=>x.id===pj);return p&&Array.isArray(p.ck)?p.ck:null};
 const ckOn=(n,k)=>{const c=pjCk(n&&n.pj);return c?c.includes(k):ckDef(k)};
 const reqS=n=>STEPS.filter(([k])=>ckOn(n,k));
@@ -1816,6 +1820,13 @@ function skAdd(){const v=$('#nski').value.trim();if(!v)return;if(needMoi())retur
 $('#nska').addEventListener('click',skAdd);$('#nski').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();skAdd()}});
 $('#nskl').addEventListener('click',e=>{const b=e.target.closest('[data-skbuy],[data-skundo],[data-skdel]');if(!b)return;if(!canAdm()){flash(ADMMSG);return}const ids=(b.dataset.skbuy||b.dataset.skundo||b.dataset.skdel).split(',');
  SK.forEach(x=>{if(ids.includes(x.id)){if(b.dataset.skbuy)x.done={by:ACC?ACC.nom:(MOI||''),t:now()};else if(b.dataset.skundo)delete x.done;else x.x=1;x.u=now()}});ntSave();skUI();try{jrUI()}catch(e){}});
+// ---------- admin responsable de chaque chantier ----------
+function admUI(){const p=PJ.find(x=>x.id===realPj());$('#nadmw').hidden=!p;if(!p)return;const A=canAdm(),i=$('#nadm');
+ if(document.activeElement!==i)i.value=p.adm||'';i.disabled=!A;$('#nadmok').hidden=!A;
+ $('#nadmh').textContent=A?'Son nom est affiché à côté du chantier dans le menu.':'Seul un admin de l\'équipe peut changer l\'admin du chantier.';
+ const names=[...new Set(NT.flatMap(n=>Object.values(n.by||{})).concat(ACC?[ACC.nom]:[],MOI?[MOI]:[]).filter(Boolean))].sort();$('#nadml').innerHTML=names.map(x=>`<option value="${esc(x)}">`).join('')}
+$('#nadmok').addEventListener('click',()=>{if(!canAdm()){flash(ADMMSG);return}const p=PJ.find(x=>x.id===realPj());if(!p)return;const v=$('#nadm').value.trim().slice(0,40);if(v)p.adm=v;else delete p.adm;p.u=now();ntSave();ntRender();flash(v?`${v} est l'admin de ${p.name}.`:'Admin du chantier enlevé.')});
+$('#nadm').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nadmok').click()}});
 // ---------- menu des chantiers : après la connexion (et à l'ouverture de l'app), on choisit son chantier ----------
 let PICK=true;try{PICK=!sessionStorage.getItem('tpPick')}catch(e){}
 let PICKF=false;
@@ -1824,16 +1835,16 @@ function pickGo(id){st.pj=id;save();PICK=false;PICKF=false;try{sessionStorage.se
 const pjAddr=p=>{const L=String(p&&p.info||'').split('\n').map(x=>x.trim()),i=L.findIndex(x=>/^##\s*projet/i.test(x)),a=(i>=0?L.slice(i+1):L).find(x=>x&&!/^##/.test(x));return a?a.replace(/^[-•]\s+/,''):''};
 const relDay=t=>{const d=dstr(t),n=new Date();if(d===dstr(n))return'aujourd\'hui';n.setDate(n.getDate()-1);if(d===dstr(n))return'hier';return fd(d)};
 function pjStats(id){const L=NT.filter(n=>id==='_none'?!pjName(n.pj):n.pj===id),c=[0,0,0,0,0];let x=0,y=0,leak=0,pr=0,mm=0,last=0,who='';
- L.forEach(n=>{c[stage(n)]++;if(isLeak(n))leak++;if(n.pr)pr++;if(n.mm)mm++;const R=reqS(n);x+=R.filter(([k])=>n.ins[k]).length+(n.pr?1:0)+(n.chk&&n.chk.r!=='bad'?1:0)+(n.mm&&n.chk&&n.chk.r!=='bad'?1:0);y+=R.length+3;(n.h||[]).forEach(e=>{if(e[0]>last){last=e[0];who=e[1]}})});
+ L.forEach(n=>{c[stage(n)]++;if(isLeak(n))leak++;if(n.pr)pr++;if(n.mm)mm++;const R=reqS(n);x+=R.filter(([k])=>n.ins[k]).reduce((a,[k])=>a+STW(k),0)+(n.pr?1:0)+(n.chk&&n.chk.r!=='bad'?1:0)+(n.mm&&n.chk&&n.chk.r!=='bad'?1:0);y+=R.reduce((a,[k])=>a+STW(k),0)+3;(n.h||[]).forEach(e=>{if(e[0]>last){last=e[0];who=e[1]}})});
  return {N:L.length,c,pct:y?Math.round(x/y*100):0,leak,pr,mm,inst:L.length-c[0],last,who}}
 function pickUI(){const ids=PJ.map(p=>p.id);if(NT.some(n=>!pjName(n.pj)))ids.push('_none');
  const show=PICK&&(ids.length>1||PICKF);document.body.classList.toggle('picking',show);$('#npick').hidden=!show;if(!show)return;
  $('#npickb').hidden=!canAdm();$('#npickn').textContent=`${ids.length} chantiers. Choisis celui sur lequel tu travailles.`;
  $('#npickl').innerHTML=ids.map(id=>{const p=PJ.find(q=>q.id===id),S=pjStats(id),a=pjAddr(p),N=S.N||1;
   const seg=[4,3,2,1].map(g=>S.c[g]?`<i style="--c:${SCOL[g]};width:${S.c[g]/N*100}%"></i>`:'').join('');
-  return `<button type="button" class="pkc${id===st.pj?' cur':''}" data-pick="${esc(id)}"><span class="pkt"><b>${esc(p?p.name:'Sans projet')}</b><span>${S.pct}<small>%</small></span></span>${a?`<span class="pka">${esc(a)}</span>`:''}<span class="pks"><span><b>${S.N}</b> logement${S.N>1?'s':''}</span><span><b>${S.inst}</b> installé${S.inst>1?'s':''}</span><span><b>${S.pr}</b> sous pression</span><span><b>${S.mm}</b> en marche</span>${S.leak?`<span class="lk"><b>${S.leak}</b> fuite${S.leak>1?'s':''}</span>`:''}</span><span class="pkb">${seg}</span>${S.last?`<span class="pkd">Dernière activité : ${esc(relDay(S.last))}${S.who?' · '+esc(S.who):''}</span>`:''}</button>`}).join('')}
+  return `<button type="button" class="pkc${id===st.pj?' cur':''}" data-pick="${esc(id)}"><span class="pkt"><b>${esc(p?p.name:'Sans projet')}</b><span>${S.pct}<small>%</small></span></span>${p&&p.adm?`<span class="pkad">Admin : ${esc(p.adm)}</span>`:''}${a?`<span class="pka">${esc(a)}</span>`:''}<span class="pks"><span><b>${S.N}</b> logement${S.N>1?'s':''}</span><span><b>${S.inst}</b> installé${S.inst>1?'s':''}</span><span><b>${S.pr}</b> sous pression</span><span><b>${S.mm}</b> en marche</span>${S.leak?`<span class="lk"><b>${S.leak}</b> fuite${S.leak>1?'s':''}</span>`:''}</span><span class="pkb">${seg}</span>${S.last?`<span class="pkd">Dernière activité : ${esc(relDay(S.last))}${S.who?' · '+esc(S.who):''}</span>`:''}</button>`}).join('')}
 $('#npickl').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pickGo(b.dataset.pick)});
-$('#npjall').addEventListener('click',pickOpen);$('#npjt').addEventListener('click',pickOpen);
+$('#npjt').addEventListener('click',pickOpen);
 $('#npicknew').addEventListener('click',()=>{if(!canAdm()){flash(ADMMSG);return}PICK=false;try{sessionStorage.setItem('tpPick','1')}catch(e){}ntRender();$('#npjadd').click()});
 // Info chantier
 const infoHTML=t=>{let h='',ul=false;const end=()=>{if(ul){h+='</ul>';ul=false}};
@@ -1962,7 +1973,7 @@ st.ngc=st.ngc||{g4:true};
 st.nf=st.nf??'';
 const byLog=(a,b)=>{const x=String(a.log).trim(),y=String(b.log).trim(),dx=/^\d/.test(x),dy=/^\d/.test(y);return dx!==dy?(dx?1:-1):x.localeCompare(y,'fr',{numeric:true,sensitivity:'base'})};
 function ntRender(){
- pjUI();try{pickUI()}catch(e){}try{skUI()}catch(e){}try{$('#npjtn').textContent=st.pj==='_none'?'Sans projet':(pjName(st.pj)||'Choisir un chantier')}catch(e){}
+ pjUI();try{pickUI()}catch(e){}try{skUI()}catch(e){}try{admUI()}catch(e){}try{$('#npjtn').textContent=st.pj==='_none'?'Sans projet':(pjName(st.pj)||'Choisir un chantier')}catch(e){}
  $('#nnew').hidden=!canAdm()||!$('#nformc').hidden;try{planUI()}catch(e){}try{infoUI()}catch(e){}try{jrUI()}catch(e){}
  const q=$('#nsearch').value.trim().toLowerCase();
  const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,n.eq||'',n.ty?'unité '+n.ty:'',n.sl?'sleeve '+n.sl:'',LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
@@ -1988,7 +1999,7 @@ let progKey='';
 function progUI(list){
  const el=$('#nprog'),N=list.length;
  if(!N){el.innerHTML='<p class="pg-empty">Aucun logement dans ce chantier. Ajoute le premier avec « + Ajouter un logement ».</p>';progKey='';return}
- const pts=n=>{const R=reqS(n);return [R.filter(([k])=>n.ins[k]).length+(n.pr?1:0)+(n.chk&&n.chk.r!=='bad'?1:0)+(n.mm&&n.chk&&n.chk.r!=='bad'?1:0),R.length+3]};
+ const pts=n=>{const R=reqS(n);return [R.filter(([k])=>n.ins[k]).reduce((a,[k])=>a+STW(k),0)+(n.pr?1:0)+(n.chk&&n.chk.r!=='bad'?1:0)+(n.mm&&n.chk&&n.chk.r!=='bad'?1:0),R.reduce((a,[k])=>a+STW(k),0)+3]};
  const tot=list.reduce((a,n)=>{const[x,y]=pts(n);return[a[0]+x,a[1]+y]},[0,0]),pct=tot[1]?Math.round(tot[0]/tot[1]*100):0;
  const leak=list.filter(n=>stage(n)===3&&n.chk.r==='bad').length;
  // la barre = ligne du temps du chantier, allumée jusqu'au pourcentage fait ; couleur de chaque phase
@@ -2145,7 +2156,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T02:38:26Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T02:44:15Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
