@@ -805,8 +805,14 @@ select.nin,select.thsel{background-image:none}
 .pka{display:block;margin-top:3px;font-size:13.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pks{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:14px;color:var(--mute)}
 .pks b{color:var(--ink);font-variant-numeric:tabular-nums}.pks .lk b{color:var(--hi)}
-.pkb{display:flex;height:6px;margin-top:9px;border-radius:4px;overflow:hidden;background:#050d18}
-.pkb i{display:block;height:100%;background:var(--c)}
+.pkb{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;height:16px;margin-top:12px;padding:3px;border-radius:8px;background:#050d18;border:1px solid var(--line);box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.pkb i{border-radius:2px;background:var(--c);box-shadow:0 0 7px -2px var(--c)}
+.pkb i.off{background:color-mix(in srgb,var(--c) 18%,#0a1626);box-shadow:none}
+.pkb i.tip{animation:pktip 1.6s ease-in-out infinite}
+@keyframes pktip{50%{filter:brightness(1.6);box-shadow:0 0 12px 0 var(--c)}}
+@media (prefers-reduced-motion:reduce){.pkb i.tip{animation:none}}
+.pkp{display:grid;grid-template-columns:7fr 3fr;gap:4px;margin-top:4px;font-size:11.5px;color:var(--mute)}
+.pkp span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pkp span+span{text-align:right}.pkp span.on{color:var(--ink)}
 .pkd{display:block;margin-top:7px;font-size:13px;color:var(--mute)}
 .picking #npjcard,.picking #ninfo,.picking #njr,.picking #nwork{display:none!important}
 #nmoi.need{box-shadow:0 0 0 3px var(--hi)}
@@ -1841,8 +1847,10 @@ function pickUI(){const ids=PJ.map(p=>p.id);if(NT.some(n=>!pjName(n.pj)))ids.pus
  const show=PICK&&(ids.length>1||PICKF);document.body.classList.toggle('picking',show);$('#npick').hidden=!show;if(!show)return;
  $('#npickb').hidden=!canAdm();$('#npickn').textContent=`${ids.length} chantiers. Choisis celui sur lequel tu travailles.`;
  $('#npickl').innerHTML=ids.map(id=>{const p=PJ.find(q=>q.id===id),S=pjStats(id),a=pjAddr(p),N=S.N||1;
-  const seg=[4,3,2,1].map(g=>S.c[g]?`<i style="--c:${SCOL[g]};width:${S.c[g]/N*100}%"></i>`:'').join('');
-  return `<button type="button" class="pkc${id===st.pj?' cur':''}" data-pick="${esc(id)}"><span class="pkt"><b>${esc(p?p.name:'Sans projet')}</b><span>${S.pct}<small>%</small></span></span>${p&&p.adm?`<span class="pkad">Admin : ${esc(p.adm)}</span>`:''}${a?`<span class="pka">${esc(a)}</span>`:''}<span class="pks"><span><b>${S.N}</b> logement${S.N>1?'s':''}</span><span><b>${S.inst}</b> installé${S.inst>1?'s':''}</span><span><b>${S.pr}</b> sous pression</span><span><b>${S.mm}</b> en marche</span>${S.leak?`<span class="lk"><b>${S.leak}</b> fuite${S.leak>1?'s':''}</span>`:''}</span><span class="pkb">${seg}</span>${S.last?`<span class="pkd">Dernière activité : ${esc(relDay(S.last))}${S.who?' · '+esc(S.who):''}</span>`:''}</button>`}).join('')}
+  const C=30,lit=Math.round(S.pct/100*C),ph=f=>f<.7?0:f<.8?2:f<.9?3:4;
+  const seg=Array.from({length:C},(_,j)=>`<i style="--c:${SCOL[ph((j+.5)/C)]}"${j<lit?(j===lit-1?' class="tip"':''):' class="off"'}></i>`).join('');
+  const pl=`<span class="on">Installation</span><span${S.pct>=70?' class="on"':''}>Pression → marche</span>`;
+  return `<button type="button" class="pkc${id===st.pj?' cur':''}" data-pick="${esc(id)}"><span class="pkt"><b>${esc(p?p.name:'Sans projet')}</b><span>${S.pct}<small>%</small></span></span>${p&&p.adm?`<span class="pkad">Admin : ${esc(p.adm)}</span>`:''}${a?`<span class="pka">${esc(a)}</span>`:''}<span class="pks"><span><b>${S.N}</b> logement${S.N>1?'s':''}</span><span><b>${S.inst}</b> installé${S.inst>1?'s':''}</span><span><b>${S.pr}</b> sous pression</span><span><b>${S.mm}</b> en marche</span>${S.leak?`<span class="lk"><b>${S.leak}</b> fuite${S.leak>1?'s':''}</span>`:''}</span><span class="pkb" role="img" aria-label="Avancement : ${S.pct} pour cent">${seg}</span><span class="pkp">${pl}</span>${S.last?`<span class="pkd">Dernière activité : ${esc(relDay(S.last))}${S.who?' · '+esc(S.who):''}</span>`:''}</button>`}).join('')}
 $('#npickl').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pickGo(b.dataset.pick)});
 $('#npjt').addEventListener('click',pickOpen);
 $('#npicknew').addEventListener('click',()=>{if(!canAdm()){flash(ADMMSG);return}PICK=false;try{sessionStorage.setItem('tpPick','1')}catch(e){}ntRender();$('#npjadd').click()});
@@ -2005,7 +2013,7 @@ function progUI(list){
  const leak=list.filter(n=>stage(n)===3&&n.chk.r==='bad').length;
  // la barre = ligne du temps du chantier, allumée jusqu'au pourcentage fait ; couleur de chaque phase
  const S=48,lit=Math.round(pct/100*S);
- const phase=f=>f<4/7?0:f<5/7?2:f<6/7?3:4;
+ const phase=f=>f<.7?0:f<.8?2:f<.9?3:4;
  let cells=[];for(let j=0;j<S;j++)cells.push([phase((j+.5)/S),j<lit]);
  const run=list.filter(n=>stage(n)===4).length,key=st.pj+'|'+N,anim=key!==progKey;progKey=key;
  el.innerHTML=`<div class="pg-top"><b class="pg-pct">${pct}<small>%</small></b><span class="pg-txt"><strong>${run} sur ${N}</strong> logement${N>1?'s':''} en marche${leak?` · <em>${leak} fuite${leak>1?'s':''}</em>`:''}</span></div>
@@ -2157,7 +2165,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T02:46:43Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T02:55:13Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
