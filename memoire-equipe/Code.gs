@@ -685,17 +685,17 @@ function proteger(actuel, d) {
     if (!fait && avant) { const c = JSON.parse(JSON.stringify(o)); c.done = s.done; return c; }
     return o;
   });
-  const del = (d.del || []).filter(function (x) { return !(x && /^sk_/.test(String(x.id))); });
-  // les cases d'un chantier (p.ck) : seuls les admins les changent
+  // les chantiers (nom, info chantier, cases) : seuls les admins les créent, les changent ou les suppriment
   const spj = new Map();
   (actuel.projects || []).forEach(function (p) { if (p && p.id) spj.set(String(p.id), p); });
-  const projects = (d.projects || []).map(function (p) {
-    if (!p || !p.id) return p;
-    const s = spj.get(String(p.id)), avant = s && s.ck ? JSON.stringify(s.ck) : '', apres = p.ck ? JSON.stringify(p.ck) : '';
-    if (avant === apres) return p;
-    const c = JSON.parse(JSON.stringify(p));
-    if (s && s.ck) c.ck = s.ck; else delete c.ck;
-    return c;
+  const projects = [];
+  // supprimer un logement ou un chantier, ou enlever un article du stock : admin seulement
+  const lgs = new Set();
+  (actuel.notes || []).forEach(function (o) { if (o && o.id && !o.k) lgs.add(String(o.id)); });
+  const del = (d.del || []).filter(function (x) {
+    if (!x || !x.id) return false;
+    const id = String(x.id);
+    return !/^sk_/.test(id) && !lgs.has(id) && !spj.has(id);
   });
   return { notes: notes, projects: projects, del: del };
 }
