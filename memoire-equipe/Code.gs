@@ -598,6 +598,19 @@ function tropEssais(cle) {
 }
 function rate(cle) { const c = CacheService.getScriptCache(); c.put(cle, String((+(c.get(cle) || 0)) + 1), 900); }
 
+function codesDe(a) {
+  const t = String(a.code || '');
+  if (!t) return [];
+  if (t.indexOf('|') < 0) return [{ h: t, exp: +a.exp || 0 }];   // ancien format : un seul code
+  return t.split(';').map(function (x) { const p = x.split('|'); return { h: p[0], exp: +p[1] || 0 }; }).filter(function (c) { return c.h; });
+}
+function ajouterCode(a, code, minutes) {
+  const now = Date.now(), L = codesDe(a).filter(function (c) { return c.exp > now; });
+  L.push({ h: sha(code + '|' + a.email), exp: now + minutes * 60 * 1000 });
+  const k = L.slice(-3);
+  a.code = k.map(function (c) { return c.h + '|' + c.exp; }).join(';');
+  a.exp = k[k.length - 1].exp; a.essais = 0;
+}
 function comptes(cie, corps) {
   try { return comptes_(cie, corps); }
   catch (err) { return { ok: false, error: 'serveur', detail: String(err && err.message || err).slice(0, 300) }; }
@@ -638,10 +651,10 @@ function comptes_(cie, corps) {
       const a = trouve(email);
       if (a) {
         const code = String(Math.floor(100000 + Math.random() * 900000));
-        a.code = sha(code + '|' + a.email); a.exp = Date.now() + 20 * 60 * 1000; a.essais = 0; ecrireCompteG(G.f, a);
+        ajouterCode(a, code, 30); ecrireCompteG(G.f, a);
         try {
           MailApp.sendEmail(a.email, 'TaillonPro — ton code : ' + code,
-            'Bonjour ' + a.nom + ',\n\nTon code pour changer ton mot de passe TaillonPro : ' + code + '\n\nIl est valide 20 minutes. Si ce n\'est pas toi qui l\'as demandé, ignore ce courriel.\n\n' + LIEN_APP);
+            'Bonjour ' + a.nom + ',\n\nTon code pour changer ton mot de passe TaillonPro : ' + code + '\n\nIl est valide 30 minutes. Si ce n\'est pas toi qui l\'as demandé, ignore ce courriel.\n\n' + LIEN_APP);
         } catch (err) { return { ok: false, error: 'envoi', detail: String(err && err.message || err).slice(0, 300) }; }
         return { ok: true };
       }
@@ -650,9 +663,12 @@ function comptes_(cie, corps) {
     }
     if (act === 'acc_reinit') {
       const a = trouve(email);
-      if (!a || !a.code || Date.now() > a.exp) return { ok: false, error: 'code' };
-      if (a.essais >= 6) { a.code = ''; ecrireCompteG(G.f, a); return { ok: false, error: 'code' }; }
-      if (sha(String(corps.ocode != null ? corps.ocode : corps.code || '').trim() + '|' + a.email) !== a.code) { a.essais++; ecrireCompteG(G.f, a); return { ok: false, error: 'code' }; }
+      if (!a) return { ok: false, error: 'inconnu' };
+      const now = Date.now(), C = codesDe(a), vivants = C.filter(function (c) { return c.exp > now; });
+      if (!vivants.length) return { ok: false, error: C.length ? 'expire' : 'code' };
+      if (a.essais >= 8) { a.code = ''; ecrireCompteG(G.f, a); return { ok: false, error: 'essais' }; }
+      const h = sha(String(corps.ocode != null ? corps.ocode : corps.code || '').replace(/\s+/g, '') + '|' + a.email);
+      if (!vivants.some(function (c) { return c.h === h; })) { a.essais++; ecrireCompteG(G.f, a); return { ok: false, error: 'code' }; }
       if (!okMdp(corps.mdp)) return { ok: false, error: 'mdp' };
       a.mdp = hacher(String(corps.mdp)); a.code = ''; a.exp = 0; a.essais = 0; a.ses = [];
       const t = nouvelleSession(a); ecrireCompteG(G.f, a);
@@ -674,7 +690,7 @@ function comptes_(cie, corps) {
       const m = membre(cie, { email: email }, M), a = trouve(email);
       if (!m || !a) return { ok: false, error: 'introuvable' };
       const code = String(Math.floor(100000 + Math.random() * 900000));
-      a.code = sha(code + '|' + a.email); a.exp = Date.now() + 60 * 60 * 1000; a.essais = 0; ecrireCompteG(G.f, a);
+      ajouterCode(a, code, 60); ecrireCompteG(G.f, a);
       return { ok: true, code: code, nom: a.nom };
     }
     if (act === 'acc_role') {

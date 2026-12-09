@@ -1788,7 +1788,7 @@ $('#njrp').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e
 $('#njrn').addEventListener('click',()=>{const days=[...new Set(jrEvents().map(e=>e.day))].sort().filter(d=>d>jrDay);if(days.length){jrDay=days[0];jrUI()}});
 // ---------- comptes ----------
 let accMode='cx',accStep=1,accBusy=false,accList=null;
-const ACCERR={inconnu:'Aucun compte avec ce courriel. Vérifie l\'orthographe, ou crée un compte.',introuvable:'Ce compte n\'est pas dans l\'équipe.',nom:'Écris ton prénom.',courriel:'Courriel invalide.',mdp:'Mot de passe : au moins 4 caractères.',existe:'Un compte existe déjà avec ce courriel. Connecte-toi.',mauvais:'Courriel ou mot de passe incorrect.',attends:'Trop d\'essais. Réessaie dans 15 minutes.',code:'Code incorrect ou expiré.',session:'Ta session n\'est plus valide : reconnecte-toi.',admin:'Réservé aux admins.',dernier:'Il faut garder au moins un admin.',action:'Le serveur de l\'équipe doit être mis à jour pour les comptes (voir avec Taillon).',envoi:'Le serveur n\'a pas pu envoyer le courriel. Taillon : dans Apps Script, lance une fois la fonction « autoriserCourriel ».',serveur:'Erreur du serveur.'};
+const ACCERR={inconnu:'Aucun compte avec ce courriel. Vérifie l\'orthographe, ou crée un compte.',introuvable:'Ce compte n\'est pas dans l\'équipe.',nom:'Écris ton prénom.',courriel:'Courriel invalide.',mdp:'Mot de passe : au moins 4 caractères.',existe:'Un compte existe déjà avec ce courriel. Connecte-toi.',mauvais:'Courriel ou mot de passe incorrect.',attends:'Trop d\'essais. Réessaie dans 15 minutes.',code:'Code incorrect. Prends le code du dernier courriel reçu (6 chiffres).',expire:'Ce code est expiré (plus de 30 minutes). Touche « Oublié » pour en recevoir un nouveau.',essais:'Trop d\'essais avec un mauvais code. Demande un nouveau code.',session:'Ta session n\'est plus valide : reconnecte-toi.',admin:'Réservé aux admins.',dernier:'Il faut garder au moins un admin.',action:'Le serveur de l\'équipe doit être mis à jour pour les comptes (voir avec Taillon).',envoi:'Le serveur n\'a pas pu envoyer le courriel. Taillon : dans Apps Script, lance une fois la fonction « autoriserCourriel ».',serveur:'Erreur du serveur.'};
 const accErr=j=>(ACCERR[j.error]||'Erreur.')+(j.detail?' ('+j.detail+')':'');
 async function accCall(action,data){const url=TEAM?TEAM.url:SERVEUR;if(!url)throw new Error('serveur');const body=JSON.stringify({...(TEAM?{code:TEAM.code,jeton:TEAM.jeton||''}:{}),action,...data});
  // un raté de réseau (ou du serveur Google) : on réessaie une fois avant d'abandonner
@@ -1799,6 +1799,8 @@ function accSet(j){PICK=true;try{sessionStorage.removeItem('tpPick')}catch(e){}A
  // pas encore dans une équipe : le compte te remet dans ta dernière équipe, sans entrer le numéro
  const eqs=Array.isArray(j.equipes)?j.equipes.filter(e=>e&&e.code):[];ACC.eqs=eqs.slice(0,5);accSave();
  if(!TEAM&&eqs.length&&!teamLeft())teamJoin(eqs[0].code,SERVEUR);else if(TEAM)teamSync();try{ntRender()}catch(e){}}
+// code demandé il y a moins de 30 min : on revient directement à l'étape « entre le code »
+function obResume(){try{const o=JSON.parse(localStorage.getItem('frigoOb')||'null');if(o&&o.em&&Date.now()-o.t<30*60*1000){accMode='ob';accStep=2;$('#accw').dataset.em=o.em;return true}}catch(e){}return false}
 const ROLES={adm:['Ajouter des logements','Créer, renommer et supprimer des chantiers','Modifier l\'info chantier','Choisir les cases de chaque chantier','Supprimer des logements','Enlever ce qu\'un autre a coché','Marquer le stock acheté ou l\'enlever de la liste','Importer une copie','Gérer les comptes (rendre admin)'],
  mbr:['Cocher les étapes (avec ton prénom)','Pression, vérification et mise en marche','Modifier les logements, notes et photos','Voir et ajouter du stock manquant','Notes du jour au journal','Enlever ce que tu as coché toi-même']};
 const roleHTML=()=>TEAM?`<details class="more mini" style="margin:6px 0 0"><summary>Ton rôle : ${isAdmin()?'admin':'membre'}</summary><div class="in"><p class="tnote" style="margin:0">Tout le monde peut :</p><ul class="rolel">${ROLES.mbr.map(x=>`<li>${x}</li>`).join('')}</ul><p class="tnote" style="margin:8px 0 0">${isAdmin()?'Et comme admin, tu peux aussi :':'Réservé aux admins :'}</p><ul class="rolel">${ROLES.adm.map(x=>`<li>${x}</li>`).join('')}</ul>${isAdmin()?'':'<p class="tnote" style="margin:8px 0 0">Un admin peut te rendre admin dans « gérer les comptes ».</p>'}</div></details>`:'';
@@ -1808,25 +1810,25 @@ function accUI(){const w=$('#accw');if(!w)return;
  w.innerHTML=`<p class="tnote" style="margin:6px 0">Compte : <button type="button" class="lnk" data-acc="open">${open?'fermer':'se connecter ou créer un compte'}</button></p>`+(open?`<div class="accf"><div class="jmode" role="group"><button type="button" data-am="cx" aria-pressed="${accMode==='cx'}">Connexion</button><button type="button" data-am="new" aria-pressed="${accMode==='new'}">Créer</button><button type="button" data-am="ob" aria-pressed="${accMode==='ob'}">Oublié</button></div>
  ${accMode==='new'?'<input class="nin" id="acc_nom" placeholder="Prénom" autocomplete="given-name" maxlength="30">':''}
  ${accMode!=='ob'||accStep===1?'<input class="nin" id="acc_em" type="email" placeholder="Courriel" autocomplete="email" inputmode="email">':''}
- ${accMode==='ob'&&accStep===2?'<p class="tnote" style="margin:4px 0">Entre le code à 6 chiffres reçu par courriel (regarde aussi les indésirables) ou donné par un admin.</p><input class="nin" id="acc_code" placeholder="Code à 6 chiffres" inputmode="numeric" autocomplete="one-time-code" maxlength="6">':''}
+ ${accMode==='ob'&&accStep===2?'<p class="tnote" style="margin:4px 0">Entre le code à 6 chiffres reçu par courriel (regarde aussi les indésirables) ou donné par un admin.</p><input class="nin" id="acc_code" placeholder="Code à 6 chiffres" inputmode="numeric" autocomplete="one-time-code" maxlength="8">':''}
  ${accMode!=='ob'||accStep===2?`<input class="nin" id="acc_mdp" type="password" placeholder="${accMode==='ob'?'Nouveau mot de passe':'Mot de passe'}" autocomplete="${accMode==='cx'?'current-password':'new-password'}">`:''}
  ${accMode==='ob'&&accStep===1?'<button type="button" class="lnk" data-acc="haz" style="justify-self:start">J\'ai déjà un code (donné par un admin)</button>':''}<button type="button" class="btn pri" data-acc="go">${accMode==='cx'?'Se connecter':accMode==='new'?'Créer mon compte':accStep===1?'M\'envoyer un code':'Changer le mot de passe'}</button>
  ${accMode==='new'?'<p class="tnote" style="margin:4px 0 0">Pas besoin du numéro d\'équipe. Ton compte te suit sur tous tes téléphones et te remet dans ton équipe. Le premier compte d\'une équipe en devient admin.</p>':''}</div>`:'')+roleHTML()+'<p class="nwarn" id="accmsg"></p>'}
 $('#accw').addEventListener('click',async e=>{const b=e.target.closest('[data-acc],[data-am],[data-accrole],[data-acccode]');if(!b||accBusy)return;const msg=(t,ok)=>{const m=$('#accmsg');if(m){m.textContent=t;m.classList.toggle('wait',t==='…');m.classList.toggle('ok',!!ok)}};
  if(b.dataset.am){accMode=b.dataset.am;accStep=1;accUI();return}
  const a=b.dataset.acc;
- if(a==='open'){$('#accw').dataset.open=$('#accw').dataset.open==='1'?'':'1';accMode='cx';accStep=1;accUI();return}
+ if(a==='open'){$('#accw').dataset.open=$('#accw').dataset.open==='1'?'':'1';accMode='cx';accStep=1;obResume();accUI();return}
  if(a==='out'){const s=ACC&&ACC.session;ACC=null;accList=null;accSave();accUI();try{jrUI()}catch(x){}if(s)accCall('acc_sortir',{session:s}).catch(()=>{});return}
  accBusy=true;try{
   if(a==='mng'){if(accList){accList=null;accUI();return}const j=await accCall('acc_liste',{session:ACC.session});if(j.ok){accList=j.comptes;accUI()}else msg(accErr(j));return}
   if(b.dataset.acccode){const j=await accCall('acc_code',{session:ACC.session,email:b.dataset.acccode});if(j.ok)msg(`Code pour ${j.nom} : ${j.code} (valide 1 h). Dans Compte › Oublié, il entre son courriel, touche « J'ai déjà un code », puis ce code et son nouveau mot de passe.`,true);else msg(accErr(j));return}
   if(b.dataset.accrole){const j=await accCall('acc_role',{session:ACC.session,email:b.dataset.accrole,role:b.dataset.r});if(j.ok){accList=j.comptes;accUI()}else msg(accErr(j));return}
-  if(a==='haz'){const em=($('#acc_em')?$('#acc_em').value.trim():'');if(!em){msg(ACCERR.courriel);return}accStep=2;$('#accw').dataset.em=em;accUI();return}
+  if(a==='haz'){const em=($('#acc_em')?$('#acc_em').value.trim():'');if(!em){msg(ACCERR.courriel);return}accStep=2;$('#accw').dataset.em=em;try{localStorage.setItem('frigoOb',JSON.stringify({em,t:Date.now()}))}catch(x){}accUI();return}
   if(a==='go'){const v=id=>($('#'+id)?$('#'+id).value.trim():'');b.disabled=true;msg('…');
-   if(accMode==='ob'&&accStep===1){const em=v('acc_em');if(!em){msg(ACCERR.courriel);return}const j=await accCall('acc_oubli',{email:em});if(j.ok){accStep=2;$('#accw').dataset.em=em;accUI();msg('')}else msg(accErr(j));return}
+   if(accMode==='ob'&&accStep===1){const em=v('acc_em');if(!em){msg(ACCERR.courriel);return}const j=await accCall('acc_oubli',{email:em});if(j.ok){accStep=2;$('#accw').dataset.em=em;try{localStorage.setItem('frigoOb',JSON.stringify({em,t:Date.now()}))}catch(x){}accUI();msg(`Code envoyé à ${em}. Reviens ici pour l'entrer, même si tu changes d'app.`,true)}else msg(accErr(j));return}
    const em=accMode==='ob'?$('#accw').dataset.em:v('acc_em');
    const j=accMode==='cx'?await accCall('acc_connexion',{email:em,mdp:$('#acc_mdp').value}):accMode==='new'?await accCall('acc_inscrire',{nom:v('acc_nom'),email:em,mdp:$('#acc_mdp').value}):await accCall('acc_reinit',{email:em,ocode:v('acc_code'),mdp:$('#acc_mdp').value});
-   if(j.ok){$('#accw').dataset.open='';accSet(j)}else{msg(accErr(j));b.disabled=false}}
+   if(j.ok){$('#accw').dataset.open='';try{localStorage.removeItem('frigoOb')}catch(x){}accSet(j)}else{msg(accErr(j));b.disabled=false}}
  }catch(x){msg('Le serveur ne répond pas. Vérifie ton réseau (Wi-Fi ou données) et réessaie dans une minute.')}finally{accBusy=false}});
 // ---------- accueil : sans équipe (et sans projet perso), on ne voit que « rejoindre une équipe » ou « créer un projet » ----------
 const lastTeam=()=>{try{return JSON.parse(localStorage.getItem('frigoLastTeam')||'null')}catch(e){return null}};
@@ -1842,7 +1844,7 @@ $('#nwelb').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(b.dataset.wj){teamJoin(b.dataset.wj,(lastTeam()||{}).code===b.dataset.wj&&lastTeam().url?lastTeam().url:SERVEUR);return}
  $('#teamd').open=true;scTo({top:0,behavior:'smooth'});
  if(b.dataset.wa==='code')setTimeout(()=>{const i=$('#team_code');if(i)i.focus()},300);
- else{$('#accw').dataset.open='1';accMode='cx';accStep=1;accUI();setTimeout(()=>{const i=$('#acc_em');if(i)i.focus()},300)}});
+ else{$('#accw').dataset.open='1';accMode='cx';accStep=1;obResume();accUI();setTimeout(()=>{const i=$('#acc_em');if(i)i.focus()},300)}});
 $('#nwelok').addEventListener('click',()=>{const v=$('#nweln').value.trim();if(!v){$('#nweln').focus();return}pjMode='add';$('#npjname').value=v;$('#nweln').value='';$('#npjok').click()});
 $('#nweln').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nwelok').click()}});
 // ---------- stock manquant : tout le monde voit et ajoute, seuls les admins enlèvent ----------
@@ -2195,7 +2197,7 @@ $('#teamd').open=!TEAM&&!JOIN;
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T03:36:25Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T03:42:18Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
