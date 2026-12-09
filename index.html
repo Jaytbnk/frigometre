@@ -576,7 +576,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
     <div id="nplan" class="planb" hidden><b>Plans Autodesk du Hector</b><p class="tnote" id="nplant"></p><div class="nbtns" id="nplanb"><button class="btn pri" type="button" id="nplango">Ajouter les logements des plans</button></div><div class="tact" id="nplanc" hidden><span class="nconf" id="nplanct"></span><button type="button" data-plan="1">Oui, ajouter</button><button type="button" data-plan="0">Non</button></div><p class="nwarn" id="nplanmsg"></p></div>
    </div>
    <div id="npjf" hidden style="margin-top:10px"><input class="nin" id="npjname" placeholder="Nom du chantier (ex. Condos Rive-Sud)"><div class="nbtns"><button class="btn pri" type="button" id="npjok">Créer</button><button class="btn" type="button" id="npjno">Annuler</button></div></div>
-   <div id="npjc" hidden style="margin-top:10px"><p class="nconf" style="margin:0" id="npjct"></p><div class="nbtns"><button class="btn dan" type="button" id="npjyesall" hidden>Supprimer avec les logements</button><button class="btn dan" type="button" id="npjyes">Oui, supprimer le projet</button><button class="btn" type="button" id="npjnot">Non</button></div></div>
+   <div id="npjc" hidden style="margin-top:10px"><p class="nconf" style="margin:0" id="npjct"></p><div class="nbtns"><button class="btn dan" type="button" id="npjyes">Oui, supprimer le projet</button><button class="btn" type="button" id="npjnot">Non</button></div></div>
   </div>
   <details class="card infoc" id="ninfo" hidden><summary>Info chantier <small id="ninfos"></small></summary><div class="ib"><div id="ninfob"></div><div class="nbtns" id="ninfobt"><button class="btn" type="button" id="ninfoed">Modifier</button></div><div id="ninfof" hidden><textarea class="nin" id="ninfot" rows="14" placeholder="## Titre&#10;- une ligne par info"></textarea><p class="tnote" style="margin:4px 0 0">« ## » au début d'une ligne fait un titre, « - » fait une puce.</p><div class="nbtns"><button class="btn pri" type="button" id="ninfook">Enregistrer</button><button class="btn" type="button" id="ninfono">Annuler</button></div></div></div></details>
   <details class="card infoc" id="nsk" hidden><summary>Stock à prévoir / manquant <small id="nsks"></small></summary><div class="ib"><div class="skadd"><input class="nin" id="nski" maxlength="200" autocomplete="off" placeholder="Ce qui manque : tuyau 3/8, roulette de tape…"><button type="button" class="btn pri" id="nska">Ajouter</button></div><div id="nskl"></div><p class="tnote" id="nskh" hidden style="margin:6px 0 0">Un admin enlève les articles de la liste quand ils sont achetés.</p></div></details>
@@ -615,6 +615,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
     <p class="nwarn" style="margin-top:0">Les logements supprimés (par toi ou par un collègue) restent ici 1 an. Touche « Restaurer » pour les remettre.</p>
     <div id="ntrl"></div></div></details></div>
   </div>
+  <div class="card" id="nperso" hidden style="max-width:720px"><h2 style="margin:0 0 8px;font-size:18px">Mes notes</h2><textarea class="nin" id="npersot" rows="6" maxlength="20000" placeholder="Écris ce que tu veux garder : mesures, numéros de pièces, choses à faire…" style="resize:vertical;min-height:130px;line-height:1.45"></textarea><small class="opth" id="npersos">Gardées sur ce téléphone seulement.</small></div>
  </section>
  <section class="pane" id="p-hr" hidden>
   <div class="card gcard" style="--c:var(--cu);max-width:560px">
@@ -1741,13 +1742,14 @@ $('#npjok').addEventListener('click',()=>{if(!canAdm()){flash(ADMMSG);return}con
  ntSave();save();$('#npjf').hidden=true;ntRender()});
 $('#npjname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#npjok').click()}});
 $('#npjdel').addEventListener('click',()=>{if(!canAdm()){flash(ADMMSG);return}
- if(st.pj==='_none'){const k=NT.filter(n=>!pjName(n.pj)).length;$('#npjct').textContent=k>1?`Supprimer les ${k} logements sans projet ? Ils iront dans la corbeille.`:'Supprimer le logement sans projet ? Il ira dans la corbeille.';$('#npjyesall').hidden=true;$('#npjyes').textContent='Oui, supprimer';$('#npjc').hidden=false;$('#npjf').hidden=true;return}
- const k=NT.filter(n=>n.pj===st.pj).length;$('#npjct').textContent=`Supprimer le projet « ${pjName(st.pj)} » ?${k?` Il a ${k} logement${k>1?'s':''}.`:''}`;$('#npjyesall').hidden=!k;$('#npjyesall').textContent=`Supprimer avec ${k>1?`les ${k} logements`:'le logement'}`;$('#npjyes').textContent=k?`Garder ${k>1?'les logements':'le logement'} (sans projet)`:'Oui, supprimer le projet';$('#npjc').hidden=false;$('#npjf').hidden=true});
+ if(st.pj==='_none'){const k=NT.filter(n=>!pjName(n.pj)).length;$('#npjct').textContent=k>1?`Supprimer les ${k} logements sans projet ? Ils iront dans la corbeille.`:'Supprimer le logement sans projet ? Il ira dans la corbeille.';$('#npjyes').textContent='Oui, supprimer';$('#npjc').hidden=false;$('#npjf').hidden=true;return}
+ const k=NT.filter(n=>n.pj===st.pj).length;$('#npjct').textContent=`Supprimer le projet « ${pjName(st.pj)} »${k?` et ${k>1?`ses ${k} logements`:'son logement'}`:''} ? Tout le contenu du projet part avec lui (journal et stock aussi).${k?' Les logements iront dans la corbeille.':''}`;$('#npjyes').textContent='Oui, tout supprimer';$('#npjc').hidden=false;$('#npjf').hidden=true});
 const delNotes=f=>{NT.filter(f).forEach(n=>{trashAdd(n);markDel(n.id)});NT=NT.filter(n=>!f(n))};
-$('#npjyesall').addEventListener('click',()=>{if(!canAdm())return;const id=st.pj;if(!id||id==='_none')return;delNotes(n=>n.pj===id);PJ=PJ.filter(p=>p.id!==id);markDel(id);ntSave();st.pj='';pjFix();save();$('#nsetp').hidden=true;$('#npjc').hidden=true;ntRender();flash('Projet et logements supprimés (logements dans la corbeille).',2500)});
+
 $('#npjnot').addEventListener('click',()=>{$('#npjc').hidden=true});
 $('#npjyes').addEventListener('click',()=>{if(!canAdm())return;const id=st.pj;
- if(id==='_none'){delNotes(n=>!pjName(n.pj));ntSave();st.pj='';pjFix();save();$('#nsetp').hidden=true;$('#npjc').hidden=true;ntRender();flash('Logements supprimés (dans la corbeille).',2500);return}PJ=PJ.filter(p=>p.id!==id);markDel(id);NT.forEach(n=>{if(n.pj===id){n.pj='';n.u=now()}});ntSave();st.pj='';pjFix();save();$('#nsetp').hidden=true;$('#npjc').hidden=true;ntRender()});
+ if(id==='_none'){delNotes(n=>!pjName(n.pj));ntSave();st.pj='';pjFix();save();$('#nsetp').hidden=true;$('#npjc').hidden=true;ntRender();flash('Logements supprimés (dans la corbeille).',2500);return}
+ if(!id)return;delNotes(n=>n.pj===id);[JR,SK].forEach(L=>L.filter(r=>r.p===id).forEach(r=>markDel(r.id)));JR=JR.filter(r=>r.p!==id);SK=SK.filter(r=>r.p!==id);PJ=PJ.filter(p=>p.id!==id);markDel(id);ntSave();st.pj='';pjFix();save();$('#nsetp').hidden=true;$('#npjc').hidden=true;ntRender();flash('Projet supprimé avec tout son contenu.',2500)});
 let planUndo=null;
 const isHector=()=>!!realPj()&&/hector/i.test(pjName(realPj()));
 function planCount(){const pj=realPj(),p=PJ.find(x=>x.id===pj);let a=0,c=0;planRows().forEach(r=>{const ex=NT.find(n=>n.pj===pj&&normLog(n.log)===normLog(r.log));if(!ex)a++;else if(!ex.eq||!ex.loc||(r.ty&&!ex.ty))c++});return{a,c,i:!(p&&p.info)}}
@@ -1893,6 +1895,8 @@ $('#accw').addEventListener('click',async e=>{const b=e.target.closest('[data-ac
 // ---------- accueil : sans équipe (et sans projet perso), on ne voit que « rejoindre une équipe » ou « créer un projet » ----------
 const lastTeam=()=>{try{return JSON.parse(localStorage.getItem('frigoLastTeam')||'null')}catch(e){return null}};
 const teamLeft=()=>{try{return localStorage.getItem('frigoTeamLeft')==='1'}catch(e){return false}};
+function persoUI(){$('#nperso').hidden=!!TEAM}
+{const t=$('#npersot');try{t.value=localStorage.getItem('frigoPerso')||''}catch(e){}let tm=0;t.addEventListener('input',()=>{clearTimeout(tm);$('#npersos').textContent='…';tm=setTimeout(()=>{try{localStorage.setItem('frigoPerso',t.value);$('#npersos').textContent='Enregistré sur ce téléphone.'}catch(e){$('#npersos').textContent='Impossible d\'enregistrer (mémoire pleine).'}},400)})}
 function welUI(){const show=!TEAM&&!PJ.length&&!NT.length;document.body.classList.toggle('welcome',show);$('#nwel').hidden=!show;if(!show)return;
  const L=[];const known=(ACC&&Array.isArray(ACC.eqs)?ACC.eqs:[]).slice(0,3),lt=lastTeam();
  known.forEach(e=>L.push(`<button type="button" class="btn pri" data-wj="${esc(e.code)}">Rejoindre ${esc(e.nom||'l\'équipe '+e.code)}</button>`));
@@ -2078,7 +2082,7 @@ st.ngc=st.ngc||{g4:true};
 st.nf=st.nf??'';
 const byLog=(a,b)=>{const x=String(a.log).trim(),y=String(b.log).trim(),dx=/^\d/.test(x),dy=/^\d/.test(y);return dx!==dy?(dx?1:-1):x.localeCompare(y,'fr',{numeric:true,sensitivity:'base'})};
 function ntRender(){
- pjUI();try{welUI()}catch(e){}try{pickUI()}catch(e){}try{skUI()}catch(e){}try{admUI()}catch(e){}try{$('#npjtn').textContent=st.pj==='_none'?'Sans projet':(pjName(st.pj)||'Choisir un chantier')}catch(e){}
+ pjUI();try{welUI()}catch(e){}try{persoUI()}catch(e){}try{pickUI()}catch(e){}try{skUI()}catch(e){}try{admUI()}catch(e){}try{$('#npjtn').textContent=st.pj==='_none'?'Sans projet':(pjName(st.pj)||'Choisir un chantier')}catch(e){}
  $('#nnew').hidden=!canAdm()||!$('#nformc').hidden;try{planUI()}catch(e){}try{infoUI()}catch(e){}try{jrUI()}catch(e){}
  const q=$('#nsearch').value.trim().toLowerCase();
  const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,n.eq||'',n.ty?'unité '+n.ty:'',n.sl?'sleeve '+n.sl:'',LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
@@ -2283,7 +2287,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T22:01:22Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T22:08:32Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
