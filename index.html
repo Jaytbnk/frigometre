@@ -1676,7 +1676,7 @@ function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=t
    if(j.nouveau)t.nouv=true;
    if(j.cid&&t.cid!==j.cid){if(teamRekey(t,j.cid))teamAgain=true;ntRender()}
    if((j.nom&&t.nom!==j.nom)||(j.jeton&&t.jeton!==j.jeton)){t.nom=String(j.nom||t.nom||'');if(j.jeton)t.jeton=String(j.jeton);saveTeam();teamUI()}
-   if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg('',true)}while(teamAgain);if(ok){try{const d=+localStorage.getItem('frigoDirty'+KS(t))||0;if(d<=t0)localStorage.removeItem('frigoDirty'+KS(t))}catch(e){}phPush();bakUI()}}
+   if(mergeIn(j.data)){ntLocal();ntRender()}ok=true;syncMsg('',true);if(tlFirst){const f=tlFirst;tlFirst=null;try{f()}catch(e){}}}while(teamAgain);if(ok){try{const d=+localStorage.getItem('frigoDirty'+KS(t))||0;if(d<=t0)localStorage.removeItem('frigoDirty'+KS(t))}catch(e){}phPush();bakUI()}}
   catch(e){ok=false;bakUI();if(TEAM===t)syncMsg(inArtifact()?'Ici (app Claude), la mémoire d\'équipe ne peut pas joindre le serveur : ouvre jaytbnk.github.io/frigometre dans Safari.':'Pas de connexion au serveur : tes changements restent sur ce téléphone et partiront au retour du réseau.',false)}
   finally{teamP=null}
   return ok})();
@@ -1693,10 +1693,10 @@ function teamUI(){try{accLoad();accUI()}catch(e){}teamHead();
  if($('#teamcode'))$('#teamcode').textContent=TEAM?TEAM.code:'';$('#teamf').hidden=!!TEAM;$('#teamc').hidden=!TEAM;$('#teamurlw').hidden=!!SERVEUR;
  if(!TEAM)return;$('#teamname').textContent=TEAM.nom||(TEAM.code?'Équipe '+TEAM.code:'Connexion à l\'équipe…');{const sm=$('#teamc .tteam small');if(sm)sm.hidden=!!(TEAM.code&&$('#teamname').textContent.includes(TEAM.code))}
  const n=personal().length,ib=$('#team_imp');ib.hidden=!n||!TEAM.nom;ib.textContent=`Ajouter mes ${n} logement${n>1?'s':''} personnel${n>1?'s':''} à ${teamLabel(TEAM)}`}
-function teamStart(){teamUI();clearInterval(teamTimer);if(!TEAM)return;if(!PJ.length&&!NT.length){loadShow(TEAM.code);teamSync().finally(loadHide)}else teamSync();teamTimer=setInterval(()=>{if(document.visibilityState==='visible')teamSync()},60000)}
+function teamStart(){teamUI();clearInterval(teamTimer);if(!TEAM)return;if(!PJ.length&&!NT.length){loadShow(TEAM.code);tlFirst=loadHide;teamSync().finally(()=>{tlFirst=null;loadHide()})}else teamSync();teamTimer=setInterval(()=>{if(document.visibilityState==='visible')teamSync()},60000)}
 
 // chargement animé : de la connexion à l'équipe jusqu'à ce que les chantiers s'affichent
-let tlT0=0,tlTm=0,tlSt=0;
+let tlT0=0,tlTm=0,tlSt=0,tlFirst=null;
 const tNoms=()=>{try{return JSON.parse(localStorage.getItem('frigoTeamNoms')||'{}')||{}}catch(e){return{}}};
 function tNomSave(){try{if(TEAM&&TEAM.code&&TEAM.nom){const m=tNoms();if(m[TEAM.code]!==TEAM.nom){m[TEAM.code]=TEAM.nom;localStorage.setItem('frigoTeamNoms',JSON.stringify(m))}}}catch(e){}}
 function tNomDe(code){if(TEAM&&TEAM.code===code&&TEAM.nom)return TEAM.nom;const e=ACC&&Array.isArray(ACC.eqs)?ACC.eqs.find(x=>x&&x.code===code&&x.nom):null;return e?e.nom:(tNoms()[code]||'')}
@@ -1704,13 +1704,13 @@ function loadShow(code){const o=$('#tload');if(!o)return;clearTimeout(tlTm);clea
  $('#tloadt').textContent='Connexion en cours';
  const steps=['Chargement des chantiers','Récupération des logements','Presque prêt'];let i=0;$('#tloads').textContent=steps[0];tlSt=setInterval(()=>{i=Math.min(i+1,steps.length-1);$('#tloads').textContent=steps[i]},1400);
  o.hidden=false;requestAnimationFrame(()=>o.classList.add('on'));tlTm=setTimeout(()=>loadHide(),25000)}
-function loadHide(){const o=$('#tload');if(!o||o.hidden)return;const wait=Math.max(0,700-(Date.now()-tlT0));clearTimeout(tlTm);tlTm=setTimeout(()=>{clearInterval(tlSt);o.classList.remove('on');setTimeout(()=>{o.hidden=true},350)},wait)}
+function loadHide(){const o=$('#tload');if(!o||o.hidden)return;const wait=Math.max(0,350-(Date.now()-tlT0));clearTimeout(tlTm);tlTm=setTimeout(()=>{clearInterval(tlSt);o.classList.remove('on');setTimeout(()=>{o.hidden=true},350)},wait)}
 async function teamJoin(code,url){code=normCode(code);url=(url||SERVEUR||'').trim();
  if(!GURL.test(url)){$('#teammsg').textContent='L\'adresse du serveur doit commencer par https://script.google.com/';return}
  if(code.length<4){$('#teammsg').textContent='Entre un numéro d\'au moins 4 chiffres.';return}
  if(TEAM&&TEAM.code===code&&TEAM.url===url){teamStart();return}
- $('#teammsg').textContent='Connexion…';loadShow(code);setTeam({url,code});$('#teamd').open=false;try{$('#nsync').textContent='connexion…'}catch(e){}
- const ok=await teamSync();tNomSave();loadHide();if(ok){try{localStorage.setItem('frigoLastTeam',JSON.stringify({code,url}));localStorage.removeItem('frigoTeamLeft')}catch(e){}PICK=true;try{sessionStorage.removeItem('tpPick')}catch(e){}try{ntRender()}catch(e){}}const nv=TEAM&&TEAM.nouv;if(TEAM)delete TEAM.nouv;if(ok&&TEAM&&TEAM.code===code)$('#teamd').open=false;
+ $('#teammsg').textContent='Connexion…';loadShow(code);tlFirst=()=>{PICK=true;try{sessionStorage.removeItem('tpPick')}catch(e){}ntRender();loadHide()};setTeam({url,code});$('#teamd').open=false;try{$('#nsync').textContent='connexion…'}catch(e){}
+ const ok=await teamSync();tlFirst=null;tNomSave();loadHide();if(ok){try{localStorage.setItem('frigoLastTeam',JSON.stringify({code,url}));localStorage.removeItem('frigoTeamLeft')}catch(e){}PICK=true;try{sessionStorage.removeItem('tpPick')}catch(e){}try{ntRender()}catch(e){}}const nv=TEAM&&TEAM.nouv;if(TEAM)delete TEAM.nouv;if(ok&&TEAM&&TEAM.code===code)$('#teamd').open=false;
  if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?(nv?`Nouvelle mémoire créée pour l'équipe ${code}. Donne ce numéro à tes collègues.`:`Bienvenue dans ${teamLabel(TEAM)}.`)+' Tes notes personnelles sont mises de côté et reviennent si tu quittes.':'Pas encore synchronisé : vérifie la connexion.';teamUI()}
 $('#team_on').addEventListener('click',()=>teamJoin($('#team_code').value,SERVEUR||$('#team_url').value));
 $('#team_code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#team_on').click()}});
@@ -2323,7 +2323,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T22:35:49Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T22:38:51Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
