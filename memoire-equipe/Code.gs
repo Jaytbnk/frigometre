@@ -406,7 +406,7 @@ function feuille(ss, nom, entetes) {
   return f;
 }
 
-const ENT_LOG = ['Projet', 'Logement', 'Étage', 'Condenseur (emplacement)', 'Condenseur posé', 'Tête posée', 'Lignes faites', 'Flares faits', 'Filage', 'Drain', 'Finition', 'Lignes (pi)', 'Charge add. (oz)', 'Photos', 'Statut', 'Mis sous pression', 'Pression (psig)', 'Vérifié', 'Pression lue (psig)', 'Résultat', 'Mise en marche', 'Vide (microns)', 'Notes', '_id', '_json'];
+const ENT_LOG = ['Projet', 'Logement', 'Étage', 'Condenseur (emplacement)', 'Condenseur posé', 'Tête posée', 'Piping fait', 'Flares faits', 'Filage', 'Drain', 'Finition', 'Lignes (pi)', 'Charge add. (oz)', 'Photos', 'Statut', 'Mis sous pression', 'Pression (psig)', 'Vérifié', 'Pression lue (psig)', 'Résultat', 'Mise en marche', 'Vide (microns)', 'Notes', '_id', '_json'];
 const ENT_PJ = ['Nom', '_id', '_json'];
 const ENT_DEL = ['_id', '_u'];
 

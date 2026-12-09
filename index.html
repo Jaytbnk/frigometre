@@ -1463,20 +1463,20 @@ const daysSince=ds=>{if(!ds)return null;const[y,m,d]=ds.split('-').map(Number);c
 const fd=ds=>{if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})};
 const since=ds=>{const d=daysSince(ds);return d==null||d<0?'':d===0?' · aujourd\'hui':` · depuis ${d} jour${d>1?'s':''}`};
 const F=['log','n','locd'];
-const STEPS=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Lignes faites'],['fl','Flares faits']];
+const STEPS=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Piping fait'],['fl','Flares faits']];
 // auto-nivelant / scellant : seulement au PLANCHER du logement, là où un sleeve passe (selon les plans).
 // n.sl = lignes qui passent dans son plancher (ex. « 308 309 »). Sans info des plans : condenseur au sous-sol.
 const SLV=[['an','Auto-nivelant / scellant fait']];
 const slvNeed=n=>(!!n.sl||n.loc==='ssol')&&ckOn(n,'an');
 const OPT=[['fil','Filage fait'],['dr','Drain fait'],['fin','Finition faite']];
 const REQ_MM=[['fil','filage'],['fin','finition']]; // obligatoires avant la mise en marche
-const MM_NEED=[['cond','condenseur'],['tete','tête'],['lig','lignes'],['fl','flares'],['fil','filage'],['fin','finition']];
+const MM_NEED=[['cond','condenseur'],['tete','tête'],['lig','piping'],['fl','flares'],['fil','filage'],['fin','finition']];
 const mmMiss=n=>MM_NEED.filter(([k])=>ckOn(n,k)&&!n.ins[k]).map(([,l])=>l);
 const mmReady=n=>!mmMiss(n).length;
 const showOpt=(k,ins)=>REQ_MM.some(([r])=>r===k)||st.xopt.includes(k)||ins[k];
 // toutes les cases possibles ; chaque chantier choisit les siennes (réglages du chantier, p.ck = liste des cases actives)
-const ALLK=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Lignes faites'],['fl','Flares faits'],['an','Auto-nivelant / scellant fait'],['fil','Filage fait'],['dr','Drain fait'],['fin','Finition faite'],['el','Électricité faite']];
-const CKS={cond:'Condenseur',tete:'Tête',lig:'Lignes',fl:'Flares',an:'Auto-nivelant / scellant',fil:'Filage',dr:'Drain',fin:'Finition',el:'Électricité'};
+const ALLK=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Piping fait'],['fl','Flares faits'],['an','Auto-nivelant / scellant fait'],['fil','Filage fait'],['dr','Drain fait'],['fin','Finition faite'],['el','Électricité faite']];
+const CKS={cond:'Condenseur',tete:'Tête',lig:'Piping',fl:'Flares',an:'Auto-nivelant / scellant',fil:'Filage',dr:'Drain',fin:'Finition',el:'Électricité'};
 const ckDef=k=>k==='el'?false:k==='dr'?!!(st.xopt&&st.xopt.includes('dr')):true;
 // poids dans l'avancement du chantier : le piping (lignes) est le plus gros travail
 const STW=k=>k==='lig'?4:1;
@@ -1732,7 +1732,7 @@ $('#nplan').addEventListener('click',e=>{if(e.target.id!=='nplanundo'||!planUndo
  if(U.info){const p=PJ.find(x=>x.id===realPj());if(p&&p.info===PLAN_INFO){delete p.info;p.u=now()}}
  planUndo=null;ntSave();ntRender();$('#nplanmsg').textContent=`Ajout annulé : ${k} logement${k>1?'s':''} retiré${k>1?'s':''}.`});
 // Journal du chantier : ce que chacun a fait, jour par jour (toute la journée), tiré de l'historique des logements
-const JLAB={cond:'Condenseur posé',tete:'Tête posée',hd:'Tête posée (une par une)',lig:'Lignes faites',fl:'Flares faits',an:'Auto-nivelant / scellant',fil:'Filage fait',dr:'Drain fait',fin:'Finition faite',el:'Électricité',pr:'Mis sous pression',chkok:'Pression vérifiée (OK)',chkbad:'Fuite trouvée',mm:'Mise en marche'};
+const JLAB={cond:'Condenseur posé',tete:'Tête posée',hd:'Tête posée (une par une)',lig:'Piping fait',fl:'Flares faits',an:'Auto-nivelant / scellant',fil:'Filage fait',dr:'Drain fait',fin:'Finition faite',el:'Électricité',pr:'Mis sous pression',chkok:'Pression vérifiée (OK)',chkbad:'Fuite trouvée',mm:'Mise en marche'};
 const JORD=['cond','tete','hd','lig','fl','an','fil','dr','fin','el','pr','chkok','chkbad','mm'];
 const dstr=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const jrNotes=()=>NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj);
@@ -2007,7 +2007,7 @@ function card(n){
  h+='<div class="ptst">';
  const mmDone=n.mm?`<div class="step s2"><i style="background:var(--st4)">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}${byT(n,'mm')}${!c?' <span class="sub" style="display:inline">· sans vérification de pression enregistrée</span>':''}<span class="slk"><button type="button" data-rm="${n.id}" data-rk="mm">Enlever</button></span></div></div>`:'';
  if(!pr&&n.mm){h+=`<div class="steps">${mmDone}</div>`}
- else if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">${prLoin(n)?`Test de pression : dès que la tête ou les lignes sont posées (condenseur ${n.loc==='toit'?'sur le toit':'au sous-sol'}).`:`Test de pression : quand ${RS.length>1?`les ${RS.length} étapes sont faites`:'c\'est fait'}.`}</div>`}
+ else if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">${prLoin(n)?`Test de pression : dès que la tête ou le piping est posé (condenseur ${n.loc==='toit'?'sur le toit':'au sous-sol'}).`:`Test de pression : quand ${RS.length>1?`les ${RS.length} étapes sont faites`:'c\'est fait'}.`}</div>`}
  else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}${+pr.t?' à '+new Date(+pr.t).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}).replace(':',' h '):''}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}${byT(n,'pr')}<span class="slk"><button type="button" data-pe="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="pr">Enlever</button></span></div></div>`;
   h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${byT(n,'chk')}<span class="slk"><button type="button" data-nc="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="chk">Enlever</button></span>${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
    :`<div class="step s2"><i>V</i><div><div class="wait">À vérifier quand tu veux</div>${chronoHTML(pr)}</div></div>`+mmDone;
@@ -2216,7 +2216,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T04:11:27Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T04:21:54Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
