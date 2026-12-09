@@ -1487,9 +1487,11 @@ const since=ds=>{const d=daysSince(ds);return d==null||d<0?'':d===0?' · aujourd
 const F=['log','n','locd'];
 const STEPS=[['cond','Condenseur posé'],['tete','Tête posée'],['lig','Piping fait'],['fl','Flares faits']];
 // auto-nivelant / scellant : seulement au PLANCHER du logement, là où un sleeve passe (selon les plans).
-// n.sl = lignes qui passent dans son plancher (ex. « 308 309 »). Sans info des plans : condenseur au sous-sol.
+// n.sl = lignes qui passent dans son plancher (ex. « 308 309 »), condenseur au sous-sol aussi.
+// Chantier sans info des plans (aucun logement avec n.sl) : on présume que tous les logements en ont besoin.
 const SLV=[['an','Auto-nivelant / scellant fait']];
-const slvNeed=n=>(!!n.sl||n.loc==='ssol')&&ckOn(n,'an');
+const pjHasSl=pj=>NT.some(x=>x.pj===pj&&x.sl);
+const slvNeed=n=>ckOn(n,'an')&&(!!n.sl||n.loc==='ssol'||!pjHasSl(n.pj));
 const OPT=[['fil','Filage fait'],['dr','Drain fait'],['fin','Finition faite']];
 const REQ_MM=[['fil','filage'],['fin','finition']]; // obligatoires avant la mise en marche
 const MM_NEED=[['cond','condenseur'],['tete','tête'],['lig','piping'],['fl','flares'],['fil','filage'],['fin','finition']];
@@ -2276,7 +2278,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T18:23:32Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T21:45:36Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
