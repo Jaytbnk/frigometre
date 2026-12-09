@@ -365,7 +365,7 @@ function traiter(corps) {
     if (corps.data && role !== 'admin') corps.data = proteger(actuel, corps.data);
     const fusion = corps.data ? fusionner(actuel, corps.data) : actuel;
     if (corps.data && signature(fusion) !== signature(actuel)) ecrire(cie.ss, fusion);
-    return { ok: true, nom: cie.nom, jeton: cie.jeton, cid: cie.cid, nouveau: !!cie.nouveau, role: role || '', data: fusion };
+    return { ok: true, nom: cie.nom, jeton: cie.jeton, cid: cie.cid, nouveau: !!cie.nouveau, role: role || '', sess: !corps.session ? '' : role === null ? 'err' : role ? 'ok' : 'bad', data: fusion };
   } finally {
     verrou.releaseLock();
   }
@@ -509,10 +509,12 @@ function lireComptesG() {
 function ecrireCompteG(f, a) {
   f.getRange(a.rang, 1, 1, ENT_ACCG.length).setNumberFormat('@').setValues([[a.nom, a.email, String(a.cree || ''), a.mdp, JSON.stringify(a.ses.slice(-15)), a.code, String(a.exp || ''), String(a.essais || 0), JSON.stringify(a.eq.slice(-30))]]);
 }
+// nouvelle ligne écrite tout de suite (une ligne vide ajoutée ne compte pas pour getLastRow : le compte suivant écrasait le précédent)
 function nouveauCompteG(G, nom, email, mdp) {
-  G.f.appendRow(['', '', '', '', '', '', '', '', '']);
-  const a = { rang: G.f.getLastRow(), nom: nom, email: email, cree: new Date().toISOString().slice(0, 10), mdp: mdp, ses: [], code: '', exp: 0, essais: 0, eq: [] };
+  const fin = Math.max(G.f.getLastRow(), 1, G.L.reduce(function (m, x) { return Math.max(m, x.rang || 0); }, 0));
+  const a = { rang: fin + 1, nom: nom, email: email, cree: new Date().toISOString().slice(0, 10), mdp: mdp, ses: [], code: '', exp: 0, essais: 0, eq: [] };
   G.L.push(a);
+  ecrireCompteG(G.f, a);
   return a;
 }
 // La première fois : on reprend les comptes faits dans les équipes (même mot de passe, mêmes sessions : personne n'est déconnecté).
@@ -575,7 +577,7 @@ function roleSession(cie, session) {
     if (!session) return '';
     const G = lireComptesG(), a = compteSessionG(session, G);
     return a ? entrer(cie, a, G) : '';
-  } catch (e) { return ''; }
+  } catch (e) { return null; }   // erreur : on ne sait pas (l'app ne déconnecte pas le compte)
 }
 function publicCompte(a, role) { return { nom: a.nom, email: a.email, role: role || '' }; }
 // les équipes du compte (la plus récente d'abord), pour y revenir sans entrer le numéro
