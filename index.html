@@ -1768,7 +1768,8 @@ const JORD=['cond','tete','hd','lig','fl','an','fil','dr','fin','el','pr','chkok
 const dstr=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const jrNotes=()=>NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj);
 // une case décochée (ou une pression enlevée) efface la mention d'avant : le journal ne montre que ce qui reste fait
-function jrEvents(){const E=[];jrNotes().forEach(n=>{const seen=new Set(),ev=[];(n.h||[]).forEach(([t,who,k,on,x])=>{seen.add(k);const ck=k+'|'+(k==='hd'?String(x):'');if(!on){for(let i=ev.length-1;i>=0;i--)if(ev[i].ck===ck){ev.splice(i,1);break}return}let kk=k;if(k==='chk')kk=String(x).startsWith('bad')?'chkbad':'chkok';ev.push({ck,t,day:dstr(t),who:who||'?',k:kk,on:1,log:n.log,x:k==='pr'?x:k==='chk'?String(x).split('|').slice(1).join('|'):k==='hd'?String(x):''})});
+function jrEvents(){const E=[];jrNotes().forEach(n=>{const seen=new Set(),ev=[];(n.h||[]).forEach(([t,who,k,on,x])=>{seen.add(k);if(on&&x==='rattrapage'&&k!=='hd')return; // coché pour rattraper d'autres jours : pas au journal
+ const ck=k+'|'+(k==='hd'?String(x):'');if(!on){for(let i=ev.length-1;i>=0;i--)if(ev[i].ck===ck){ev.splice(i,1);break}return}let kk=k;if(k==='chk')kk=String(x).startsWith('bad')?'chkbad':'chkok';ev.push({ck,t,day:dstr(t),who:who||'?',k:kk,on:1,log:n.log,x:k==='pr'?x:k==='chk'?String(x).split('|').slice(1).join('|'):k==='hd'?String(x):''})});
  // ce qui n'est plus coché aujourd'hui ne compte pas (même si le décochage n'a pas été noté)
  const still=e=>{const k=e.ck.split('|')[0];return k==='pr'?!!n.pr:k==='chk'?!!n.chk:k==='mm'?!!n.mm:k==='kk'?!!n.kk:k==='hd'?true:!!(n.ins&&n.ins[k])};E.push(...ev.filter(still));if(n.hd)seen.add('tete');
  // données d'avant le journal : la date de chaque étape (sans l'heure)
@@ -2268,7 +2269,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T11:44:49Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T12:16:17Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
