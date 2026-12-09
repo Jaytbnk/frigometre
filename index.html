@@ -617,7 +617,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   </div>
   <div class="card" id="nperso" hidden style="max-width:720px"><h2 style="margin:0 0 8px;font-size:18px">Mes notes</h2><textarea class="nin" id="npersot" rows="6" maxlength="20000" placeholder="Écris ce que tu veux garder : mesures, numéros de pièces, choses à faire…" style="resize:vertical;min-height:130px;line-height:1.45"></textarea><small class="opth" id="npersos">Gardées sur ce téléphone seulement.</small></div>
  </section>
-<div class="tload" id="tload" hidden role="status" aria-live="polite"><div class="box"><div class="orb"><div class="ring"></div><div class="glow"></div><div class="fan"><svg viewBox="0 0 64 64" width="66" height="66" fill="currentColor" aria-hidden="true"><circle cx="32" cy="32" r="5"/><path d="M32 27c-2-9 1-17 8-19 5-1 7 4 4 8-3 3-7 6-12 11z" opacity=".95"/><path d="M36.3 34.5c8.7-2.9 17 .2 18.9 7.3 1.2 4.9-3.8 7.1-7.9 4.2-3.2-2.6-6.5-6.4-11-11.5z" opacity=".8"/><path d="M27.7 34.5c-6.8 6.1-15.6 7.4-20.6 2-3.4-3.7-.3-8.1 4.6-7.1 3.9 1.2 8.4 3.3 16 5.1z" opacity=".65"/></svg></div><span class="flk" style="--a:20deg"></span><span class="flk" style="--a:140deg"></span><span class="flk" style="--a:260deg"></span><span class="flk" style="--a:320deg"></span></div><b id="tloadt">Connexion à l'équipe…</b><small id="tloads"></small><div class="bar"><i></i></div></div></div>
+<div class="tload" id="tload" hidden role="status" aria-live="polite"><div class="box"><div class="orb"><div class="ring"></div><div class="glow"></div><div class="fan"><svg viewBox="0 0 64 64" width="66" height="66" fill="currentColor" aria-hidden="true"><circle cx="32" cy="32" r="5"/><path d="M32 27c-2-9 1-17 8-19 5-1 7 4 4 8-3 3-7 6-12 11z" opacity=".95"/><path d="M36.3 34.5c8.7-2.9 17 .2 18.9 7.3 1.2 4.9-3.8 7.1-7.9 4.2-3.2-2.6-6.5-6.4-11-11.5z" opacity=".8"/><path d="M27.7 34.5c-6.8 6.1-15.6 7.4-20.6 2-3.4-3.7-.3-8.1 4.6-7.1 3.9 1.2 8.4 3.3 16 5.1z" opacity=".65"/></svg></div><span class="flk" style="--a:20deg"></span><span class="flk" style="--a:140deg"></span><span class="flk" style="--a:260deg"></span><span class="flk" style="--a:320deg"></span></div><b id="tloadt">Connexion à ton équipe</b><span class="tcode" id="tloadc" hidden></span><small id="tloads"></small><div class="bar"><i></i></div></div></div>
  <section class="pane" id="p-hr" hidden>
   <div class="card gcard" style="--c:var(--cu);max-width:560px">
    <div class="ghead"><h2>Humidité relative</h2><span class="side" id="hrside">Maison</span></div>
@@ -848,6 +848,7 @@ select.nin,select.thsel{background-image:none}
 .tload .flk{position:absolute;width:6px;height:6px;border-radius:50%;background:#49e1f0;top:50%;left:50%;opacity:0;animation:tlflk 2.4s ease-out infinite}
 .tload .flk:nth-child(5){animation-delay:.6s;background:#a693ff}.tload .flk:nth-child(6){animation-delay:1.2s;background:#3edc8c}.tload .flk:nth-child(7){animation-delay:1.8s;background:#ff6fa8}
 .tload b{font-size:17px;letter-spacing:.2px;color:#e8f1fb;text-align:center}
+.tload .tcode{margin-top:-12px;padding:3px 10px;border-radius:999px;background:#49e1f01a;border:1px solid #49e1f040;color:#49e1f0;font-size:12.5px;font-weight:700;letter-spacing:.3px}.tload .tcode[hidden]{display:none}
 .tload small{display:block;margin-top:-10px;font-size:13px;color:#8ea3bd;text-align:center;min-height:1.3em}
 .tload .bar{width:190px;height:6px;border-radius:6px;background:#1d2b40;overflow:hidden}
 .tload .bar i{display:block;height:100%;width:40%;border-radius:6px;background:linear-gradient(90deg,#5b3df5,#d062e8,#ffc94a,#3edc8c);animation:tlbar 1.3s ease-in-out infinite}
@@ -1696,7 +1697,11 @@ function teamStart(){teamUI();clearInterval(teamTimer);if(!TEAM)return;if(!PJ.le
 
 // chargement animé : de la connexion à l'équipe jusqu'à ce que les chantiers s'affichent
 let tlT0=0,tlTm=0,tlSt=0;
-function loadShow(code){const o=$('#tload');if(!o)return;clearTimeout(tlTm);clearInterval(tlSt);tlT0=Date.now();$('#tloadt').textContent=code?`Connexion à l'équipe ${code}…`:'Connexion à l\'équipe…';
+const tNoms=()=>{try{return JSON.parse(localStorage.getItem('frigoTeamNoms')||'{}')||{}}catch(e){return{}}};
+function tNomSave(){try{if(TEAM&&TEAM.code&&TEAM.nom){const m=tNoms();if(m[TEAM.code]!==TEAM.nom){m[TEAM.code]=TEAM.nom;localStorage.setItem('frigoTeamNoms',JSON.stringify(m))}}}catch(e){}}
+function tNomDe(code){if(TEAM&&TEAM.code===code&&TEAM.nom)return TEAM.nom;const e=ACC&&Array.isArray(ACC.eqs)?ACC.eqs.find(x=>x&&x.code===code&&x.nom):null;return e?e.nom:(tNoms()[code]||'')}
+function loadShow(code){const o=$('#tload');if(!o)return;clearTimeout(tlTm);clearInterval(tlSt);tlT0=Date.now();const nom=code?tNomDe(code):'',propre=nom&&!/^Équipe \S+$/.test(nom)&&nom!==code;
+ $('#tloadt').textContent=propre?`Connexion à ${nom}`:'Connexion à ton équipe';$('#tloadc').textContent=code?`Équipe no ${code}`:'';$('#tloadc').hidden=!code;
  const steps=['Recherche de l\'équipe','Chargement des chantiers','Récupération des logements','Presque prêt'];let i=0;$('#tloads').textContent=steps[0];tlSt=setInterval(()=>{i=Math.min(i+1,steps.length-1);$('#tloads').textContent=steps[i]},1400);
  o.hidden=false;requestAnimationFrame(()=>o.classList.add('on'));tlTm=setTimeout(()=>loadHide(),25000)}
 function loadHide(){const o=$('#tload');if(!o||o.hidden)return;const wait=Math.max(0,700-(Date.now()-tlT0));clearTimeout(tlTm);tlTm=setTimeout(()=>{clearInterval(tlSt);o.classList.remove('on');setTimeout(()=>{o.hidden=true},350)},wait)}
@@ -1705,7 +1710,7 @@ async function teamJoin(code,url){code=normCode(code);url=(url||SERVEUR||'').tri
  if(code.length<4){$('#teammsg').textContent='Entre un numéro d\'au moins 4 chiffres.';return}
  if(TEAM&&TEAM.code===code&&TEAM.url===url){teamStart();return}
  $('#teammsg').textContent='Connexion…';loadShow(code);setTeam({url,code});$('#teamd').open=false;try{$('#nsync').textContent='connexion…'}catch(e){}
- const ok=await teamSync();loadHide();if(ok){try{localStorage.setItem('frigoLastTeam',JSON.stringify({code,url}));localStorage.removeItem('frigoTeamLeft')}catch(e){}PICK=true;try{sessionStorage.removeItem('tpPick')}catch(e){}try{ntRender()}catch(e){}}const nv=TEAM&&TEAM.nouv;if(TEAM)delete TEAM.nouv;if(ok&&TEAM&&TEAM.code===code)$('#teamd').open=false;
+ const ok=await teamSync();tNomSave();if(TEAM&&TEAM.nom&&!/^Équipe \S+$/.test(TEAM.nom))$('#tloadt').textContent='Connexion à '+TEAM.nom;loadHide();if(ok){try{localStorage.setItem('frigoLastTeam',JSON.stringify({code,url}));localStorage.removeItem('frigoTeamLeft')}catch(e){}PICK=true;try{sessionStorage.removeItem('tpPick')}catch(e){}try{ntRender()}catch(e){}}const nv=TEAM&&TEAM.nouv;if(TEAM)delete TEAM.nouv;if(ok&&TEAM&&TEAM.code===code)$('#teamd').open=false;
  if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?(nv?`Nouvelle mémoire créée pour l'équipe ${code}. Donne ce numéro à tes collègues.`:`Bienvenue dans ${teamLabel(TEAM)}.`)+' Tes notes personnelles sont mises de côté et reviennent si tu quittes.':'Pas encore synchronisé : vérifie la connexion.';teamUI()}
 $('#team_on').addEventListener('click',()=>teamJoin($('#team_code').value,SERVEUR||$('#team_url').value));
 $('#team_code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#team_on').click()}});
@@ -2318,7 +2323,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T22:27:33Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T22:31:50Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
