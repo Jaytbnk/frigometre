@@ -1670,8 +1670,8 @@ function teamRekey(t,cid){const ok=KS(t);t.cid=cid;const nk=KS(t);if(ok===nk){sa
 function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=true;return teamP}
  const t=TEAM;
  teamP=(async()=>{let ok=false;
-  const t0=now();
-  try{do{teamAgain=false;const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,jeton:t.jeton||'',data:{notes:NT.concat(JR,SK),projects:PJ,del:DEL},session:ACC&&ACC.session||''})});const j=await r.json();if(j&&j.ok&&'role' in j)accRole(j.role,j.sess);
+  let t0=now();
+  try{do{teamAgain=false;t0=now();const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,jeton:t.jeton||'',data:{notes:NT.concat(JR,SK),projects:PJ,del:DEL},session:ACC&&ACC.session||''})});const j=await r.json();if(j&&j.ok&&'role' in j)accRole(j.role,j.sess);
    if(TEAM!==t){ok=false;break}
    if(!j||!j.ok){ok=false;if(j&&j.error==='code')teamDenied(t);else if(j&&j.error==='bloque'){if(!t.nom){setTeam(null);$('#teamd').open=true;$('#teammsg').textContent='Trop de nouvelles équipes créées aujourd\'hui : réessaie plus tard ou utilise un numéro qui existe déjà.'}else syncMsg('Serveur occupé, réessai plus tard.',false)}else syncMsg('La mémoire d\'équipe a refusé la demande.',false);break}
    if(j.nouveau)t.nouv=true;
@@ -1725,8 +1725,13 @@ $('#team_imp').addEventListener('click',()=>{if(!TEAM)return;
  try{localStorage.setItem('frigoNotes','[]');localStorage.setItem('frigoProjects','[]');localStorage.setItem('frigoDel',JSON.stringify(dl.slice(-2000)))}catch(e){}
  $('#teammsg').textContent=`${pn.length} logement${pn.length>1?'s':''} ajouté${pn.length>1?'s':''} à ${teamLabel(TEAM)}.`;teamUI()});
 function teamLeave(){const t=TEAM;dropTeamCache(t);setTeam(null);$('#teamd').open=!document.body.classList.contains('welcome');$('#teammsg').textContent=`Tu as quitté ${teamLabel(t)}. Ses logements restent dans sa mémoire d'équipe ; tes notes personnelles sont revenues.`}
-$('#team_off').addEventListener('click',async()=>{if(!TEAM)return;$('#teammsg').textContent='Envoi des derniers changements…';
- if(await teamSync()){try{localStorage.setItem('frigoTeamLeft','1')}catch(e){}teamLeave()}
+$('#team_off').addEventListener('click',async()=>{if(!TEAM)return;
+ // rien à envoyer (tout est déjà sur le serveur) : on quitte tout de suite, sans attendre le serveur
+ let dirty=1;try{dirty=+localStorage.getItem('frigoDirty'+KS(TEAM))||0}catch(e){}
+ if(!dirty){try{localStorage.setItem('frigoTeamLeft','1')}catch(e){}teamLeave();return}
+ $('#teammsg').textContent='Envoi des derniers changements…';const b=$('#team_off');b.disabled=true;const bt=b.textContent;b.textContent='Envoi…';
+ const ok=await teamSync();b.disabled=false;b.textContent=bt;
+ if(ok){try{localStorage.setItem('frigoTeamLeft','1')}catch(e){}teamLeave()}
  else if(TEAM){$('#teammsg').textContent='Pas de connexion : tu restes dans l\'équipe pour ne pas perdre tes derniers changements. Réessaie « Quitter » quand tu as du réseau.'}});
 $('#team_inv').addEventListener('click',async()=>{if(!TEAM)return;
  const link='https://jaytbnk.github.io/frigometre/?'+(SERVEUR&&TEAM.url===SERVEUR?'code='+encodeURIComponent(TEAM.code):'equipe='+btoa(unescape(encodeURIComponent(JSON.stringify({url:TEAM.url,code:TEAM.code})))));
@@ -2324,7 +2329,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T22:44:16Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T22:46:34Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
