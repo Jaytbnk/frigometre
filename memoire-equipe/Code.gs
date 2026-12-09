@@ -677,13 +677,21 @@ function comptes_(cie, corps) {
 function proteger(actuel, d) {
   const srv = new Map();
   (actuel.notes || []).forEach(function (o) { if (o && o.id) srv.set(String(o.id), o); });
-  const notes = (d.notes || []).map(function (o) {
+  const notes = (d.notes || []).filter(function (o) {
+    // ajouter un logement : admin seulement (les notes du jour et le stock, oui)
+    return !(o && o.id && !o.k && !srv.has(String(o.id)));
+  }).map(function (o) {
     if (!o || o.k !== 'sk') return o;
     const s = srv.get(String(o.id));
+    let c = o;
+    const cp = function () { if (c === o) c = JSON.parse(JSON.stringify(o)); return c; };
     const fait = !!(o.done && o.done.t), avant = !!(s && s.done && s.done.t);
-    if (fait && !avant) { const c = JSON.parse(JSON.stringify(o)); delete c.done; return c; }
-    if (!fait && avant) { const c = JSON.parse(JSON.stringify(o)); c.done = s.done; return c; }
-    return o;
+    if (fait && !avant) delete cp().done;
+    if (!fait && avant) cp().done = s.done;
+    // enlever un article de la liste du stock : admin seulement
+    if (o.x && !(s && s.x)) delete cp().x;
+    if (!o.x && s && s.x) cp().x = s.x;
+    return c;
   });
   // les chantiers (nom, info chantier, cases) : seuls les admins les créent, les changent ou les suppriment
   const spj = new Map();
