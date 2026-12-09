@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: outil de chantier soigné, lisible au soleil comme au sous-sol
    IDEA: un manifold — cadran bleu basse pression, cadran rouge haute pression, raccords cuivre
@@ -101,8 +101,8 @@ nav{display:flex;gap:4px}
 <header>
  <div class="wrap">
   <div class="top">
-   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#d9e2ea"/><circle cx="24" cy="24" r="18.5" fill="#1560d4"/><circle cx="24" cy="24" r="15.5" fill="#fbfdff"/><path d="M13 31a13 13 0 1 1 22 0" fill="none" stroke="#178a50" stroke-width="3" stroke-dasharray="6 40" stroke-dashoffset="-19"/><path d="M24 24l7-8" stroke="#cc2f22" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="24" r="2.8" fill="#0b1a2b"/></svg>
-   <div class="ttl"><h1>Taillon<span>Pro</span></h1><p class="tag">La boîte à outils du frigoriste</p></div>
+   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgP" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5b3df5"/><stop offset=".35" stop-color="#d062e8"/><stop offset=".68" stop-color="#ffc94a"/><stop offset="1" stop-color="#3edc8c"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="13" fill="#0c1726" stroke="#22324a" stroke-width="1.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="#1d2b40" stroke-width="4.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="url(#lgP)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="61.3 81.7" transform="rotate(-90 24 24)"/><path d="M18.6 24.4l3.7 3.7 7.3-7.8" fill="none" stroke="#e8f1fb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <div class="ttl"><h1>Taillon<span>Pro</span></h1><p class="tag">Suivi de chantiers en équipe</p></div>
    <div class="hctl" id="hctl"><button class="pill" id="refBtn" aria-expanded="false"><span id="refLab">R-410A</span><i class="car"></i></button><button class="pill ghost" id="unitBtn" aria-expanded="false" aria-label="Unités"><span id="unitLab">°F · psig</span><i class="car"></i></button></div>
   </div>
   <div class="sheet" id="refSheet" hidden><div class="chips" id="chips" role="radiogroup" aria-label="Réfrigérant"></div></div>
@@ -953,9 +953,12 @@ select.nin,select.thsel{background-image:none}
 .tbar b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.pg-bar.anim i,.tcard.opening,.ck.pop .bx{animation:none!important}}
 /* typo : Figtree partout, logo en script */
-h1{font:400 31px/1 "Kaushan Script",cursive;letter-spacing:.3px}
-h1 span{color:var(--cu);text-shadow:none;margin-left:1px}
-@media(max-width:720px){h1{font-size:29px!important}}
+/* en-tête : même langage que l'app (Figtree, dégradé de la barre d'avancement) */
+h1{font:800 26px/1.05 Figtree,system-ui,sans-serif;letter-spacing:-.6px;color:#e8f1fb}
+h1 span{margin-left:1px;background:linear-gradient(90deg,#49e1f0,#3edc8c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.logo{width:40px!important;height:40px!important;display:block!important;filter:drop-shadow(0 6px 14px rgba(91,61,245,.25))}
+.tag{display:block!important;margin:3px 0 0;font:500 13px/1.2 Figtree,sans-serif;color:#8ea3bd;letter-spacing:.1px}
+@media(max-width:720px){h1{font-size:24px!important}.logo{width:36px!important;height:36px!important}.tag{font-size:12.5px}}
 .card h2{font-size:21px;letter-spacing:-.2px}
 .chip{font-size:16px}.u button{font-size:16px}.out{font-size:28px}
 .tab{font-weight:700}
@@ -2329,7 +2332,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T22:53:50Z',APPN='133';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+const APPV='2026-12-09T22:58:23Z',APPN='134';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
