@@ -487,6 +487,8 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
 .fchips button b{margin-left:6px;font-size:12.5px;padding:1px 7px;border-radius:999px;background:var(--line)}
 .fchips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .fchips button[aria-pressed=true] b{background:rgba(255,255,255,.2)}
+.ck1{margin-top:6px}.ck1 .ck{width:100%}
+.ck.kink .bx{font-weight:900}.ck.kink.on{border-color:var(--hi)!important;background:color-mix(in srgb,var(--hi) 16%,transparent)!important;color:#ffb3b3!important}.ck.kink.on .bx{background:var(--hi)!important;border-color:var(--hi)!important;color:#fff!important}
 .ck4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
 .ck{font-size:13.5px!important}.ck small{font-size:11.5px!important;margin-top:0!important}
 .trow{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 12px;margin-top:6px;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--vio);background:var(--card);text-align:left;color:inherit}
@@ -1545,6 +1547,7 @@ const cleanPr=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||'
 const cleanChk=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||''),v:String(x.v||''),n:String(x.n||''),r:x.r==='ok'||x.r==='bad'?x.r:''}:null;
 function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:String(x.pj||''),log:String(x.log??''),n:String(x.n||''),loc:LOCS[x.loc]?x.loc:'',locd:String(x.locd||''),ins:{}};
  if(x.mm)o.mm=String(x.mm);
+ if(x.kk)o.kk=String(x.kk).slice(0,10);
  if(x.eq)o.eq=String(x.eq).slice(0,80);
  if(x.ty)o.ty=String(x.ty).slice(0,12);
  if(x.sl)o.sl=String(x.sl).slice(0,80);
@@ -1574,7 +1577,7 @@ const accSave=()=>{try{if(ACC)localStorage.setItem(ACCK(),JSON.stringify(ACC));e
 const isAdmin=()=>!!(ACC&&ACC.role==='admin'&&ACC.rk===tKey());
 // cases : une 1re touche « arme » la case, une 2e touche (dans les 4 s) la coche ou la décoche — évite les coches accrochées
 let ARM='',ARMT=0,armTO=0;
-const armSel=k=>k.startsWith('hd|')?`[data-hd="${k.slice(3)}"]`:`[data-tg="${k.split('|')[0]}"][data-k="${k.split('|')[1]}"]`;
+const armSel=k=>k.startsWith('kk|')?`[data-kk="${k.slice(3)}"]`:k.startsWith('hd|')?`[data-hd="${k.slice(3)}"]`:`[data-tg="${k.split('|')[0]}"][data-k="${k.split('|')[1]}"]`;
 function armShow(){document.querySelectorAll('.ck.arm').forEach(e=>e.classList.remove('arm'));if(ARM&&Date.now()-ARMT<4000){const b=document.querySelector(armSel(ARM));if(b)b.classList.add('arm')}}
 function armTap(k,on){if(ARM===k&&Date.now()-ARMT<4000){ARM='';clearTimeout(armTO);armShow();return true}
  ARM=k;ARMT=Date.now();armShow();clearTimeout(armTO);armTO=setTimeout(()=>{ARM='';armShow()},4000);flash(on?'Touche encore pour décocher':'Touche encore pour cocher',1600);return false}
@@ -1760,14 +1763,14 @@ $('#nplan').addEventListener('click',e=>{if(e.target.id!=='nplanundo'||!planUndo
  if(U.info){const p=PJ.find(x=>x.id===realPj());if(p&&p.info===PLAN_INFO){delete p.info;p.u=now()}}
  planUndo=null;ntSave();ntRender();$('#nplanmsg').textContent=`Ajout annulé : ${k} logement${k>1?'s':''} retiré${k>1?'s':''}.`});
 // Journal du chantier : ce que chacun a fait, jour par jour (toute la journée), tiré de l'historique des logements
-const JLAB={cond:'Condenseur posé',tete:'Tête posée',hd:'Tête posée (une par une)',lig:'Piping fait',fl:'Flares faits',an:'Auto-nivelant / scellant',fil:'Filage fait',dr:'Drain fait',fin:'Finition faite',el:'Électricité',pr:'Mis sous pression',chkok:'Pression vérifiée (OK)',chkbad:'Fuite trouvée',mm:'Mise en marche'};
+const JLAB={cond:'Condenseur posé',tete:'Tête posée',hd:'Tête posée (une par une)',lig:'Piping fait',fl:'Flares faits',an:'Auto-nivelant / scellant',fil:'Filage fait',dr:'Drain fait',fin:'Finition faite',el:'Électricité',pr:'Mis sous pression',chkok:'Pression vérifiée (OK)',chkbad:'Fuite trouvée',kk:'Ligne kinkée signalée',mm:'Mise en marche'};
 const JORD=['cond','tete','hd','lig','fl','an','fil','dr','fin','el','pr','chkok','chkbad','mm'];
 const dstr=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const jrNotes=()=>NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj);
 // une case décochée (ou une pression enlevée) efface la mention d'avant : le journal ne montre que ce qui reste fait
 function jrEvents(){const E=[];jrNotes().forEach(n=>{const seen=new Set(),ev=[];(n.h||[]).forEach(([t,who,k,on,x])=>{seen.add(k);const ck=k+'|'+(k==='hd'?String(x):'');if(!on){for(let i=ev.length-1;i>=0;i--)if(ev[i].ck===ck){ev.splice(i,1);break}return}let kk=k;if(k==='chk')kk=String(x).startsWith('bad')?'chkbad':'chkok';ev.push({ck,t,day:dstr(t),who:who||'?',k:kk,on:1,log:n.log,x:k==='pr'?x:k==='chk'?String(x).split('|').slice(1).join('|'):k==='hd'?String(x):''})});
  // ce qui n'est plus coché aujourd'hui ne compte pas (même si le décochage n'a pas été noté)
- const still=e=>{const k=e.ck.split('|')[0];return k==='pr'?!!n.pr:k==='chk'?!!n.chk:k==='mm'?!!n.mm:k==='hd'?true:!!(n.ins&&n.ins[k])};E.push(...ev.filter(still));if(n.hd)seen.add('tete');
+ const still=e=>{const k=e.ck.split('|')[0];return k==='pr'?!!n.pr:k==='chk'?!!n.chk:k==='mm'?!!n.mm:k==='kk'?!!n.kk:k==='hd'?true:!!(n.ins&&n.ins[k])};E.push(...ev.filter(still));if(n.hd)seen.add('tete');
  // données d'avant le journal : la date de chaque étape (sans l'heure)
  const by=n.by||{};Object.entries(n.ins||{}).forEach(([k,d])=>{if(!seen.has(k)&&/^\d{4}-\d{2}-\d{2}$/.test(d))E.push({t:0,day:d,who:by[k]||'?',k,on:1,log:n.log})});
  if(n.pr&&!seen.has('pr')&&n.pr.date)E.push({t:n.pr.t||0,day:n.pr.date,who:by.pr||'?',k:'pr',on:1,log:n.log,x:n.pr.p});
@@ -1981,7 +1984,8 @@ $('#nf').addEventListener('submit',e=>{e.preventDefault();const log=$('#n_log').
 const prLoin=n=>n.loc==='toit'||n.loc==='ssol';
 const installed=n=>!!n.ins&&reqS(n).every(([k])=>n.ins[k]);
 const prOk=n=>installed(n)||(!!n.ins&&prLoin(n)&&!!(n.ins.tete||n.ins.lig));
-const isLeak=n=>!!(n.chk&&n.chk.r==='bad');
+// problème à régler : fuite trouvée ou ligne kinkée (affichés en rouge ensemble)
+const isLeak=n=>!!(n.chk&&n.chk.r==='bad')||!!n.kk;
 const fkey=n=>isLeak(n)?'L':String(stage(n));
 const gkey=n=>{if(isLeak(n))return'gL';if(anNeed(n))return'gA';const g=stage(n);return g===3?(mmReady(n)?'g3':'g3b'):'g'+g};
 // le logement ouvert reste à sa place tant qu'on travaille dessus ; il se classe quand on le ferme
@@ -2023,15 +2027,16 @@ function hdHTML(n){const H=n.hd,nd=H.filter(e=>e.d).length,dl='hdl'+n.id;const o
 function hdSync(n){const all=n.hd.every(e=>e.d);n.by=n.by||{};if(all&&!n.ins.tete){n.ins.tete=n.hd.map(e=>e.d).sort().pop();if(MOI)n.by.tete=MOI}else if(!all&&n.ins.tete){delete n.ins.tete;delete n.by.tete}if(!Object.keys(n.by).length)delete n.by}
 function card(n){
  const c=n.chk,pr=n.pr,sg=stage(n),RS=reqS(n),done=RS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
- const pill=sg===0?`<span class="spill sp0">Non complété ${done}/${RS.length}</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':mmReady(n)?'<span class="spill sp3">Prêt pour la mise en marche</span>':`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`;
+ const pill=n.kk?'<span class="spill sp4">Ligne kinkée</span>':sg===0?`<span class="spill sp0">Non complété ${done}/${RS.length}</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':mmReady(n)?'<span class="spill sp3">Prêt pour la mise en marche</span>':`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`;
  if(st.nx!==n.id){const sub=[floorOf(n.log).replace(' étage',''),n.loc?LOCS[n.loc]:'',st.pj===''?pjName(n.pj):'',n.ph&&n.ph.length?n.ph.length+' photo'+(n.ph.length>1?'s':''):''].filter(Boolean).join(' · ');
-  return `<div class="trow s${sg}${c&&c.r==='bad'?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}${sg===1?'<span class="tpr"> · prêt pour la pression</span>':''}</span>${sg<=1?`<span class="dots" aria-label="${done} étapes sur ${RS.length}">${RS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':sg===3&&!mmReady(n)?`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`:''}<i class="opn" aria-hidden="true"></i></button></div>`}
+  return `<div class="trow s${sg}${(c&&c.r==='bad')||n.kk?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}${sg===1?'<span class="tpr"> · prêt pour la pression</span>':''}</span>${n.kk?'<span class="spill sp4">Ligne kinkée</span>':sg<=1?`<span class="dots" aria-label="${done} étapes sur ${RS.length}">${RS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':sg===3&&!mmReady(n)?`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`:''}<i class="opn" aria-hidden="true"></i></button></div>`}
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
- let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>${n.ty?`<div class="cty">${esc(tyTxt(n.ty))}</div>`:''}${planImg(n)?`<button type="button" class="plb" data-plan="${n.id}">Voir le plan du logement</button>`:''}`;
+ let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${n.kk&&!(c&&c.r==='bad')?' bad':''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>${n.ty?`<div class="cty">${esc(tyTxt(n.ty))}</div>`:''}${planImg(n)?`<button type="button" class="plb" data-plan="${n.id}">Voir le plan du logement</button>`:''}`;
  h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}${n.eq?`<div class="ceq">${esc(n.eq)}</div>`:''}${linesHTML(n)}${n.sl?`<div class="ceq">Sleeve dans le plancher (auto-nivelant) : lignes ${esc(n.sl.split(' ').join(', '))}</div>`:''}</div>`;
  h+=`<div class="clf"><label>Pieds de ligne${chgRule(n)&&chgRule(n).z?' (total)':''}<input type="number" inputmode="decimal" min="0" step="0.5" data-lf="${n.id}" value="${lgL(n)||''}" placeholder="optionnel" aria-label="Pieds de ligne"></label>${chgTxt(n)?`<span class="lfc" data-lfc="${n.id}">${chgTxt(n)}</span>`:`<span class="lfc" data-lfc="${n.id}"></span>`}</div>`;
  const HD=Array.isArray(n.hd)&&n.hd.length?n.hd:null,LH=HD?[]:hdOf(n);
  h+=`<div class="ck4">${ckList(n).filter(([k])=>!((HD||LH.length)&&k==='tete')).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
+ h+=`<div class="ck1"><button type="button" class="ck kink${n.kk?' on':''}" data-kk="${n.id}"><span class="bx">${n.kk?'!':''}</span><span>Ligne kinkée${n.kk?`<small>${fdo(n.kk)}${byT(n,'kk')}</small>`:'<small>à cocher si une ligne est pliée</small>'}</span></button></div>`;
  if(HD&&ckOn(n,'tete'))h+=hdHTML(n);else if(LH.length)h+=hdLinkedHTML(n,LH);
  if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
  h+='<div class="ptst">';
@@ -2053,7 +2058,7 @@ function card(n){
  else h+=`<div class="tact">${sg===0&&prOk(n)?`<button data-np="${n.id}">Mettre sous pression</button>`:''}${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`${mmReady(n)?`<button class="pri" data-mm="${n.id}" style="background:var(--st4);border-color:var(--st4)">Mise en marche faite</button>`:''}<button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button class="pri" data-rp="${n.id}" style="background:var(--hi);border-color:var(--hi);color:#fff">Fuite réparée : remettre sous pression</button>`:sg===4?`${!pr&&prOk(n)?`<button data-np="${n.id}">Mettre sous pression</button>`:pr&&!c?`<button data-nc="${n.id}">Vérifier la pression</button>`:''}<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}${sg<=2&&!n.mm&&mmReady(n)?`<button data-mm="${n.id}" style="border-color:var(--st4);color:var(--st4)">Mise en marche faite</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label><button data-ne="${n.id}">Modifier</button>${canAdm()?`<button data-nd="${n.id}">Supprimer</button>`:''}</div>`;
  return h+'</div>';
 }
-const FILT=[['','Tous'],['L','Fuites'],['A','Auto-nivelant à faire'],['F','Flares à faire'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
+const FILT=[['','Tous'],['L','Fuites et kinks'],['A','Auto-nivelant à faire'],['F','Flares à faire'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
 const anNeed=n=>slvNeed(n)&&!(n.ins&&n.ins.an);
 // flares : possibles quand les lignes et le condenseur sont posés
 const flNeed=n=>!!(n.ins&&ckOn(n,'fl')&&!n.ins.fl&&(!ckOn(n,'lig')||n.ins.lig)&&(!ckOn(n,'cond')||n.ins.cond));
@@ -2078,7 +2083,7 @@ function ntRender(){
  const grp=(k,t,a)=>a.length?`<div class="ngrp${k==='gL'?' leak':''}">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
  if(q&&list.length===1)st.nx=list[0].id;
  $('#nlist').innerHTML=!list.length?`<div class="nempty">${NT.length?'Aucun logement ici.':'Aucun logement pour l\'instant. Commence par « Ajouter un logement ».'}</div>`:
-  XF[st.nf]?byFloor(list):st.nf!==''||true?list.map(card).join(''):grp('gL','Fuites à réparer',list.filter(n=>ek(n)==='gL'))+grp('gA','Auto-nivelant à faire',list.filter(n=>ek(n)==='gA'))+grp('g1','Prêts à mettre en pression',list.filter(n=>ek(n)==='g1'))+grp('g2','Sous pression, à vérifier',list.filter(n=>ek(n)==='g2'))+grp('g3','Prêts pour la mise en marche',list.filter(n=>ek(n)==='g3'))+grp('g3b','Pression vérifiée, il reste des étapes',list.filter(n=>ek(n)==='g3b'))+grp('g0','Non complétés',list.filter(n=>ek(n)==='g0'))+grp('g4','Mise en marche faite',list.filter(n=>ek(n)==='g4'));
+  XF[st.nf]?byFloor(list):st.nf!==''||true?list.map(card).join(''):grp('gL','Fuites et lignes kinkées à réparer',list.filter(n=>ek(n)==='gL'))+grp('gA','Auto-nivelant à faire',list.filter(n=>ek(n)==='gA'))+grp('g1','Prêts à mettre en pression',list.filter(n=>ek(n)==='g1'))+grp('g2','Sous pression, à vérifier',list.filter(n=>ek(n)==='g2'))+grp('g3','Prêts pour la mise en marche',list.filter(n=>ek(n)==='g3'))+grp('g3b','Pression vérifiée, il reste des étapes',list.filter(n=>ek(n)==='g3b'))+grp('g0','Non complétés',list.filter(n=>ek(n)==='g0'))+grp('g4','Mise en marche faite',list.filter(n=>ek(n)==='g4'));
  phFill();ntPop='';ntOpenA='';try{armShow()}catch(e){}
  if(ntAct&&ntAct.kind==='chk'){const n=NT.find(x=>x.id===ntAct.id),upd=()=>{const p0=num(n&&n.pr&&n.pr.p),p1=num($('#c_p').value),d=p1-p0;$('#c_diff').innerHTML=isFinite(d)?`Écart depuis la mise sous pression : <span style="color:${d<0?'var(--hi)':'var(--ok)'}">${d>0?'+':''}${String(Math.round(d*10)/10).replace('.',',')} psig</span>`:''};const el=$('#c_p');if(el){el.addEventListener('input',upd);upd()}}
 }
@@ -2165,7 +2170,7 @@ $('#nsearch').addEventListener('input',ntRender);
 $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-x]');if(!b)return;
  if(b.dataset.pv){phOpen(b.dataset.pv,b.dataset.pid);return}
  if(b.dataset.plan){plOpen(b.dataset.plan);return}
- {const D0=b.dataset;if((D0.hd||D0.mm||D0.mmx||D0.tg||D0.np||D0.nc||D0.pe||D0.rp||D0.rm||D0.rmy||D0.prs||D0.cr)&&needMoi())return;
+ {const D0=b.dataset;if((D0.kk||D0.hd||D0.mm||D0.mmx||D0.tg||D0.np||D0.nc||D0.pe||D0.rp||D0.rm||D0.rmy||D0.prs||D0.cr)&&needMoi())return;
   // enlever ce qu'un autre a coché : admin seulement
   const nO=id=>NT.find(x=>x.id===id);
   if(D0.tg){const n=nO(D0.tg);if(n&&n.ins[D0.k]&&!canUndo(n.by&&n.by[D0.k]))return}
@@ -2174,6 +2179,7 @@ $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-
   if(D0.rm){const n=nO(D0.rm),k=D0.rk;if(n&&!canUndo(n.by&&n.by[k==='pr'?'pr':k==='chk'?'chk':'mm']))return}
   // 2 touches pour cocher ou décocher une case
   if(D0.tg){const n=nO(D0.tg);if(!armTap(D0.tg+'|'+D0.k,!!(n&&n.ins[D0.k])))return}
+  if(D0.kk){const n=nO(D0.kk);if(n&&n.kk&&!canUndo(n.by&&n.by.kk))return;if(!armTap('kk|'+D0.kk,!!(n&&n.kk)))return}
   if(D0.hd){const [id,i]=D0.hd.split('|'),n=nO(id),e=n&&n.hd&&n.hd[+i];if(!armTap('hd|'+D0.hd,!!(e&&e.d)))return}}
  if(b.dataset.hd){const [id,i]=b.dataset.hd.split('|'),n=NT.find(x=>x.id===id),e=n&&n.hd&&n.hd[+i];if(!e)return;const on=!e.d;if(on){e.d=today();if(MOI)e.by=MOI}else{delete e.d;delete e.by}n.h=(n.h||[]).concat([[Date.now(),MOI||'','hd',on?1:0,e.nm||'Tête '+(+i+1)]]).slice(-300);hdSync(n);const T=hdTarget(n,e);if(T)hdTSync(T);n.u=now();ntSave();ntRender();return}
  if(b.dataset.hdr){hdEdit=b.dataset.hdr;ntRender();const inp=document.querySelector(`[data-hdin="${hdEdit}"]`);if(inp){inp.focus();inp.select()}return}
@@ -2182,6 +2188,7 @@ $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-
   if(Tn&&Tn.ins.tete&&!e.d){e.d=Tn.ins.tete;if(Tn.by&&Tn.by.tete)e.by=Tn.by.tete}hdSync(n);if(To&&To!==Tn)hdTSync(To);if(Tn)hdTSync(Tn);n.u=now();ntSave()}}ntRender();return}
  if(b.dataset.x){ntRm=null;st.nx=st.nx===b.dataset.x?null:b.dataset.x;{const fn=st.nx&&NT.find(x=>x.id===st.nx);FZ=fn?{id:fn.id,k:gkey(fn),f:st.nf}:null}ntOpenA=st.nx||'';ntAct=null;ntDel=null;ntRender();const el=document.querySelector(`[data-card="${b.dataset.x}"]`);if(el&&st.nx)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if(b.dataset.mm||b.dataset.mmx){const n=NT.find(x=>x.id===(b.dataset.mm||b.dataset.mmx));if(b.dataset.mm&&!mmReady(n)){ntRender();return}if(b.dataset.mm)n.mm=today();else delete n.mm;setBy(n,'mm',!!b.dataset.mm);n.u=now();ntSave();ntRender();return}
+ if(b.dataset.kk){const n=NT.find(x=>x.id===b.dataset.kk);if(!n)return;if(n.kk)delete n.kk;else n.kk=today();setBy(n,'kk',!!n.kk);n.u=now();ntSave();ntRender();if(n.kk)flash(`Logement ${n.log} : ligne kinkée signalée. Il apparaît en rouge avec les fuites.`,3000);return}
  if(b.dataset.tg){const n=NT.find(x=>x.id===b.dataset.tg),k=b.dataset.k;if(n.ins[k])delete n.ins[k];else{n.ins[k]=today();ntPop=n.id+'|'+k}setBy(n,k,!!n.ins[k]);n.u=now();ntSave();ntRender();return}
  if(b.dataset.ne){ntAct=null;ntOpen(NT.find(x=>x.id===b.dataset.ne));scTo({top:0,behavior:'smooth'})}
  else if(b.dataset.rp){ntAct={id:b.dataset.rp,kind:'pr',redo:true};ntDel=null;ntRm=null;ntRender();const el=$('#a_p');if(el)el.focus()}
@@ -2261,7 +2268,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T04:58:51Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const APPV='2026-12-09T11:44:49Z';try{const d=new Date(APPV);document.getElementById('appv').textContent='version du '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';

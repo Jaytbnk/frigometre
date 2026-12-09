@@ -449,7 +449,7 @@ function ecrire(ss, d) {
     const oz = lg ? Math.max(0, num(lg.L) - num(lg.pre)) * num(lg.r) : NaN, charge = isFinite(oz) ? Math.round(oz * 10) / 10 : '';
     const by = n.by || {}, qui = function (k) { return txt((ins[k] || '') + (ins[k] && by[k] ? ' (' + by[k] + ')' : '')); };
     const fait = ['cond', 'tete', 'lig', 'fl'].filter(function (k) { return ins[k]; }).length;
-    const statut = n.mm && c.r !== 'bad' ? 'Mise en marche faite' : n.chk ? (c.r === 'bad' ? 'Fuite' : 'Pression vérifiée') : n.pr ? 'Sous pression' : fait === 4 ? 'Prêt à mettre en pression' : 'Non complété ' + fait + '/4';
+    const statut = n.kk ? 'Ligne kinkée' : n.mm && c.r !== 'bad' ? 'Mise en marche faite' : n.chk ? (c.r === 'bad' ? 'Fuite' : 'Pression vérifiée') : n.pr ? 'Sous pression' : fait === 4 ? 'Prêt à mettre en pression' : 'Non complété ' + fait + '/4';
     return [
       txt(nomPj[n.pj] || ''), txt(n.log), et ? (et === 1 ? '1er' : et + 'e') : '',
       txt((LOC[n.loc] || '') + (n.locd ? ' · ' + n.locd : '')),
