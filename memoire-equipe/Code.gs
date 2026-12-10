@@ -356,6 +356,11 @@ function traiter(corps) {
   if (cie && cie.bloque) return { ok: false, error: 'bloque' };
   if (!cie) return { ok: false, error: 'code' };
   if (corps.action && /^acc_/.test(corps.action)) return comptes(cie, corps);
+  // accès à l'équipe : un nouvel appareil (numéro seulement, sans jeton) attend que l'admin accepte
+  const viaJeton = String(corps.jeton || '').length >= 20 && String(corps.jeton) === cie.jeton;
+  if (corps.action === 'acces_decider') return accesDecider(cie, corps, viaJeton);
+  const porte = accesPorte(cie, corps, viaJeton);
+  if (porte) return porte;
   if (corps.action) return photo(cie, corps);
   const verrou = LockService.getScriptLock();
   verrou.waitLock(25000);
@@ -365,7 +370,9 @@ function traiter(corps) {
     if (corps.data && role !== 'admin') corps.data = proteger(actuel, corps.data);
     const fusion = corps.data ? fusionner(actuel, corps.data) : actuel;
     if (corps.data && signature(fusion) !== signature(actuel)) ecrire(cie.ss, fusion);
-    return { ok: true, nom: cie.nom, jeton: cie.jeton, cid: cie.cid, nouveau: !!cie.nouveau, role: role || '', sess: !corps.session ? '' : role === null ? 'err' : role ? 'ok' : 'bad', data: fusion };
+    const rep = { ok: true, nom: cie.nom, jeton: cie.jeton, cid: cie.cid, nouveau: !!cie.nouveau, role: role || '', sess: !corps.session ? '' : role === null ? 'err' : role ? 'ok' : 'bad', data: fusion };
+    try { if (peutDecider(cie, role)) rep.acces = accesEnAttente(cie); } catch (e) {}
+    return rep;
   } finally {
     verrou.releaseLock();
   }
@@ -704,6 +711,85 @@ function comptes_(cie, corps) {
     }
     return { ok: false, error: 'action' };
   } finally { verrou.releaseLock(); }
+}
+
+
+// ---------- Accès à l'équipe : demandes à accepter par l'admin ----------
+// Onglet « Accès » dans le fichier de l'équipe : un appareil par ligne.
+const ENT_AXS = ['Nom', 'Appareil', 'Statut', 'Demandé le', 'Décidé par', 'Décidé le', 'Vu le'];
+function feuilleAxs(cie) { return feuille(cie.ss, 'Accès', ENT_AXS); }
+function lireAcces(cie) {
+  const f = feuilleAxs(cie), v = lignes(f);
+  return { f: f, L: v.map(function (r, i) { return { rang: i + 2, nom: String(r[0]), dev: String(r[1]), statut: String(r[2]), t: r[3] instanceof Date ? r[3].getTime() : 0 }; }).filter(function (a) { return a.dev; }) };
+}
+function normDev(d) { d = String(d || ''); return /^[\w-]{12,64}$/.test(d) ? d : ''; }
+function normNom(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 30); }
+// null = on laisse passer ; sinon la réponse à renvoyer
+function accesPorte(cie, corps, viaJeton) {
+  const dev = normDev(corps.dev), nom = normNom(corps.nom);
+  if (!dev) return viaJeton || cie.nouveau ? null : { ok: false, error: 'maj' };   // vieille version de l'app sans jeton : doit se mettre à jour
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(25000);
+  try {
+    const A = lireAcces(cie);
+    let a = null;
+    for (let i = 0; i < A.L.length; i++) if (A.L[i].dev === dev) { a = A.L[i]; break; }
+    const maintenant = new Date();
+    if (cie.nouveau) {   // celui qui crée l'équipe y entre tout de suite
+      if (!a) A.f.appendRow([nom || '?', dev, 'accepté', maintenant, 'création', maintenant, maintenant]);
+      return null;
+    }
+    if (a && /^refus/.test(a.statut)) return { ok: false, error: 'refuse' };
+    if (viaJeton) {   // déjà membre (il a le jeton) : on l'inscrit comme accepté
+      if (!a) A.f.appendRow([nom || '?', dev, 'accepté', maintenant, 'déjà membre', maintenant, maintenant]);
+      else if (!/^accept/.test(a.statut)) A.f.getRange(a.rang, 3, 1, 4).setValues([['accepté', a.t ? new Date(a.t) : maintenant, 'déjà membre', maintenant]]);
+      return null;
+    }
+    if (a && /^accept/.test(a.statut)) { A.f.getRange(a.rang, 7).setValue(maintenant); return null; }
+    // compte déjà membre de cette équipe (connecté sur un nouvel appareil) : accepté sans attendre
+    try {
+      const G = lireComptesG(), c = compteSessionG(corps.session, G);
+      if (c && membre(cie, c)) {
+        if (!a) A.f.appendRow([nom || c.nom, dev, 'accepté', maintenant, 'compte ' + c.email, maintenant, maintenant]);
+        else A.f.getRange(a.rang, 3, 1, 4).setValues([['accepté', a.t ? new Date(a.t) : maintenant, 'compte ' + c.email, maintenant]]);
+        return null;
+      }
+    } catch (e) {}
+    if (!nom) return { ok: false, error: 'nom' };
+    if (!a) {
+      if (A.L.filter(function (x) { return /^en attente/.test(x.statut); }).length >= 30) return { ok: false, error: 'bloque' };
+      A.f.appendRow([nom, dev, 'en attente', maintenant, '', '', maintenant]);
+    } else {
+      A.f.getRange(a.rang, 1).setValue(nom);
+      A.f.getRange(a.rang, 7).setValue(maintenant);
+    }
+    return { ok: false, error: 'attente', nom: cie.nom };
+  } finally { verrou.releaseLock(); }
+}
+function accesEnAttente(cie) {
+  return lireAcces(cie).L.filter(function (a) { return /^en attente/.test(a.statut); }).map(function (a) { return { dev: a.dev, nom: a.nom, t: a.t }; });
+}
+// qui peut accepter : un admin de l'équipe ; s'il n'y a aucun admin, n'importe quel membre
+function peutDecider(cie, role) {
+  if (role === 'admin') return true;
+  try { return !lireMembres(cie).L.some(function (x) { return x.role === 'admin'; }); } catch (e) { return false; }
+}
+function accesDecider(cie, corps, viaJeton) {
+  if (!viaJeton) return { ok: false, error: 'code' };
+  const role = roleSession(cie, corps.session);
+  if (!peutDecider(cie, role)) return { ok: false, error: 'admin' };
+  const dev = normDev(corps.qui), oui = !!corps.oui, par = normNom(corps.nom) || 'admin';
+  if (!dev) return { ok: false, error: 'id' };
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(25000);
+  try {
+    const A = lireAcces(cie);
+    for (let i = 0; i < A.L.length; i++) if (A.L[i].dev === dev) {
+      A.f.getRange(A.L[i].rang, 3, 1, 4).setValues([[oui ? 'accepté' : 'refusé', new Date(A.L[i].t || Date.now()), par, new Date()]]);
+      break;
+    }
+  } finally { verrou.releaseLock(); }
+  return { ok: true, acces: accesEnAttente(cie) };
 }
 
 // Ce qu'un non-admin ne peut pas faire : marquer un stock manquant comme acheté, ou l'effacer ; changer les cases d'un chantier.
