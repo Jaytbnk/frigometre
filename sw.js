@@ -1,8 +1,8 @@
-// TaillonPro — mode hors ligne.
+// Checkpoint — mode hors ligne.
 // La page est toujours prise sur Internet quand il y a du réseau (donc toujours à jour),
 // et la copie gardée sur le téléphone sert quand il n'y en a pas (sous-sol, chantier sans signal).
-const CACHE = 'taillonpro-v1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'checkpoint-v2';
+const CORE = ['./', './index.html', './checkpoint.webmanifest', './checkpoint-icon-180.png', './checkpoint-icon-192.png', './checkpoint-icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
