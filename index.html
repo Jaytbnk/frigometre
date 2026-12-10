@@ -566,6 +566,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div class="card" id="nmoi" hidden style="margin:0 0 12px;padding:14px;border:1.5px solid var(--cu)"><label class="lab" for="nmoin" style="min-height:0;font-weight:700;color:var(--ink);font-size:16px">Ton prénom ?</label><p class="tnote" style="margin:2px 0 8px">Obligatoire pour cocher une case : il est noté à côté de ce que tu coches (condenseur, tête, pression…), pour savoir qui a fait quoi.</p><p id="nmoiw" hidden style="margin:0 0 8px;color:var(--hi);font-weight:700">Écris ton prénom avant de cocher une case.</p><div style="display:flex;gap:8px"><input class="nin" id="nmoin" autocomplete="given-name" placeholder="ex. Jay" style="flex:1"><button class="btn pri" type="button" id="nmoiok">OK</button></div></div>
   </div>
   <div class="card wel" id="nwel" hidden style="max-width:720px"><h2>Bienvenue sur Checkpoint</h2><p>Rejoins ton équipe pour voir ses chantiers, ou crée un projet juste pour toi.</p><div class="wb" id="nwelb"></div><div class="wnew"><label class="lab" for="nweln" style="min-height:0">Nouveau projet (sur ce téléphone seulement)</label><div class="skadd"><input class="nin" id="nweln" maxlength="60" placeholder="Nom du chantier"><button type="button" class="btn" id="nwelok">Créer</button></div></div></div>
+  <div class="card lect" id="nlect" hidden style="max-width:720px"><div class="lecth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b id="nlectt">Mode lecture</b></div><p id="nlectp"></p><div class="nbtns" id="nlectb"><button class="btn pri" type="button" id="nlectgo">Demander l'autorisation de modifier</button></div></div>
   <div class="card att" id="natt" hidden style="max-width:720px"><div class="attic"><i></i><i></i><i></i></div><h2>Demande envoyée</h2><p>L'admin de l'équipe doit accepter ta demande. Tu verras les chantiers dès qu'il accepte, sans rien faire de plus.</p><p class="tnote" id="natts"></p><div class="nbtns"><button class="btn" type="button" id="nattx">Annuler la demande</button></div></div>
   <div class="card pick" id="npick" hidden style="max-width:720px"><h2>Chantiers</h2><p class="pkn" id="npickn">Choisis le chantier sur lequel tu travailles.</p><div class="pkl" id="npickl"></div><div class="nbtns" id="npickb"><button class="btn" type="button" id="npicknew">+ Nouveau chantier</button></div></div>
   <div class="card" style="max-width:720px" id="npjcard">
@@ -860,6 +861,12 @@ select.nin,select.thsel{background-image:none}
 @keyframes attb{0%,80%,100%{transform:scale(.6);opacity:.45}40%{transform:scale(1);opacity:1}}
 .attente #npick,.attente #npjcard,.attente #ninfo,.attente #njr,.attente #nsk,.attente #nwork,.attente #nmoi,.attente #nwel,.attente #nperso{display:none!important}
 #natt[hidden],#team_nomw[hidden]{display:none!important}
+/* mode lecture (pas encore accepté par l'admin) */
+.lect{border:1.5px solid color-mix(in srgb,#49e1f0 45%,transparent)!important;background:linear-gradient(160deg,color-mix(in srgb,#49e1f0 9%,var(--card)),var(--card))!important;padding:14px 16px!important}
+.lect[hidden]{display:none!important}.lecth{display:flex;align-items:center;gap:8px;color:#49e1f0}.lecth svg{width:20px;height:20px}.lecth b{font-size:16px}
+.lect p{margin:6px 0 0;font-size:14px;color:var(--ink)}.lect .nbtns{margin-top:10px}.lect .nbtns[hidden]{display:none}
+.lecture .ck,.lecture [data-tg],.lecture [data-kk]{opacity:.55}
+
 
 #nopt[hidden],#nadmw[hidden],#nsetro[hidden]{display:none!important}
 .cxdel{min-width:30px!important;padding:0 8px!important;margin-left:-4px;color:#ff8f8f!important;font-weight:800}
@@ -1734,6 +1741,8 @@ function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=t
    if(j&&!j.ok&&j.error==='refuse'){ok=false;teamRefuse(t);break}
    if(j&&!j.ok&&j.error==='nom'){ok=false;syncMsg('Écris ton prénom pour rejoindre l\'équipe',false);try{$('#teamd').open=true;$('#team_nomw').hidden=false;$('#team_nom').focus()}catch(e){}break}
    if(!j||!j.ok){ok=false;if(j&&j.error==='code')teamDenied(t);else if(j&&j.error==='bloque'){if(!t.nom){setTeam(null);$('#teamd').open=true;$('#teammsg').textContent='Trop de nouvelles équipes créées aujourd\'hui : réessaie plus tard ou utilise un numéro qui existe déjà.'}else syncMsg('Serveur occupé, réessai plus tard.',false)}else syncMsg('La mémoire d\'équipe a refusé la demande.',false);break}
+   if(j.lecture){const was=!!t.lecture,d0=!!t.demande;t.lecture=true;t.demande=!!j.demande;if(t.attente){delete t.attente;PICK=true}saveTeam();clearTimeout(attT);if(t.demande)attT=setTimeout(()=>{if(TEAM===t&&t.lecture)teamSync()},15000);if(!was||d0!==t.demande)setTimeout(()=>{try{lectUI();bellUI()}catch(e){}},0)}
+   else if(t.lecture){delete t.lecture;delete t.demande;saveTeam();clearTimeout(attT);setTimeout(()=>flash('L\'admin t\'a donné l\'autorisation de modifier. Tu peux cocher les cases.',3800),300)}
    if(t.attente){delete t.attente;saveTeam();clearTimeout(attT);PICK=true;try{sessionStorage.removeItem('tpPick')}catch(e){}setTimeout(()=>flash('L\'admin a accepté ta demande. Bienvenue dans l\'équipe !',3500),300)}
    {const n0=ACCES.length;ACCES=Array.isArray(j.acces)?j.acces:[];if(ACCES.length>n0){try{const b=$('#nbell');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring')}catch(e){}if(n0===0||ACCES.length>n0)flash(`Nouvelle demande d'accès : ${ACCES[ACCES.length-1].nom}`,3000)}try{bellUI()}catch(e){}}
    if(j.nouveau)t.nouv=true;
@@ -1752,16 +1761,34 @@ function teamHead(){const d=$('#teamd'),err=d&&d.classList.contains('err');
  const att=!!(TEAM&&TEAM.attente);$('#tsumn').textContent=!TEAM?'Mémoire d\'équipe':att?'En attente de l\'admin':err?tn:'Connecté';
  $('#tdot').className='tdot'+(TEAM&&!att?' on':'');if(att)try{$('#nsync').textContent=''}catch(e){}
  $('#tpills').innerHTML=TEAM&&!err?`${MOI?`<span class="tpill">${ICP}${esc(MOI)}</span>`:''}<span class="tpill tp2">${ICT}${esc(tn)}</span>`:''}
-function attUI(){const on=!!(TEAM&&TEAM.attente);document.body.classList.toggle('attente',on);$('#natt').hidden=!on;if(on)$('#natts').textContent='Demande faite au nom de '+(nomJ()||'?')+'.'}
+const isLect=()=>!!(TEAM&&TEAM.lecture);
+function lectUI(){const on=isLect(),d=on&&!!TEAM.demande;document.body.classList.toggle('lecture',on);$('#nlect').hidden=!on;if(!on)return;
+ $('#nlectt').textContent=d?'Demande envoyée':'Mode lecture';
+ $('#nlectp').textContent=d?'L\'admin doit accepter ta demande. Tu pourras cocher et modifier dès qu\'il accepte, sans rien faire de plus.':'Tu peux voir les chantiers et l\'avancement, mais pas cocher ni modifier. Demande l\'autorisation à l\'admin de l\'équipe.';
+ $('#nlectb').hidden=d}
+async function lectAsk(){if(!TEAM)return;if(!nomJ()){$('#teamd').open=true;$('#team_nomw').hidden=false;flash('Écris ton prénom d\'abord : l\'admin doit savoir qui demande.');setTimeout(()=>{try{$('#team_nom').focus()}catch(e){}},250);return}
+ const b=$('#nlectgo');b.disabled=true;b.textContent='Envoi…';
+ try{const r=await fetch(TEAM.url,{method:'POST',body:JSON.stringify({code:TEAM.code,dev:DEV,nom:nomJ(),session:ACC&&ACC.session||'',action:'acces_demander'})});const j=await r.json();
+  if(j&&j.ok){if(j.accepte){teamSync()}else{TEAM.demande=true;saveTeam();clearTimeout(attT);attT=setTimeout(()=>{if(TEAM&&TEAM.lecture)teamSync()},15000);flash('Demande envoyée à l\'admin.',2500)}}
+  else flash(j&&j.error==='refuse'?'L\'admin a refusé ta demande.':j&&j.error==='nom'?'Écris ton prénom d\'abord.':'Le serveur n\'a pas accepté la demande. Réessaie plus tard.',3000)}
+ catch(x){flash('Pas de connexion au serveur. Réessaie dans un moment.',3000)}
+ b.disabled=false;b.textContent='Demander l\'autorisation de modifier';lectUI();bellUI()}
+$('#nlectgo').addEventListener('click',lectAsk);
+// en lecture : on peut ouvrir, filtrer, chercher, voir les plans et les photos ; tout le reste est bloqué
+const LECT_OK='#teamd,#nlect,#nbell,#nbellp,.trh,[data-f],#nsearch,[data-plan],#plv,#phv,[data-pv],summary,#npjt,#npick,.pkc,#nset,#njrp,#njrn,#njrd,#njrcp,#tload';
+const lectBlock=e=>{if(!isLect())return;const t=e.target;if(!t.closest||!t.closest('#p-nt'))return;const c=t.closest('button,input,textarea,select,label,[contenteditable]');if(!c||c.closest(LECT_OK))return;
+ e.preventDefault();e.stopPropagation();if(e.type==='focusin'&&c.blur)c.blur();flash(TEAM.demande?'Mode lecture : ta demande attend l\'accord de l\'admin.':'Mode lecture : demande l\'autorisation pour cocher ou modifier.',2400)};
+document.addEventListener('click',lectBlock,true);document.addEventListener('focusin',lectBlock,true);
+function attUI(){try{lectUI()}catch(e){}const on=!!(TEAM&&TEAM.attente);document.body.classList.toggle('attente',on);$('#natt').hidden=!on;if(on)$('#natts').textContent='Demande faite au nom de '+(nomJ()||'?')+'.'}
 function bellUI(){const b=$('#nbell');if(!b)return;b.hidden=!TEAM;if(!TEAM){$('#nbellp').hidden=true;return}
- const items=[];if(TEAM.attente)items.push(`<div class="bni"><p>Ta demande pour rejoindre l'équipe attend l'accord de l'admin.<small>La page s'ouvrira toute seule quand il aura accepté.</small></p></div>`);
+ const items=[];if(TEAM.lecture)items.push(TEAM.demande?`<div class="bni"><p>Ta demande pour modifier attend l'accord de l'admin.<small>Tu peux déjà voir les chantiers.</small></p></div>`:`<div class="bni"><p>Tu es en mode lecture : tu vois les chantiers, mais tu ne peux pas cocher.</p><div class="row"><button type="button" class="btn pri" data-lask="1">Demander l'autorisation</button></div></div>`);if(TEAM.attente)items.push(`<div class="bni"><p>Ta demande pour rejoindre l'équipe attend l'accord de l'admin.<small>La page s'ouvrira toute seule quand il aura accepté.</small></p></div>`);
  ACCES.forEach(a=>items.push(`<div class="bni"><p><b>${esc(a.nom)}</b> demande à rejoindre l'équipe.<small>${a.t?quandN(a.t):''}</small></p><div class="row"><button type="button" class="btn pri" data-acc="${esc(a.dev)}" data-oui="1">Accepter</button><button type="button" class="btn" data-acc="${esc(a.dev)}" data-oui="0">Refuser</button></div></div>`));
  $('#nbelll').innerHTML=items.length?items.join(''):'<p class="bnone">Aucune notification.</p>';
- const c=ACCES.length;$('#nbellc').hidden=!c;$('#nbellc').textContent=c>9?'9+':String(c);b.setAttribute('aria-label',c?`Notifications : ${c} demande${c>1?'s':''} d'accès`:'Notifications')}
+ const c=ACCES.length+(TEAM.lecture&&!TEAM.demande?1:0);$('#nbellc').hidden=!c;$('#nbellc').textContent=c>9?'9+':String(c);b.setAttribute('aria-label',c?`Notifications : ${c} demande${c>1?'s':''} d'accès`:'Notifications')}
 const quandN=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'à l\'instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:new Date(t).toLocaleDateString('fr-CA',{day:'numeric',month:'short'})};
 $('#nbell').addEventListener('click',e=>{e.stopPropagation();const p=$('#nbellp'),o=p.hidden;p.hidden=!o;$('#nbell').setAttribute('aria-expanded',String(o))});
 document.addEventListener('click',e=>{const p=$('#nbellp');if(p&&!p.hidden&&!e.target.closest('#nbellp')&&!e.target.closest('#nbell')){p.hidden=true;$('#nbell').setAttribute('aria-expanded','false')}});
-$('#nbelll').addEventListener('click',async e=>{const b=e.target.closest('[data-acc]');if(!b||!TEAM)return;const oui=b.dataset.oui==='1',a=ACCES.find(x=>x.dev===b.dataset.acc);
+$('#nbelll').addEventListener('click',async e=>{if(e.target.closest('[data-lask]')){lectAsk();return}const b=e.target.closest('[data-acc]');if(!b||!TEAM)return;const oui=b.dataset.oui==='1',a=ACCES.find(x=>x.dev===b.dataset.acc);
  b.closest('.bni').querySelectorAll('button').forEach(x=>x.disabled=true);b.textContent='…';
  try{const r=await fetch(TEAM.url,{method:'POST',body:JSON.stringify({code:TEAM.code,jeton:TEAM.jeton||'',dev:DEV,nom:nomJ(),session:ACC&&ACC.session||'',action:'acces_decider',qui:b.dataset.acc,oui})});const j=await r.json();
   if(j&&j.ok){ACCES=Array.isArray(j.acces)?j.acces:ACCES.filter(x=>x.dev!==b.dataset.acc);bellUI();flash(oui?`${a?a.nom:'La personne'} peut maintenant voir les chantiers.`:`Demande de ${a?a.nom:'cette personne'} refusée.`,2800)}
@@ -1791,6 +1818,7 @@ async function teamJoin(code,url){code=normCode(code);url=(url||SERVEUR||'').tri
  if(!nomJ()){const v=(($('#team_nom')||{}).value||'').trim().slice(0,30);if(v){MOI=v;try{localStorage.setItem('frigoMoi',v)}catch(e){}try{moiUI()}catch(e){}}else{$('#teamd').open=true;$('#team_code').value=code;$('#team_nomw').hidden=false;$('#teammsg').textContent='Écris ton prénom : l\'admin doit savoir qui demande à rejoindre l\'équipe.';setTimeout(()=>{try{$('#team_nom').focus()}catch(e){}},250);return}}
  $('#teammsg').textContent='Connexion…';loadShow(code);PICK=true;try{sessionStorage.removeItem('tpPick')}catch(e){}tlFirst=()=>{PICK=true;ntRender();$('#tloads').textContent='Préparation de l\'affichage';setTimeout(loadHide,1200)};setTeam({url,code});$('#teamd').open=false;try{$('#nsync').textContent='connexion…'}catch(e){}
  const ok=await teamSync();tlFirst=null;tNomSave();loadHide();if(ok){try{localStorage.setItem('frigoLastTeam',JSON.stringify({code,url}));localStorage.removeItem('frigoTeamLeft')}catch(e){}PICK=true;try{sessionStorage.removeItem('tpPick')}catch(e){}try{ntRender()}catch(e){}}const nv=TEAM&&TEAM.nouv;if(TEAM)delete TEAM.nouv;if(ok&&TEAM&&TEAM.code===code)$('#teamd').open=false;
+ if(TEAM&&TEAM.code===code&&TEAM.lecture){$('#teammsg').textContent='Tu vois les chantiers en lecture. Pour cocher, demande l\'autorisation à l\'admin.';teamUI();return}
  if(TEAM&&TEAM.code===code&&TEAM.attente){$('#teammsg').textContent='Demande envoyée. L\'admin de l\'équipe doit l\'accepter.';teamUI();return}
  if(TEAM&&TEAM.code===code)$('#teammsg').textContent=ok?(nv?`Nouvelle mémoire créée pour l'équipe ${code}. Donne ce numéro à tes collègues.`:`Bienvenue dans ${teamLabel(TEAM)}.`)+' Tes notes personnelles sont mises de côté et reviennent si tu quittes.':'Pas encore synchronisé : vérifie la connexion.';teamUI()}
 $('#team_on').addEventListener('click',()=>teamJoin($('#team_code').value,SERVEUR||$('#team_url').value));
@@ -2429,7 +2457,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-10T00:43:56Z',APPN='146';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+const APPV='2026-12-10T00:55:02Z',APPN='147';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';

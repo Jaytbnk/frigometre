@@ -359,13 +359,22 @@ function traiter(corps) {
   // accès à l'équipe : un nouvel appareil (numéro seulement, sans jeton) attend que l'admin accepte
   const viaJeton = String(corps.jeton || '').length >= 20 && String(corps.jeton) === cie.jeton;
   if (corps.action === 'acces_decider') return accesDecider(cie, corps, viaJeton);
+  if (corps.action === 'acces_demander') return accesDemander(cie, corps);
   const porte = accesPorte(cie, corps, viaJeton);
-  if (porte) return porte;
+  if (porte.err) return porte.err;
+  const lecture = porte.mode === 'lecture';
+  if (lecture && corps.action && corps.action !== 'photo_get') return { ok: false, error: 'lecture' };
   if (corps.action) return photo(cie, corps);
   const verrou = LockService.getScriptLock();
   verrou.waitLock(25000);
   try {
     const actuel = lire(cie.ss);
+    if (lecture) {   // en lecture : il voit tout ; on garde seulement sa présence du jour (fiche vide), rien d'autre
+      const pres = corps.data && Array.isArray(corps.data.notes) ? corps.data.notes.filter(function (o) { return o && o.k === 'jr' && (!o.tx || !o.tx.length) && (!o.sk || !o.sk.length); }) : [];
+      const fus = pres.length ? fusionner(actuel, { notes: pres, projects: [], del: [] }) : actuel;
+      if (pres.length && signature(fus) !== signature(actuel)) ecrire(cie.ss, fus);
+      return { ok: true, nom: cie.nom, cid: cie.cid, role: '', lecture: true, demande: !!porte.demande, data: fus };
+    }
     const role = roleSession(cie, corps.session);
     if (corps.data && role !== 'admin') corps.data = proteger(actuel, corps.data);
     const fusion = corps.data ? fusionner(actuel, corps.data) : actuel;
@@ -724,10 +733,10 @@ function lireAcces(cie) {
 }
 function normDev(d) { d = String(d || ''); return /^[\w-]{12,64}$/.test(d) ? d : ''; }
 function normNom(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 30); }
-// null = on laisse passer ; sinon la réponse à renvoyer
+// { mode: 'plein' } = membre accepté ; { mode: 'lecture', demande } = il voit sans modifier ; { err } = refusé
 function accesPorte(cie, corps, viaJeton) {
-  const dev = normDev(corps.dev), nom = normNom(corps.nom);
-  if (!dev) return viaJeton || cie.nouveau ? null : { ok: false, error: 'maj' };   // vieille version de l'app sans jeton : doit se mettre à jour
+  const dev = normDev(corps.dev), nom = normNom(corps.nom), PLEIN = { mode: 'plein' };
+  if (!dev) return viaJeton || cie.nouveau ? PLEIN : { err: { ok: false, error: 'maj' } };   // vieille version sans jeton : doit se mettre à jour
   const verrou = LockService.getScriptLock();
   verrou.waitLock(25000);
   try {
@@ -737,33 +746,53 @@ function accesPorte(cie, corps, viaJeton) {
     const maintenant = new Date();
     if (cie.nouveau) {   // celui qui crée l'équipe y entre tout de suite
       if (!a) A.f.appendRow([nom || '?', dev, 'accepté', maintenant, 'création', maintenant, maintenant]);
-      return null;
+      return PLEIN;
     }
-    if (a && /^refus/.test(a.statut)) return { ok: false, error: 'refuse' };
+    if (a && /^refus/.test(a.statut)) return { err: { ok: false, error: 'refuse' } };
     if (viaJeton) {   // déjà membre (il a le jeton) : on l'inscrit comme accepté
       if (!a) A.f.appendRow([nom || '?', dev, 'accepté', maintenant, 'déjà membre', maintenant, maintenant]);
       else if (!/^accept/.test(a.statut)) A.f.getRange(a.rang, 3, 1, 4).setValues([['accepté', a.t ? new Date(a.t) : maintenant, 'déjà membre', maintenant]]);
-      return null;
+      return PLEIN;
     }
-    if (a && /^accept/.test(a.statut)) { A.f.getRange(a.rang, 7).setValue(maintenant); return null; }
+    if (a && /^accept/.test(a.statut)) { A.f.getRange(a.rang, 7).setValue(maintenant); return PLEIN; }
     // compte déjà membre de cette équipe (connecté sur un nouvel appareil) : accepté sans attendre
     try {
       const G = lireComptesG(), c = compteSessionG(corps.session, G);
       if (c && membre(cie, c)) {
         if (!a) A.f.appendRow([nom || c.nom, dev, 'accepté', maintenant, 'compte ' + c.email, maintenant, maintenant]);
         else A.f.getRange(a.rang, 3, 1, 4).setValues([['accepté', a.t ? new Date(a.t) : maintenant, 'compte ' + c.email, maintenant]]);
-        return null;
+        return PLEIN;
       }
     } catch (e) {}
-    if (!nom) return { ok: false, error: 'nom' };
+    // nouvel appareil : il voit les chantiers en lecture seulement
     if (!a) {
-      if (A.L.filter(function (x) { return /^en attente/.test(x.statut); }).length >= 30) return { ok: false, error: 'bloque' };
-      A.f.appendRow([nom, dev, 'en attente', maintenant, '', '', maintenant]);
+      if (A.L.length >= 500) return { err: { ok: false, error: 'bloque' } };
+      A.f.appendRow([nom || '?', dev, 'lecture', maintenant, '', '', maintenant]);
     } else {
-      A.f.getRange(a.rang, 1).setValue(nom);
+      if (nom && nom !== a.nom) A.f.getRange(a.rang, 1).setValue(nom);
       A.f.getRange(a.rang, 7).setValue(maintenant);
     }
-    return { ok: false, error: 'attente', nom: cie.nom };
+    return { mode: 'lecture', demande: !!(a && /^en attente/.test(a.statut)) };
+  } finally { verrou.releaseLock(); }
+}
+// il demande l'autorisation de modifier : l'admin la verra dans sa cloche
+function accesDemander(cie, corps) {
+  const dev = normDev(corps.dev), nom = normNom(corps.nom);
+  if (!dev) return { ok: false, error: 'maj' };
+  if (!nom) return { ok: false, error: 'nom' };
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(25000);
+  try {
+    const A = lireAcces(cie);
+    let a = null;
+    for (let i = 0; i < A.L.length; i++) if (A.L[i].dev === dev) { a = A.L[i]; break; }
+    if (a && /^refus/.test(a.statut)) return { ok: false, error: 'refuse' };
+    if (a && /^accept/.test(a.statut)) return { ok: true, demande: false, accepte: true };
+    if (A.L.filter(function (x) { return /^en attente/.test(x.statut); }).length >= 30) return { ok: false, error: 'bloque' };
+    const maintenant = new Date();
+    if (!a) A.f.appendRow([nom, dev, 'en attente', maintenant, '', '', maintenant]);
+    else A.f.getRange(a.rang, 1, 1, 4).setValues([[nom, dev, 'en attente', maintenant]]);
+    return { ok: true, demande: true };
   } finally { verrou.releaseLock(); }
 }
 function accesEnAttente(cie) {
