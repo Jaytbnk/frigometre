@@ -725,11 +725,11 @@ function comptes_(cie, corps) {
 
 // ---------- Accès à l'équipe : demandes à accepter par l'admin ----------
 // Onglet « Accès » dans le fichier de l'équipe : un appareil par ligne.
-const ENT_AXS = ['Nom', 'Appareil', 'Statut', 'Demandé le', 'Décidé par', 'Décidé le', 'Vu le'];
+const ENT_AXS = ['Nom', 'Appareil', 'Statut', 'Demandé le', 'Décidé par', 'Décidé le', 'Vu le', 'Compte'];
 function feuilleAxs(cie) { return feuille(cie.ss, 'Accès', ENT_AXS); }
 function lireAcces(cie) {
   const f = feuilleAxs(cie), v = lignes(f);
-  return { f: f, L: v.map(function (r, i) { return { rang: i + 2, nom: String(r[0]), dev: String(r[1]), statut: String(r[2]), t: r[3] instanceof Date ? r[3].getTime() : 0 }; }).filter(function (a) { return a.dev; }) };
+  return { f: f, L: v.map(function (r, i) { return { rang: i + 2, nom: String(r[0]), dev: String(r[1]), statut: String(r[2]), t: r[3] instanceof Date ? r[3].getTime() : 0, par: String(r[4] || ''), compte: normCourriel(r[7] || '') }; }).filter(function (a) { return a.dev; }) };
 }
 function normDev(d) { d = String(d || ''); return /^[\w-]{12,64}$/.test(d) ? d : ''; }
 function normNom(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 30); }
@@ -749,28 +749,45 @@ function accesPorte(cie, corps, viaJeton) {
       return PLEIN;
     }
     if (a && /^refus/.test(a.statut)) return { err: { ok: false, error: 'refuse' } };
-    if (viaJeton) {   // déjà membre (il a le jeton) : on l'inscrit comme accepté
-      if (!a) A.f.appendRow([nom || '?', dev, 'accepté', maintenant, 'déjà membre', maintenant, maintenant]);
-      else if (!/^accept/.test(a.statut)) A.f.getRange(a.rang, 3, 1, 4).setValues([['accepté', a.t ? new Date(a.t) : maintenant, 'déjà membre', maintenant]]);
+    // le compte connecté (s'il y en a un) et son droit de modifier
+    let c = null, m = null;
+    try { c = compteSessionG(corps.session); m = c ? membre(cie, c) : null; } catch (e) { c = null; m = null; }
+    // un compte peut modifier sans demande seulement s'il est admin de l'équipe, admin d'un chantier,
+    // ou si un admin a déjà accepté un de ses appareils. Créer un compte ne suffit pas.
+    const compteOk = function () {
+      if (!c || !m) return false;
+      if (m.role === 'admin') return true;
+      try { if (estAdmChantier(cie, { session: corps.session })) return true; } catch (e) {}
+      for (let i = 0; i < A.L.length; i++) if (A.L[i].compte === c.email && /^accept/.test(A.L[i].statut) && !/^compte /.test(A.L[i].par)) return true;
+      return false;
+    };
+    if (a && /^accept/.test(a.statut)) {
+      // ancien passe-droit : accepté seulement parce qu'il avait un compte → on revérifie
+      if (/^compte /.test(a.par) && !compteOk()) {
+        A.f.getRange(a.rang, 3, 1, 4).setValues([['lecture', a.t ? new Date(a.t) : maintenant, '', '']]);
+        A.f.getRange(a.rang, 7).setValue(maintenant);
+        return { mode: 'lecture', demande: false };
+      }
+      A.f.getRange(a.rang, 7).setValue(maintenant); return PLEIN;
+    }
+    // il a le jeton de l'équipe : membre d'avant le contrôle d'accès, accepté… sauf s'il est déjà inscrit en lecture
+    if (viaJeton && !(a && /^(lecture|en attente)/.test(a.statut))) {
+      if (!a) A.f.appendRow([nom || '?', dev, 'accepté', maintenant, 'déjà membre', maintenant, maintenant, c ? c.email : '']);
       return PLEIN;
     }
-    if (a && /^accept/.test(a.statut)) { A.f.getRange(a.rang, 7).setValue(maintenant); return PLEIN; }
-    // compte déjà membre de cette équipe (connecté sur un nouvel appareil) : accepté sans attendre
-    try {
-      const G = lireComptesG(), c = compteSessionG(corps.session, G);
-      if (c && membre(cie, c)) {
-        if (!a) A.f.appendRow([nom || c.nom, dev, 'accepté', maintenant, 'compte ' + c.email, maintenant, maintenant]);
-        else A.f.getRange(a.rang, 3, 1, 4).setValues([['accepté', a.t ? new Date(a.t) : maintenant, 'compte ' + c.email, maintenant]]);
-        return PLEIN;
-      }
-    } catch (e) {}
+    if (compteOk()) {
+      if (!a) A.f.appendRow([nom || c.nom, dev, 'accepté', maintenant, 'admin ' + c.email, maintenant, maintenant, c.email]);
+      else A.f.getRange(a.rang, 3, 1, 6).setValues([['accepté', a.t ? new Date(a.t) : maintenant, 'admin ' + c.email, maintenant, maintenant, c.email]]);
+      return PLEIN;
+    }
     // nouvel appareil : il voit les chantiers en lecture seulement
     if (!a) {
       if (A.L.length >= 500) return { err: { ok: false, error: 'bloque' } };
-      A.f.appendRow([nom || '?', dev, 'lecture', maintenant, '', '', maintenant]);
+      A.f.appendRow([nom || (c && c.nom) || '?', dev, 'lecture', maintenant, '', '', maintenant, c ? c.email : '']);
     } else {
       if (nom && nom !== a.nom) A.f.getRange(a.rang, 1).setValue(nom);
       A.f.getRange(a.rang, 7).setValue(maintenant);
+      if (c && c.email !== a.compte) A.f.getRange(a.rang, 8).setValue(c.email);
     }
     return { mode: 'lecture', demande: !!(a && /^en attente/.test(a.statut)) };
   } finally { verrou.releaseLock(); }
