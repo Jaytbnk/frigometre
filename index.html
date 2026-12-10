@@ -1943,14 +1943,16 @@ function jrEvents(){const E=[];jrNotes().forEach(n=>{const seen=new Set(),ev=[],
  if(n.chk&&!seen.has('chk')&&n.chk.date)E.push({t:0,day:n.chk.date,who:by.chk||'?',k:n.chk.r==='bad'?'chkbad':'chkok',on:1,log:n.log,x:n.chk.n||''});
  if(n.mm&&!seen.has('mm')&&/^\d{4}/.test(n.mm))E.push({t:0,day:n.mm,who:by.mm||'?',k:'mm',on:1,log:n.log})});return E}
 let jrDay='';
-function jrGroups(E,J){const P={};E.forEach(e=>{(P[e.who]=P[e.who]||[]).push(e)});(J||[]).forEach(r=>{if(r.tx.length&&!P[r.who||'?'])P[r.who||'?']=[]});
+// même personne si seule la casse change (alexis = Alexis) ; on affiche la version avec la majuscule
+const whoK=w=>String(w||'?').trim().replace(/\s+/g,' ').toLowerCase()||'?';
+function jrGroups(E,J){const P={},NM={};const nm=w=>{w=String(w||'?').trim().replace(/\s+/g,' ')||'?';const k=whoK(w),c=NM[k];if(!c||(/^\p{Lu}/u.test(w)&&!/^\p{Lu}/u.test(c)))NM[k]=w;return k};E.forEach(e=>{const k=nm(e.who);(P[k]=P[k]||[]).push(e)});(J||[]).forEach(r=>{const k=nm(r.who);if(r.tx.length&&!P[k])P[k]=[]});
  return Object.entries(P).sort((a,b)=>b[1].length-a[1].length).map(([who,arr])=>{const G={};arr.forEach(e=>{const key=(e.on?'':'!')+e.k;(G[key]=G[key]||[]).push(e)});
   const rows=Object.keys(G).sort((a,b)=>(a[0]==='!')-(b[0]==='!')||JORD.indexOf(a.replace(/^!/,''))-JORD.indexOf(b.replace(/^!/,''))).map(key=>{const g=G[key],k=key.replace(/^!/,''),off=key[0]==='!';
    const logs=[...new Set(g.map(e=>e.log))].sort((a,b)=>byLog({log:a},{log:b}));
    const extra=k==='pr'?[...new Set(g.map(e=>e.x).filter(Boolean))].map(p=>p+' psi').join(', '):k==='hd'?(logs.length>1?g.map(e=>`${e.log} : ${e.x}`):g.map(e=>e.x)).join(', '):k==='chkbad'?g.filter(e=>e.x).map(e=>`${e.log} : ${e.x}`).join(' ; '):'';
    return {label:(off?'Annulé : ':'')+(JLAB[k]||(CXRE.test(k)?ckLab(k):k)),logs,extra}});
-  const tx=(J||[]).filter(r=>(r.who||'?')===who).flatMap(r=>r.tx.map(e=>e[1]));if(tx.length)rows.push({label:'Notes',logs:[],extra:'',text:tx.join(' ; ')});
-  return {who:who==='?'?'Nom inconnu':who,n:arr.length+tx.length,rows}})}
+  const tx=(J||[]).filter(r=>whoK(r.who)===who).flatMap(r=>r.tx.map(e=>e[1]));if(tx.length)rows.push({label:'Notes',logs:[],extra:'',text:tx.join(' ; ')});
+  return {who:who==='?'?'Nom inconnu':NM[who]||who,n:arr.length+tx.length,rows}})}
 const jrBlock=(E,J)=>jrGroups(E,J).map(g=>`<div class="jp"><div class="jw">${esc(g.who)} <span class="jc">${g.n}</span></div><ul>${g.rows.map(r=>r.text!=null?`<li><b>${esc(r.label)}</b> — ${esc(r.text)}</li>`:`<li><b>${esc(r.label)}</b> <span class="jc">${r.logs.length}</span> — ${r.logs.map(esc).join(', ')}${r.extra?` <span class="jx">(${esc(r.extra)})</span>`:''}</li>`).join('')}</ul></div>`).join('');
 const jrTxt=(E,J)=>jrGroups(E,J).map(g=>`${g.who} (${g.n})\n`+g.rows.map(r=>r.text!=null?`- ${r.label} : ${r.text}`:`- ${r.label} (${r.logs.length}) : ${r.logs.join(', ')}${r.extra?` (${r.extra})`:''}`).join('\n')).join('\n\n');
 const jrPj=()=>st.pj==='_none'?'_none':st.pj;
@@ -2469,7 +2471,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-10T10:27:43Z',APPN='152';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+const APPV='2026-12-10T16:39:29Z',APPN='153';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
