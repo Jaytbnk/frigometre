@@ -2134,14 +2134,20 @@ function card(n){
  else h+=`<div class="tact">${sg===0&&prOk(n)?`<button data-np="${n.id}">Mettre sous pression</button>`:''}${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`${mmReady(n)?`<button class="pri" data-mm="${n.id}" style="background:var(--st4);border-color:var(--st4)">Mise en marche faite</button>`:''}<button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button class="pri" data-rp="${n.id}" style="background:var(--hi);border-color:var(--hi);color:#fff">Fuite réparée : remettre sous pression</button>`:sg===4?`${!pr&&prOk(n)?`<button data-np="${n.id}">Mettre sous pression</button>`:pr&&!c?`<button data-nc="${n.id}">Vérifier la pression</button>`:''}<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}${sg<=2&&!n.mm&&mmReady(n)?`<button data-mm="${n.id}" style="border-color:var(--st4);color:var(--st4)">Mise en marche faite</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label><button data-ne="${n.id}">Modifier</button>${canAdm()?`<button data-nd="${n.id}">Supprimer</button>`:''}</div>`;
  return h+'</div>';
 }
-const FILT=[['','Tous'],['L','Fuites et kinks'],['A','Auto-nivelant à faire'],['F','Flares à faire'],['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
+// filtres : Tous, fuites, puis un filtre « à faire » par case active dans les réglages du chantier, puis les étapes de pression
+const FILT0=[['','Tous'],['L','Fuites et kinks']],FILTS=[['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
+const TODO={cond:'Condenseurs à poser',tete:'Têtes à poser',lig:'Piping à faire',fl:'Flares à faire',an:'Auto-nivelant à faire',fil:'Filage à faire',dr:'Drains à faire',fin:'Finition à faire',el:'Électricité à faire'};
+const TCOL={cond:'#8e7cf0',tete:'#b49cff',lig:'#5c9dff',fl:'#7fd3a8',an:'#d8b27a',fil:'#f3b94e',dr:'#49e1f0',fin:'#ff9566',el:'#ffc94a'};
 const anNeed=n=>slvNeed(n)&&!(n.ins&&n.ins.an);
 // flares : possibles quand les lignes et le condenseur sont posés
 const flNeed=n=>!!(n.ins&&ckOn(n,'fl')&&!n.ins.fl&&(!ckOn(n,'lig')||n.ins.lig)&&(!ckOn(n,'cond')||n.ins.cond));
-const XF={A:anNeed,F:flNeed};
+const XF={};
+// une case « à faire » : la case existe pour ce logement (réglages du chantier, et sleeves pour l'auto-nivelant) et n'est pas cochée
+const todoK=(n,k)=>k==='fl'?flNeed(n):k==='an'?anNeed(n):ckOn(n,k)&&!(n.ins&&n.ins[k]);
+Object.keys(TODO).forEach(k=>{XF['k:'+k]=n=>todoK(n,k)});
 const inFilt=(n,f)=>f===''||(XF[f]?XF[f](n):fkey(n)===f);
 st.ngc=st.ngc||{g4:true};
-st.nf=st.nf??'';
+st.nf=st.nf??'';if(st.nf==='A')st.nf='k:an';if(st.nf==='F')st.nf='k:fl';
 const byLog=(a,b)=>{const x=String(a.log).trim(),y=String(b.log).trim(),dx=/^\d/.test(x),dy=/^\d/.test(y);return dx!==dy?(dx?1:-1):x.localeCompare(y,'fr',{numeric:true,sensitivity:'base'})};
 function ntRender(){setTimeout(presence,800);
  pjUI();try{welUI()}catch(e){}try{persoUI()}catch(e){}try{pickUI()}catch(e){}try{skUI()}catch(e){}try{admUI()}catch(e){}try{$('#npjtn').textContent=st.pj==='_none'?'Sans projet':(pjName(st.pj)||'Choisir un chantier')}catch(e){}
@@ -2149,8 +2155,11 @@ function ntRender(){setTimeout(presence,800);
  const q=$('#nsearch').value.trim().toLowerCase();
  const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,n.eq||'',n.ty?'unité '+n.ty:'',n.sl?'sleeve '+n.sl:'',LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
  pjFix();const inPj=NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj).filter(n=>!q||hay(n).includes(q));
- const nLeak=inPj.filter(isLeak).length;if(st.nf==='L'&&!nLeak)st.nf='';const nAn=inPj.filter(anNeed).length,nFl=inPj.filter(flNeed).length;
- $('#nfilt').innerHTML=FILT.filter(([v])=>(v!=='L'||nLeak)&&(v!=='A'||nAn||st.nf==='A')&&(v!=='F'||nFl||st.nf==='F')).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':v==='A'?'#d8b27a':v==='F'?'#7fd3a8':SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>inFilt(n,v)).length}</b></button>`).join('');
+ const nLeak=inPj.filter(isLeak).length;if(st.nf==='L'&&!nLeak)st.nf='';
+ const pjK=realPj(),kOn=k=>pjK?ckOn({pj:pjK},k):true,KF=ALLK.map(([k])=>k).filter(k=>TODO[k]&&kOn(k)).map(k=>['k:'+k,TODO[k],inPj.filter(n=>todoK(n,k)).length]).filter(([v,,c])=>c||st.nf===v);
+ if(st.nf.startsWith('k:')&&!KF.some(([v])=>v===st.nf))st.nf='';
+ const FILT=[...FILT0,...KF.map(([v,l])=>[v,l]),...FILTS];
+ $('#nfilt').innerHTML=FILT.filter(([v])=>v!=='L'||nLeak).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':v.startsWith('k:')?TCOL[v.slice(2)]:SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>inFilt(n,v)).length}</b></button>`).join('');
  {const pj=realPj(),can=!TEAM||isAdmin();$('#nopt').innerHTML=pj?'<span>Cases de ce chantier</span>'+ALLK.map(([k])=>`<button type="button" data-ck="${k}" aria-pressed="${ckOn({pj},k)}"${can?'':' disabled'}>${CKS[k]}</button>`).join('')+(can?'':'<small class="opth"><b>Seuls les admins peuvent ajouter ou enlever des cases.</b> Connecte-toi avec un compte admin (Mémoire d\'équipe › Compte).</small>')+'<small class="opth">Pour toute l\'équipe. Une case enlevée disparaît des logements et ne compte plus pour « prêt pour la pression » ni pour la mise en marche. Électricité est une case en plus, jamais obligatoire. Filage et finition, s\'ils sont actifs, sont demandés avant la mise en marche.</small>':'<span>Cases</span><small class="opth">Choisis un chantier pour régler ses cases.</small>'}
  progUI(NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj));bakUI();moiUI();
  if(FZ&&st.nx!==FZ.id)FZ=null;
@@ -2349,7 +2358,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-09T23:57:59Z',APPN='138';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+const APPV='2026-12-10T00:01:54Z',APPN='139';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
