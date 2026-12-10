@@ -380,7 +380,7 @@ function traiter(corps) {
     const fusion = corps.data ? fusionner(actuel, corps.data) : actuel;
     if (corps.data && signature(fusion) !== signature(actuel)) ecrire(cie.ss, fusion);
     const rep = { ok: true, nom: cie.nom, jeton: cie.jeton, cid: cie.cid, nouveau: !!cie.nouveau, role: role || '', sess: !corps.session ? '' : role === null ? 'err' : role ? 'ok' : 'bad', data: fusion };
-    try { if (peutDecider(cie, role)) rep.acces = accesEnAttente(cie); } catch (e) {}
+    try { if (peutDecider(cie, role, corps, fusion.projects || [])) rep.acces = accesEnAttente(cie); } catch (e) {}
     return rep;
   } finally {
     verrou.releaseLock();
@@ -798,15 +798,32 @@ function accesDemander(cie, corps) {
 function accesEnAttente(cie) {
   return lireAcces(cie).L.filter(function (a) { return /^en attente/.test(a.statut); }).map(function (a) { return { dev: a.dev, nom: a.nom, t: a.t }; });
 }
-// qui peut accepter : un admin de l'équipe ; s'il n'y a aucun admin, n'importe quel membre
-function peutDecider(cie, role) {
+// qui peut accepter : un admin de l'équipe ; un admin nommé sur un chantier (jusqu'à 2 par chantier) ;
+// s'il n'y a aucun admin dans l'équipe, n'importe quel membre
+function peutDecider(cie, role, corps, projets) {
   if (role === 'admin') return true;
-  try { return !lireMembres(cie).L.some(function (x) { return x.role === 'admin'; }); } catch (e) { return false; }
+  try { if (!lireMembres(cie).L.some(function (x) { return x.role === 'admin'; })) return true; } catch (e) { return false; }
+  try { return !!corps && estAdmChantier(cie, corps, projets); } catch (e) { return false; }
+}
+// « Jay Taillon » et « jay » se valent : minuscules, sans accents ; le prénom seul compte aussi
+function cleNom(n) { return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function estAdmChantier(cie, corps, projets) {
+  if (!projets) projets = (lire(cie.ss).projects || []);
+  const adm = {};
+  projets.forEach(function (p) { if (p && !p.del) String(p.adm || '').split(',').forEach(function (x) { x = cleNom(x); if (x) adm[x] = 1; }); });
+  if (!Object.keys(adm).length) return false;
+  const noms = [];
+  // le compte connecté (session valide, membre de l'équipe)
+  try { const c = compteSessionG(corps.session); if (c && membre(cie, c)) noms.push(c.nom); } catch (e) {}
+  // l'appareil déjà accepté : le nom qu'il avait quand l'admin l'a accepté
+  const dev = normDev(corps.dev);
+  if (dev) { const A = lireAcces(cie); for (let i = 0; i < A.L.length; i++) if (A.L[i].dev === dev && /^accept/.test(A.L[i].statut)) noms.push(A.L[i].nom); }
+  return noms.some(function (n) { n = cleNom(n); return n && (adm[n] || adm[n.split(' ')[0]]); });
 }
 function accesDecider(cie, corps, viaJeton) {
   if (!viaJeton) return { ok: false, error: 'code' };
   const role = roleSession(cie, corps.session);
-  if (!peutDecider(cie, role)) return { ok: false, error: 'admin' };
+  if (!peutDecider(cie, role, corps)) return { ok: false, error: 'admin' };
   const dev = normDev(corps.qui), oui = !!corps.oui, par = normNom(corps.nom) || 'admin';
   if (!dev) return { ok: false, error: 'id' };
   const verrou = LockService.getScriptLock();
