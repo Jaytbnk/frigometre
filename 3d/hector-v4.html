@@ -74,7 +74,7 @@ THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
 #endif`;
 const cam=new THREE.PerspectiveCamera(30,1,1.5,6000);
 const C=new OrbitControls(cam,R.domElement);
-C.enableDamping=true;C.dampingFactor=.06;C.maxPolarAngle=Math.PI*.488;C.minDistance=8;C.maxDistance=300;C.autoRotateSpeed=.35;
+C.enableDamping=true;C.dampingFactor=.06;C.maxPolarAngle=Math.PI*.62;C.minDistance=8;C.maxDistance=300;C.autoRotateSpeed=.35;
 
 // ---------- textures dessinées ----------
 function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]}
@@ -365,7 +365,7 @@ const MODES={
  nuit:{el:-9,az:-70,tur:6,ray:1.2,mie:.004,exp:.5,sun:.55,sc:'#9fb3ff',hemi:.26,fog:'#1b2540',fk:.8,zen:'#0a1022',zk:.6,top:.5,glow:0,win:1.15,lamp:2.6,bloom:.5,pool:1.1,warm:.3,vig:.95},
 };
 // ciel de Blender au-dessus de l'horizon, fondu dans la brume claire près de l'horizon
-Object.assign(MODES.jour,{bgk:1.5,envk:1.5,ph:.16});Object.assign(MODES.soir,{bgk:1.6,envk:1.5,ph:.2});Object.assign(MODES.nuit,{bgk:2.2,envk:1.2,ph:.12});
+Object.assign(MODES.jour,{bgk:2.6,envk:1.4,ph:.2});Object.assign(MODES.soir,{bgk:2.4,envk:1.4,ph:.2});Object.assign(MODES.nuit,{bgk:2.2,envk:1.1,ph:.15});
 // la brume ferme l'horizon : au-delà du terrain, tout se fond dans la même couleur que le bas du ciel
 const fog=new THREE.Fog('#e9eef1',64,150);S.fog=fog;
 const HAZE=new THREE.ShaderMaterial({uniforms:{pano:{value:null},pk:{value:1},hp:{value:0},ph:{value:.16},c:{value:new THREE.Color()},z:{value:new THREE.Color()},sunD:{value:new THREE.Vector3()},sunC:{value:new THREE.Color()},top:{value:.3}},side:THREE.BackSide,depthWrite:false,fog:false,
@@ -463,7 +463,7 @@ let last=performance.now();
   fdE.style.opacity=Math.max(0,1-film.t/1.2,(film.t-(s.d-1.2))/1.2).toFixed(3);
   if(film.t>=s.d){film.i=(film.i+1)%PLANS.length;film.t=0}}
  else if(tw){tw.t=Math.min(1,tw.t+dt/1.6);const e=ease(tw.t);cam.position.lerpVectors(tw.p0,tw.p1,e);C.target.lerpVectors(tw.t0,tw.t1,e);if(tw.t>=1)tw=null}
- const moved=C.update();
+ const moved=C.update();if(cam.position.y<1.3)cam.position.y=1.3;
  if(film||tw||moved||C.autoRotate||dirty>0||cam.position.distanceToSquared(POOLC)<4900){dirty=Math.max(0,dirty-1);TIME.value+=dt;GRADE.uniforms.t.value=(now*.001)%7;comp.render()}
  requestAnimationFrame(loop)})(last);
 window.__d={S,cam,C,HAZE,fog,MODES,setMode,comp,R,GRADE,bloom,THREE,filmer,goto,sun,hemi};
