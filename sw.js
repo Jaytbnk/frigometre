@@ -21,7 +21,10 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return; // la synchro d'équipe (POST) passe toujours directement
   const u = new URL(r.url);
   if (u.searchParams.has('chk')) return; // vérification de version : toujours sur Internet
-  if (r.mode === 'navigate') { e.respondWith(page(e)); return; }
+  if (r.mode === 'navigate') {
+    if (!/\/(index\.html)?$/.test(u.pathname)) return; // autres pages (vue 3D…) : jamais gardées à la place de l'app
+    e.respondWith(page(e)); return;
+  }
   if (u.origin === location.origin) { e.respondWith(fresh(e)); return; }
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') { e.respondWith(keep(r)); }
 });

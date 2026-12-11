@@ -326,4 +326,5 @@ let last=performance.now();
 (function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(tw){tw.t=Math.min(1,tw.t+dt/1.6);const e=ease(tw.t);cam.position.lerpVectors(tw.p0,tw.p1,e);C.target.lerpVectors(tw.t0,tw.t1,e);if(tw.t>=1)tw=null}
  const moved=C.update();if(tw||moved||C.autoRotate||dirty>0){dirty=Math.max(0,dirty-1);if(bloom.enabled)comp.render();else R.render(S,cam)}requestAnimationFrame(loop)})(last);
-
+if(window.self!==window.top){document.querySelector('.note').style.display='none'}
+</script></body></html>
