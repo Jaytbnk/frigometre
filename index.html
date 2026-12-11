@@ -43,6 +43,42 @@ details.more[open]>summary::after{transform:rotate(-135deg)}
 details.more>.in{padding:0 16px 14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
+<style id="fiche2">
+/* fiche logement : zones (pression et action, infos, cases, pied) et « Signaler un problème » */
+.tcard .ptst.zt{margin-top:10px;padding-top:0;border-top:0}
+.tcard .zt .steps{margin-top:0}
+.tcard .tmain{margin-top:10px}
+.tcard .tmain button{flex:1 1 auto;min-height:44px}
+.tcard .tmain button.pri{flex:1 1 100%}
+.tcard .zi,.tcard .zc,.tcard .tfoot{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.tcard .zi .cloc{margin-top:0}
+.tcard .tutil{flex-wrap:nowrap}
+.tcard .tutil>*{flex:1 1 0;white-space:nowrap;padding:0 8px;margin:0;justify-content:center;min-height:40px;background:#11233b;border:1px solid var(--line);font-weight:600}
+.tcard .tutil>.plb{flex:1.8 1 0}
+.tcard .zd{margin-top:8px}
+.tcard .zd>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer}
+.tcard .zd>summary::-webkit-details-marker{display:none}
+.tcard .zd>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;flex:none;margin-right:4px}
+.tcard .zd[open]>summary::after{transform:rotate(-135deg)}
+.tcard .zd .ceq:first-of-type{margin-top:0}
+.tcard .zc .ck4{margin-top:0;grid-auto-rows:1fr}
+.tcard .zc .ck4>.ck:last-child:nth-child(odd){grid-column:1/-1}
+.tcard .tfoot{flex-wrap:nowrap}
+.tcard .tfoot>button{flex:1 1 0}
+.tcard .tfoot .nconf{flex:1 1 100%}
+.tcard .tfoot:has(.nconf){flex-wrap:wrap}
+.tcard .pbb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;margin-top:6px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--hi) 55%,transparent);background:color-mix(in srgb,var(--hi) 8%,transparent);color:#ffb3b3;font-weight:600;font-size:14.5px}
+.tcard .pbf{margin-top:6px}
+.tcard .pbo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tcard .pbo button{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);font-weight:600;font-size:14px}
+.tcard .pbo button[aria-pressed="true"]{border-color:var(--hi);background:color-mix(in srgb,var(--hi) 16%,transparent);color:#ffb3b3}
+.tcard .pba{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 8px 8px 12px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--hi) 55%,transparent);background:color-mix(in srgb,var(--hi) 12%,transparent);color:#ffb3b3;font-size:14.5px;line-height:1.25}
+.tcard .pba svg{flex:none}
+.tcard .pba span{flex:1;min-width:0;overflow-wrap:anywhere}
+.tcard .pba small{display:block;font-size:12px;opacity:.85;margin-top:1px}
+.tcard .pba button{flex:none;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#11233b;color:var(--ink);font-weight:600;font-size:14px}
+</style>
 </head>
 <body>
 
@@ -873,7 +909,7 @@ select.nin,select.thsel{background-image:none}
 .lect{border:1.5px solid color-mix(in srgb,#49e1f0 45%,transparent)!important;background:linear-gradient(160deg,color-mix(in srgb,#49e1f0 9%,var(--card)),var(--card))!important;padding:14px 16px!important}
 .lect[hidden]{display:none!important}.lecth{display:flex;align-items:center;gap:8px;color:#49e1f0}.lecth svg{width:20px;height:20px}.lecth b{font-size:16px}
 .lect p{margin:6px 0 0;font-size:14px;color:var(--ink)}.lect .nbtns{margin-top:10px}.lect .nbtns[hidden]{display:none}
-.lecture .ck,.lecture [data-tg],.lecture [data-kk]{opacity:.55}
+.lecture .ck,.lecture [data-tg],.lecture [data-kk],.lecture [data-pbo],.lecture [data-pbr]{opacity:.55}
 
 
 #nopt[hidden],#nadmw[hidden],#nsetro[hidden]{display:none!important}
@@ -1643,6 +1679,7 @@ const cleanChk=x=>x&&typeof x==='object'?{date:String(x.date||''),p:String(x.p||
 function cleanNote(x,u){const o={id:String(x.id),t:+x.t||0,u:u??(+x.u||0),pj:String(x.pj||''),log:String(x.log??''),n:String(x.n||''),loc:LOCS[x.loc]?x.loc:'',locd:String(x.locd||''),ins:{}};
  if(x.mm)o.mm=String(x.mm);
  if(x.kk)o.kk=String(x.kk).slice(0,10);
+ if(x.pb&&typeof x.pb==='object')o.pb={k:['kink','fuite','piece','autre'].includes(x.pb.k)?x.pb.k:'autre',n:String(x.pb.n||'').slice(0,200),d:String(x.pb.d||'').slice(0,10),by:String(x.pb.by||'').slice(0,30)};
  if(Array.isArray(x.rep)){const r=x.rep.filter(e=>e&&typeof e==='object').slice(-20).map(e=>({k:e.k==='kink'?'kink':'fuite',d:String(e.d||'').slice(0,10),by:String(e.by||'').slice(0,30),t:+e.t||0}));if(r.length)o.rep=r}
  if(x.eq)o.eq=String(x.eq).slice(0,80);
  if(x.ty)o.ty=String(x.ty).slice(0,12);
@@ -1931,15 +1968,15 @@ $('#nplan').addEventListener('click',e=>{if(e.target.id!=='nplanundo'||!planUndo
  if(U.info){const p=PJ.find(x=>x.id===realPj());if(p&&p.info===PLAN_INFO){delete p.info;p.u=now()}}
  planUndo=null;ntSave();ntRender();$('#nplanmsg').textContent=`Ajout annulé : ${k} logement${k>1?'s':''} retiré${k>1?'s':''}.`});
 // Journal du chantier : ce que chacun a fait, jour par jour (toute la journée), tiré de l'historique des logements
-const JLAB={cond:'Condenseur posé',tete:'Tête posée',hd:'Tête posée (une par une)',lig:'Piping fait',fl:'Flares faits',an:'Auto-nivelant / scellant',fil:'Filage fait',dr:'Drain fait',fin:'Finition faite',el:'Électricité',pr:'Mis sous pression',chkok:'Pression vérifiée (OK)',chkbad:'Fuite trouvée',kk:'Ligne kinkée signalée',repf:'Fuite réparée',repk:'Kink réparé',mm:'Mise en marche'};
-const JORD=['cond','tete','hd','lig','fl','an','fil','dr','fin','el','pr','chkok','chkbad','kk','repf','repk','mm'];
+const JLAB={cond:'Condenseur posé',tete:'Tête posée',hd:'Tête posée (une par une)',lig:'Piping fait',fl:'Flares faits',an:'Auto-nivelant / scellant',fil:'Filage fait',dr:'Drain fait',fin:'Finition faite',el:'Électricité',pr:'Mis sous pression',chkok:'Pression vérifiée (OK)',chkbad:'Fuite trouvée',kk:'Ligne kinkée signalée',pb:'Problème signalé',pbr:'Problème réglé',repf:'Fuite réparée',repk:'Kink réparé',mm:'Mise en marche'};
+const JORD=['cond','tete','hd','lig','fl','an','fil','dr','fin','el','pr','chkok','chkbad','kk','pb','pbr','repf','repk','mm'];
 const dstr=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const jrNotes=()=>NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj);
 // une case décochée (ou une pression enlevée) efface la mention d'avant : le journal ne montre que ce qui reste fait
 function jrEvents(){const E=[];jrNotes().forEach(n=>{const seen=new Set(),ev=[],repAfter=(kind,t)=>(n.rep||[]).some(r=>r.k===kind&&r.t>=t);(n.h||[]).forEach(([t,who,k,on,x])=>{seen.add(k);if(on&&x==='rattrapage'&&k!=='hd')return; // coché pour rattraper d'autres jours : pas au journal
- const ck=k+'|'+(k==='hd'?String(x):'');if(!on){for(let i=ev.length-1;i>=0;i--)if(ev[i].ck===ck){if(!((ev[i].k==='chkbad'&&repAfter('fuite',ev[i].t))||(ev[i].k==='kk'&&repAfter('kink',ev[i].t))))ev.splice(i,1);break}return}let kk=k;if(k==='chk')kk=String(x).startsWith('bad')?'chkbad':'chkok';ev.push({ck,t,day:dstr(t),who:who||'?',k:kk,on:1,log:n.log,x:k==='pr'?x:k==='chk'?String(x).split('|').slice(1).join('|'):k==='hd'?String(x):''})});
+ const ck=k+'|'+(k==='hd'||k==='pb'||k==='pbr'?String(x):'');if(!on){for(let i=ev.length-1;i>=0;i--)if(ev[i].ck===ck){if(!((ev[i].k==='chkbad'&&repAfter('fuite',ev[i].t))||(ev[i].k==='kk'&&repAfter('kink',ev[i].t))))ev.splice(i,1);break}return}let kk=k;if(k==='chk')kk=String(x).startsWith('bad')?'chkbad':'chkok';ev.push({ck,t,day:dstr(t),who:who||'?',k:kk,on:1,log:n.log,x:k==='pr'?x:k==='chk'?String(x).split('|').slice(1).join('|'):k==='hd'||k==='pb'||k==='pbr'?String(x):''})});
  // ce qui n'est plus coché aujourd'hui ne compte pas (même si le décochage n'a pas été noté)
- const still=e=>{const k=e.ck.split('|')[0];return k==='repf'||k==='repk'?true:k==='pr'?!!n.pr:k==='chk'?(!!n.chk||(e.k==='chkbad'&&repAfter('fuite',e.t))):k==='mm'?!!n.mm:k==='kk'?(!!n.kk||repAfter('kink',e.t)):k==='hd'?true:!!(n.ins&&n.ins[k])};E.push(...ev.filter(still));if(n.hd)seen.add('tete');
+ const still=e=>{const k=e.ck.split('|')[0];return k==='repf'||k==='repk'||k==='pb'||k==='pbr'?true:k==='pr'?!!n.pr:k==='chk'?(!!n.chk||(e.k==='chkbad'&&repAfter('fuite',e.t))):k==='mm'?!!n.mm:k==='kk'?(!!n.kk||repAfter('kink',e.t)):k==='hd'?true:!!(n.ins&&n.ins[k])};E.push(...ev.filter(still));if(n.hd)seen.add('tete');
  // données d'avant le journal : la date de chaque étape (sans l'heure)
  const by=n.by||{};Object.entries(n.ins||{}).forEach(([k,d])=>{if(!seen.has(k)&&/^\d{4}-\d{2}-\d{2}$/.test(d))E.push({t:0,day:d,who:by[k]||'?',k,on:1,log:n.log})});
  if(n.pr&&!seen.has('pr')&&n.pr.date)E.push({t:n.pr.t||0,day:n.pr.date,who:by.pr||'?',k:'pr',on:1,log:n.log,x:n.pr.p});
@@ -1952,7 +1989,7 @@ function jrGroups(E,J){const P={},NM={};const nm=w=>{w=String(w||'?').trim().rep
  return Object.entries(P).sort((a,b)=>b[1].length-a[1].length).map(([who,arr])=>{const G={};arr.forEach(e=>{const key=(e.on?'':'!')+e.k;(G[key]=G[key]||[]).push(e)});
   const rows=Object.keys(G).sort((a,b)=>(a[0]==='!')-(b[0]==='!')||JORD.indexOf(a.replace(/^!/,''))-JORD.indexOf(b.replace(/^!/,''))).map(key=>{const g=G[key],k=key.replace(/^!/,''),off=key[0]==='!';
    const logs=[...new Set(g.map(e=>e.log))].sort((a,b)=>byLog({log:a},{log:b}));
-   const extra=k==='pr'?[...new Set(g.map(e=>e.x).filter(Boolean))].map(p=>p+' psi').join(', '):k==='hd'?(logs.length>1?g.map(e=>`${e.log} : ${e.x}`):g.map(e=>e.x)).join(', '):k==='chkbad'?g.filter(e=>e.x).map(e=>`${e.log} : ${e.x}`).join(' ; '):'';
+   const extra=k==='pr'?[...new Set(g.map(e=>e.x).filter(Boolean))].map(p=>p+' psi').join(', '):k==='hd'?(logs.length>1?g.map(e=>`${e.log} : ${e.x}`):g.map(e=>e.x)).join(', '):k==='chkbad'||k==='pb'||k==='pbr'?g.filter(e=>e.x).map(e=>`${e.log} : ${e.x}`).join(' ; '):'';
    return {label:(off?'Annulé : ':'')+(JLAB[k]||(CXRE.test(k)?ckLab(k):k)),logs,extra}});
   const tx=(J||[]).filter(r=>whoK(r.who)===who).flatMap(r=>r.tx.map(e=>e[1]));if(tx.length)rows.push({label:'Notes',logs:[],extra:'',text:tx.join(' ; ')});
   return {who:who==='?'?'Nom inconnu':NM[who]||who,n:arr.length+tx.length,rows}})}
@@ -2173,7 +2210,7 @@ const prLoin=n=>n.loc==='toit'||n.loc==='ssol';
 const installed=n=>!!n.ins&&reqS(n).every(([k])=>n.ins[k]);
 const prOk=n=>installed(n)||(!!n.ins&&prLoin(n)&&!!(n.ins.tete||n.ins.lig));
 // problème à régler : fuite trouvée ou ligne kinkée (affichés en rouge ensemble)
-const isLeak=n=>!!(n.chk&&n.chk.r==='bad')||!!n.kk;
+const isLeak=n=>!!(n.chk&&n.chk.r==='bad')||!!n.kk||!!(n.pb&&n.pb.k==='fuite');
 const fkey=n=>isLeak(n)?'L':String(stage(n));
 const gkey=n=>{if(isLeak(n))return'gL';if(anNeed(n))return'gA';const g=stage(n);return g===3?(mmReady(n)?'g3':'g3b'):'g'+g};
 // le logement ouvert reste à sa place tant qu'on travaille dessus ; il se classe quand on le ferme
@@ -2213,21 +2250,28 @@ function hdHTML(n){const H=n.hd,nd=H.filter(e=>e.d).length,dl='hdl'+n.id;const o
  return hdEdit===id?`<div class="hdr ed"><input class="nin" data-hdin="${id}" list="${dl}" value="${esc(nm)}" maxlength="40" aria-label="Nom de la tête"><button type="button" class="btn pri" data-hdok="${id}">OK</button></div>`
  :`<div class="hdr"><button type="button" class="ck${e.d?' on':''}" data-hd="${id}"><span class="bx">${e.d?'✓':''}</span><span>${esc(nm)}${T?` <i class="hdlk">→ logement ${esc(T.log)}</i>`:''}${e.d?`<small>${fdo(e.d)}${e.by?' · '+esc(e.by):''}</small>`:''}</span></button><button type="button" class="hdn" data-hdr="${id}" aria-label="Renommer ${esc(nm)}">✎</button></div>`}).join('')}</div>`}
 function hdSync(n){const all=n.hd.every(e=>e.d);n.by=n.by||{};if(all&&!n.ins.tete){n.ins.tete=n.hd.map(e=>e.d).sort().pop();if(MOI)n.by.tete=MOI}else if(!all&&n.ins.tete){delete n.ins.tete;delete n.by.tete}if(!Object.keys(n.by).length)delete n.by}
+// signaler un problème (remplace la case « Ligne kinkée »)
+let ntPb=null,ntPbK='kink';
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.det){window.__detO=window.__detO||new Set();window.__detO[d.open?'add':'delete'](d.dataset.det)}},true);
+const PBL={kink:'Ligne kinkée',fuite:'Fuite',piece:'Pièce manquante',autre:'Autre'};
+const PBW='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>';
+const ckShort=(k,l)=>CKS[k]||String(l).replace(/\s+(?:faite?s?|posée?s?)$/i,'');
+function pbAlert(n){if(!n.kk&&!n.pb)return '';const p=n.pb||{k:'kink',n:'',d:n.kk,by:n.by&&n.by.kk||''};
+ return `<div class="pba">${PBW}<span><b>${esc(PBL[p.k]||'Problème')}</b>${p.n?' : '+esc(p.n):''}<small>${p.d?fdo(p.d):''}${p.by?' · '+esc(p.by):''}</small></span><button type="button" data-pbr="${n.id}">Réglé</button></div>`}
+function pbZone(n){if(n.kk||n.pb)return '';
+ if(ntPb!==n.id)return `<button type="button" class="pbb" data-pbo="${n.id}">${PBW}Signaler un problème</button>`;
+ return `<div class="vform pbf"><div class="full"><span class="lab">Signaler un problème : choisis ce qui se passe</span><div class="pbo">${Object.entries(PBL).map(([k,l])=>`<button type="button" data-pbk="${k}" aria-pressed="${k===ntPbK}">${l}</button>`).join('')}</div></div><div class="full"><label class="lab" for="pb_n">Note (optionnel)</label><input class="nin" id="pb_n" maxlength="200" autocomplete="off" placeholder="ex. ligne de gaz pliée derrière le mur"></div><div class="full rbtns"><button class="btn badb" type="button" data-pbs="${n.id}">Signaler</button><button class="btn" type="button" data-pbx="1">Annuler</button></div></div>`}
 function card(n){
  const c=n.chk,pr=n.pr,sg=stage(n),RS=reqS(n),done=RS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
- const pill=n.kk?'<span class="spill sp4">Ligne kinkée</span>':sg===0?`<span class="spill sp0">Non complété ${done}/${RS.length}</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':mmReady(n)?'<span class="spill sp3">Prêt pour la mise en marche</span>':`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`;
+ const pill=n.kk?'<span class="spill sp4">Ligne kinkée</span>':n.pb?`<span class="spill sp4">${esc(PBL[n.pb.k]||'Problème')}</span>`:sg===0?`<span class="spill sp0">Non complété ${done}/${RS.length}</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':mmReady(n)?'<span class="spill sp3">Prêt pour la mise en marche</span>':`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`;
  if(st.nx!==n.id){const sub=[floorOf(n.log).replace(' étage',''),n.loc?LOCS[n.loc]:'',st.pj===''?pjName(n.pj):'',n.ph&&n.ph.length?n.ph.length+' photo'+(n.ph.length>1?'s':''):''].filter(Boolean).join(' · ');
-  return `<div class="trow s${sg}${(c&&c.r==='bad')||n.kk?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}${sg===1?'<span class="tpr"> · prêt pour la pression</span>':''}</span>${n.kk?'<span class="spill sp4">Ligne kinkée</span>':sg<=1?`<span class="dots" aria-label="${done} étapes sur ${RS.length}">${RS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':sg===3&&!mmReady(n)?`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`:''}<i class="opn" aria-hidden="true"></i></button></div>`}
+  return `<div class="trow s${sg}${(c&&c.r==='bad')||n.kk||n.pb?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}${sg===1?'<span class="tpr"> · prêt pour la pression</span>':''}</span>${n.kk?'<span class="spill sp4">Ligne kinkée</span>':n.pb?`<span class="spill sp4">${esc(PBL[n.pb.k]||'Problème')}</span>`:sg<=1?`<span class="dots" aria-label="${done} étapes sur ${RS.length}">${RS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':sg===3&&!mmReady(n)?`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`:''}<i class="opn" aria-hidden="true"></i></button></div>`}
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
- let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${n.kk&&!(c&&c.r==='bad')?' bad':''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>${n.ty?`<div class="cty">${esc(tyTxt(n.ty))}</div>`:''}${planImg(n)?`<button type="button" class="plb" data-plan="${n.id}">Voir le plan du logement</button>`:''}`;
- h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}${n.eq?`<div class="ceq">${esc(n.eq)}</div>`:''}${linesHTML(n)}${n.sl?`<div class="ceq">Sleeve dans le plancher (auto-nivelant) : lignes ${esc(n.sl.split(' ').join(', '))}</div>`:''}</div>`;
- h+=`<div class="clf"><label>Pieds de ligne${chgRule(n)&&chgRule(n).z?' (total)':''}<input type="number" inputmode="decimal" min="0" step="0.5" data-lf="${n.id}" value="${lgL(n)||''}" placeholder="optionnel" aria-label="Pieds de ligne"></label>${chgTxt(n)?`<span class="lfc" data-lfc="${n.id}">${chgTxt(n)}</span>`:`<span class="lfc" data-lfc="${n.id}"></span>`}</div>`;
- const HD=Array.isArray(n.hd)&&n.hd.length?n.hd:null,LH=HD?[]:hdOf(n);
- h+=`<div class="ck4">${ckList(n).filter(([k])=>!((HD||LH.length)&&k==='tete')).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${l}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
- h+=`${(n.rep||[]).length?`<p class="rephist">${n.rep.map(r=>`<span>${r.k==='kink'?'Kink réparé':'Fuite réparée'} le ${esc(fdo(r.d))} par <b>${esc(r.by)}</b></span>`).join('')}</p>`:''}<div class="ck1"><button type="button" class="ck kink${n.kk?' on':''}" data-kk="${n.id}"><span class="bx">${n.kk?'!':''}</span><span>Ligne kinkée${n.kk?`<small>${fdo(n.kk)}${byT(n,'kk')}</small>`:'<small>à cocher si une ligne est pliée</small>'}</span></button></div>`;
- if(HD&&ckOn(n,'tete'))h+=hdHTML(n);else if(LH.length)h+=hdLinkedHTML(n,LH);
- if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
- h+='<div class="ptst">';
+ let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${(n.kk||n.pb)&&!(c&&c.r==='bad')?' bad':''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>${n.ty?`<div class="cty">${esc(tyTxt(n.ty))}</div>`:''}`;
+ const act=ntAct&&ntAct.id===n.id?ntAct.kind:null,t=today();
+ h+=pbAlert(n);
+ // zone 1 : où en est la pression + l'action à faire
+ h+='<div class="ptst zt">';
  const mmDone=n.mm?`<div class="step s2"><i style="background:var(--st4)">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}${byT(n,'mm')}${!c?' <span class="sub" style="display:inline">· sans vérification de pression enregistrée</span>':''}<span class="slk"><button type="button" data-rm="${n.id}" data-rk="mm">Enlever</button></span></div></div>`:'';
  if(!pr&&n.mm){h+=`<div class="steps">${mmDone}</div>`}
  else if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">${prLoin(n)?`Test de pression : dès que la tête ou le piping est posé (condenseur ${n.loc==='toit'?'sur le toit':'au sous-sol'}).`:`Test de pression : quand ${RS.length>1?`les ${RS.length} étapes sont faites`:'c\'est fait'}.`}</div>`}
@@ -2236,14 +2280,28 @@ function card(n){
    :`<div class="step s2"><i>V</i><div><div class="wait">À vérifier quand tu veux</div>${chronoHTML(pr)}</div></div>`+mmDone;
   if(c&&c.r!=='bad')h+=n.mm?`<div class="step s2"><i style="background:var(--st4)">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}${byT(n,'mm')}<span class="slk"><button type="button" data-rm="${n.id}" data-rk="mm">Enlever</button></span></div></div>`:mmReady(n)?`<div class="step s2"><i style="background:var(--st4)">M</i><div class="wait">Prêt pour la mise en marche</div></div>`:`<div class="step s2"><i style="background:var(--line)">M</i><div><div class="wait" style="color:var(--st3)">Avant la mise en marche : ${mmMiss(n).join(' et ')}</div><div class="sub">Coche ${mmMiss(n).length>1?'les cases':'la case'} plus haut quand c'est fait.</div></div></div>`;
   h+='</div>'}
- h+='</div>';
- if(n.n)h+=`<div class="sub" style="margin-top:8px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.n)}</div>`;
- const act=ntAct&&ntAct.id===n.id?ntAct.kind:null,t=today();
  if(act==='pr')h+=`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${pr&&pr.date&&!ntAct.redo?esc(pr.date):t}"></div><div><label class="lab" for="a_time">Heure</label><input class="nin" id="a_time" type="time" value="${(d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)(new Date(pr&&+pr.t&&!ntAct.redo?+pr.t:Date.now()))}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400" value="${pr?esc(pr.p):''}"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C" value="${pr?esc(pr.ta):''}"></div><div class="full rbtns"><button class="btn" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">${pr&&!ntAct.redo?'Enregistrer les changements':'Enregistrer la mise sous pression'}</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(act==='chk')h+=`<div class="vform"><div><label class="lab" for="c_date">Date de vérification</label><input class="nin" id="c_date" type="date" value="${c&&c.date?esc(c.date):t}"></div><div><label class="lab" for="c_p">Pression lue (psig)</label><input class="nin" id="c_p" inputmode="decimal" value="${c?esc(c.p):''}" placeholder="—"></div><div class="full vdiff" id="c_diff"></div><div><label class="lab" for="c_v">Vide final (optionnel)</label><input class="nin" id="c_v" inputmode="decimal" value="${c?esc(c.v):''}" placeholder="microns"></div><div><label class="lab" for="c_n">Note (optionnel)</label><input class="nin" id="c_n" value="${c?esc(c.n):''}"></div><div class="full rbtns"><button class="btn okb" type="button" data-cr="ok">Tient la pression</button><button class="btn badb" type="button" data-cr="bad">Baisse / fuite</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(ntRm&&ntRm.id===n.id)h+=`<div class="tact"><span class="nconf">${(a=>'Enlever '+(a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0])+' ?')(ntRm.kind==='pr'?['la mise sous pression',...(c?['la vérification']:[])]:ntRm.kind==='chk'?['la vérification']:['la mise en marche'])}</span><button data-rmy="${n.id}">Oui, enlever</button><button data-rmn="1">Non</button></div>`;
- else if(ntDel===n.id)h+=`<div class="tact"><span class="nconf">Supprimer ce logement ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button></div>`;
- else h+=`<div class="tact">${sg===0&&prOk(n)?`<button data-np="${n.id}">Mettre sous pression</button>`:''}${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`${mmReady(n)?`<button class="pri" data-mm="${n.id}" style="background:var(--st4);border-color:var(--st4)">Mise en marche faite</button>`:''}<button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button class="pri" data-rp="${n.id}" style="background:var(--hi);border-color:var(--hi);color:#fff">Fuite réparée : remettre sous pression</button>`:sg===4?`${!pr&&prOk(n)?`<button data-np="${n.id}">Mettre sous pression</button>`:pr&&!c?`<button data-nc="${n.id}">Vérifier la pression</button>`:''}<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}${sg<=2&&!n.mm&&mmReady(n)?`<button data-mm="${n.id}" style="border-color:var(--st4);color:var(--st4)">Mise en marche faite</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label><button data-ne="${n.id}">Modifier</button>${canAdm()?`<button data-nd="${n.id}">Supprimer</button>`:''}</div>`;
+ else{const A=`${sg===0&&prOk(n)?`<button data-np="${n.id}">Mettre sous pression</button>`:''}${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`${mmReady(n)?`<button class="pri" data-mm="${n.id}" style="background:var(--st4);border-color:var(--st4)">Mise en marche faite</button>`:''}<button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button class="pri" data-rp="${n.id}" style="background:var(--hi);border-color:var(--hi);color:#fff">Fuite réparée : remettre sous pression</button>`:sg===4?`${!pr&&prOk(n)?`<button data-np="${n.id}">Mettre sous pression</button>`:pr&&!c?`<button data-nc="${n.id}">Vérifier la pression</button>`:''}<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}${sg<=2&&!n.mm&&mmReady(n)?`<button data-mm="${n.id}" style="border-color:var(--st4);color:var(--st4)">Mise en marche faite</button>`:''}`;if(A)h+=`<div class="tact tmain">${A}</div>`}
+ h+='</div>';
+ // zone 2 : infos du logement, plan et photo
+ h+='<div class="zi">';
+ h+=`<div class="cloc">Condenseur : ${n.loc?`<b>${LOCS[n.loc]}</b>`:'<span style="color:var(--mute)">emplacement non indiqué</span>'}${n.locd?` · ${esc(n.locd)}`:''}${linesHTML(n)}</div>`;
+ h+=`<div class="tact tutil">${planImg(n)?`<button type="button" class="plb" data-plan="${n.id}">Voir le plan du logement</button>`:''}<label class="phadd" style="display:inline-flex;align-items:center;cursor:pointer"><input type="file" accept="image/*" data-phn="${n.id}" hidden><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-3px;margin-right:6px\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>Photo</label></div>`;
+ if(n.ph&&n.ph.length)h+=`<div class="phs">${n.ph.map(p=>`<button type="button" class="pht" data-pv="${n.id}" data-pid="${p.id}"><img data-pimg="${p.id}" alt="Photo"></button>`).join('')}</div>`;
+ h+=`<details class="zd" data-det="${n.id}"${window.__detO&&window.__detO.has(n.id)?' open':''}><summary>Modèle et charge de réfrigérant${lgL(n)?` · ${fr1(lgL(n))} pi`:''}</summary>${n.eq?`<div class="ceq">${esc(n.eq)}</div>`:''}${n.sl?`<div class="ceq">Sleeve dans le plancher (auto-nivelant) : lignes ${esc(n.sl.split(' ').join(', '))}</div>`:''}${`<div class="clf"><label>Pieds de ligne${chgRule(n)&&chgRule(n).z?' (total)':''}<input type="number" inputmode="decimal" min="0" step="0.5" data-lf="${n.id}" value="${lgL(n)||''}" placeholder="optionnel" aria-label="Pieds de ligne"></label>${chgTxt(n)?`<span class="lfc" data-lfc="${n.id}">${chgTxt(n)}</span>`:`<span class="lfc" data-lfc="${n.id}"></span>`}</div>`}</details>`;
+ if(n.n)h+=`<div class="sub" style="margin-top:8px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.n)}</div>`;
+ h+='</div>';
+ // zone 3 : les cases
+ h+='<div class="zc">';
+ const HD=Array.isArray(n.hd)&&n.hd.length?n.hd:null,LH=HD?[]:hdOf(n);
+ h+=`<div class="ck4">${ckList(n).filter(([k])=>!((HD||LH.length)&&k==='tete')).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${esc(ckShort(k,l))}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
+ h+=`${(n.rep||[]).length?`<p class="rephist">${n.rep.map(r=>`<span>${r.k==='kink'?'Kink réparé':'Fuite réparée'} le ${esc(fdo(r.d))} par <b>${esc(r.by)}</b></span>`).join('')}</p>`:''}${pbZone(n)}`;
+ if(HD&&ckOn(n,'tete'))h+=hdHTML(n);else if(LH.length)h+=hdLinkedHTML(n,LH);
+ h+='</div>';
+ // pied : modifier / supprimer
+ h+=ntDel===n.id?`<div class="tact tfoot"><span class="nconf">Supprimer ce logement ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button></div>`:`<div class="tact tfoot"><button data-ne="${n.id}">Modifier</button>${canAdm()?`<button data-nd="${n.id}">Supprimer</button>`:''}</div>`;
  return h+'</div>';
 }
 // filtres : Tous, fuites, puis un filtre « à faire » par case active dans les réglages du chantier, puis les étapes de pression
@@ -2377,7 +2435,17 @@ $('#nsearch').addEventListener('input',ntRender);
 $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-x]');if(!b)return;
  if(b.dataset.pv){phOpen(b.dataset.pv,b.dataset.pid);return}
  if(b.dataset.plan){plOpen(b.dataset.plan);return}
- {const D0=b.dataset;if((D0.kk||D0.hd||D0.mm||D0.mmx||D0.tg||D0.np||D0.nc||D0.pe||D0.rp||D0.rm||D0.rmy||D0.prs||D0.cr)&&needMoi())return;
+ if(b.dataset.pbo){if(needMoi())return;ntPb=b.dataset.pbo;ntPbK='kink';ntAct=null;ntDel=null;ntRender();const f=document.querySelector('.pbf');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(b.dataset.pbk){ntPbK=b.dataset.pbk;document.querySelectorAll('[data-pbk]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
+ if(b.dataset.pbx){ntPb=null;ntRender();return}
+ if(b.dataset.pbs){const n=NT.find(x=>x.id===b.dataset.pbs);if(!n)return;const nt=(($('#pb_n')||{}).value||'').trim().slice(0,200);n.pb={k:ntPbK,n:nt,d:today(),by:MOI||''};
+  if(ntPbK==='kink'){if(!n.kk){n.kk=today();setBy(n,'kk',true)}}else n.h=(n.h||[]).concat([[Date.now(),MOI||'','pb',1,PBL[ntPbK]+(nt?' : '+nt:'')]]).slice(-300);ntPb=null;n.u=now();ntSave();ntRender();flash(`Logement ${n.log} : problème signalé. Il apparaît en rouge.`,3000);return}
+ if(b.dataset.pbr){if(needMoi())return;const n=NT.find(x=>x.id===b.dataset.pbr);if(!n)return;const p=n.pb;
+  if(n.kk){const annul=n.kk===today()&&(!n.by||!n.by.kk||n.by.kk===MOI);delete n.kk;if(annul)setBy(n,'kk',false);else{if(n.by)delete n.by.kk;n.rep=[...(n.rep||[]),{k:'kink',d:today(),by:MOI||'?',t:now()}];hPush(n,'repk',1)}}
+  else if(p&&p.k==='fuite'&&!(p.d===today()&&(!p.by||p.by===MOI))){n.rep=[...(n.rep||[]),{k:'fuite',d:today(),by:MOI||'?',t:now()}];hPush(n,'repf',1)}
+  if(p&&p.k!=='kink')n.h=(n.h||[]).concat([[Date.now(),MOI||'','pbr',1,PBL[p.k]||'Problème']]).slice(-300);
+  delete n.pb;n.u=now();ntSave();ntRender();flash(`Logement ${n.log} : problème réglé.`,2500);return}
+ {const D0=b.dataset;if((D0.kk||D0.pbs||D0.hd||D0.mm||D0.mmx||D0.tg||D0.np||D0.nc||D0.pe||D0.rp||D0.rm||D0.rmy||D0.prs||D0.cr)&&needMoi())return;
   // enlever ce qu'un autre a coché : admin seulement
   const nO=id=>NT.find(x=>x.id===id);
   if(D0.tg){const n=nO(D0.tg);if(n&&n.ins[D0.k]&&!canUndo(n.by&&n.by[D0.k]))return}
@@ -2480,7 +2548,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-const APPV='2026-12-11T10:51:30Z',APPN='156';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+const APPV='2026-12-11T21:02:09Z',APPN='157';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
