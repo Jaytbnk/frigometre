@@ -236,6 +236,16 @@ body.msopen{overflow:hidden}
 .thd{display:block;padding:0 2px;font-size:12.5px;color:var(--mute);line-height:1.25}
 @media (min-width:560px){.thg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
+<style id="vuemem">
+.vmt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:left}
+.vmt span{flex:1;min-width:0}.vmt b{display:block;font-size:15px}.vmt small{display:block;margin-top:2px;font-size:12.5px;color:var(--mute);line-height:1.3}
+.vmt i{flex:none;position:relative;width:46px;height:28px;border-radius:99px;background:var(--line);transition:background .2s}
+.vmt i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.vmt[aria-checked=true] i{background:var(--cu)}.vmt[aria-checked=true] i::after{transform:translateX(18px)}
+.vmb{position:sticky;top:0;z-index:70;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;padding:8px 12px;padding-top:calc(env(safe-area-inset-top) + 8px);background:var(--vio);color:#0b0720;font:700 13.5px Figtree,sans-serif;text-align:center}
+.vmb[hidden]{display:none}
+.vmb button{border:0;background:rgba(255,255,255,.35);color:inherit;font:inherit;padding:6px 12px;border-radius:99px}
+</style>
 </head>
 <body>
 
@@ -307,7 +317,8 @@ nav{display:flex;gap:4px}
  </div>
 </header>
 <div id="thsb" aria-hidden="true"></div>
-<div class="msv" id="regv" hidden role="dialog" aria-modal="true" aria-labelledby="regvt"><div class="msh"><b id="regvt">Réglages</b><button type="button" id="regvx">Fermer</button></div><div class="msl"><div class="msin"><p class="regh">Thème</p><div class="thg" id="regthm" role="radiogroup" aria-label="Thème de l'app"></div><p class="tnote" style="margin:12px 2px 0">Le thème est gardé sur ce téléphone seulement.</p></div></div></div>
+<div class="vmb" id="vmb" hidden><span>Tu vois l'app comme un membre</span><button type="button" id="vmbx">Revenir en super admin</button></div>
+<div class="msv" id="regv" hidden role="dialog" aria-modal="true" aria-labelledby="regvt"><div class="msh"><b id="regvt">Réglages</b><button type="button" id="regvx">Fermer</button></div><div class="msl"><div class="msin"><p class="regh">Thème</p><div class="thg" id="regthm" role="radiogroup" aria-label="Thème de l'app"></div><p class="tnote" style="margin:12px 2px 0">Le thème est gardé sur ce téléphone seulement.</p><div id="regvm"></div></div></div></div>
 <div class="msv" id="msv" hidden role="dialog" aria-modal="true" aria-labelledby="msvt"><div class="msh"><button type="button" class="msbk" id="msvbk" aria-label="Retour aux conversations" hidden>‹</button><b id="msvt">Messages</b><button type="button" id="msvx">Fermer</button></div><div class="msl" id="msvl"></div><form class="msf" id="msvf" hidden autocomplete="off"><textarea class="nin" id="msvi" rows="1" maxlength="600" placeholder="Écris un message…" aria-label="Message"></textarea><button type="submit" class="btn pri" id="msvs">Envoyer</button></form></div>
 <nav role="tablist" class="wrap">
    <button class="tab" role="tab" data-g="nts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Chantier</button>
@@ -1870,7 +1881,10 @@ let MOI='';try{MOI=(localStorage.getItem('frigoMoi')||'').slice(0,30)}catch(e){}
 let ACC=null;const ACCK=()=>'frigoAcc';const tKey=()=>typeof TEAM!=='undefined'&&TEAM?String(TEAM.cid||TEAM.code):'';
 const accLoad=()=>{try{ACC=JSON.parse(localStorage.getItem(ACCK())||'null');if(!ACC&&tKey()){const k='frigoAcc:'+tKey(),o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.session){ACC={...o,rk:tKey()};localStorage.setItem(ACCK(),JSON.stringify(ACC));localStorage.removeItem(k)}}}catch(e){ACC=null}if(ACC&&ACC.nom)MOI=ACC.nom};
 const accSave=()=>{try{if(ACC)localStorage.setItem(ACCK(),JSON.stringify(ACC));else localStorage.removeItem(ACCK())}catch(e){}};
-const isAdmin=()=>!!(ACC&&ACC.role==='admin'&&ACC.rk===tKey());
+const isAdmin0=()=>!!(ACC&&ACC.role==='admin'&&ACC.rk===tKey());
+const isSuper0=()=>isAdmin0()&&(ACC&&ACC.supv?!!ACC.sup:true);
+const VMEM=(()=>{try{return sessionStorage.getItem('frigoVueMembre')==='1'}catch(e){return false}})();
+const isAdmin=()=>isAdmin0()&&!(VMEM&&isSuper0());
 // tant que le serveur n'envoie pas « sup » (vieux serveur), tous les admins gardent leurs droits d'avant
 const isSuper=()=>isAdmin()&&(ACC&&ACC.supv?!!ACC.sup:true);
 // cases : une 1re touche « arme » la case, une 2e touche (dans les 4 s) la coche ou la décoche — évite les coches accrochées
@@ -2493,6 +2507,12 @@ try{const THM=[["nuit", "Nuit", "Marine et cyan · par défaut", {"tb": "#071120
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#regv').hidden)regClose()});
  $('#regthm').addEventListener('click',e=>{const b=e.target.closest('[data-thm]');if(!b)return;const k=b.dataset.thm;if(k==='nuit')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=k;try{localStorage.setItem('frigoTheme',k)}catch(x){}thmMeta();regUI()});
  thmMeta()}catch(e){try{window.errShow(e,'réglages')}catch(x){}}
+
+// ---------- super admin : voir l'app comme un membre ----------
+try{const vmSet=on=>{try{if(on)sessionStorage.setItem('frigoVueMembre','1');else sessionStorage.removeItem('frigoVueMembre')}catch(e){}location.reload()};
+ const vmUI=()=>{const s=isSuper0()&&!!TEAM;$('#vmb').hidden=!(VMEM&&s);const w=$('#regvm');if(!w)return;w.innerHTML=s?`<p class="regh" style="margin-top:22px">Super admin</p><button type="button" class="vmt" id="vmt" role="switch" aria-checked="${VMEM}"><span><b>Voir comme un membre</b><small>Cache tout ce qui est réservé aux admins, pour voir ce que tes gars voient. Rien n'est changé pour eux.</small></span><i aria-hidden="true"></i></button>`:''};
+ document.addEventListener('click',e=>{if(e.target.closest('#vmt'))vmSet(!VMEM);else if(e.target.closest('#vmbx'))vmSet(false)});
+ $('#nregb').addEventListener('click',vmUI);vmUI();setTimeout(vmUI,2500)}catch(e){try{window.errShow(e,'vue membre')}catch(x){}}
 // ---------- travaux du jour : un admin assigne un travail à un gars ; le gars le voit dans son app ----------
 const taOn=()=>!!TEAM&&!TEAM.attente;
 const taAdm=()=>taOn()&&isAdmin();
@@ -2912,7 +2932,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='177';const APPV='2026-12-11T23:36:48Z',APPN='177';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='178';const APPV='2026-12-11T23:51:15Z',APPN='178';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
