@@ -279,13 +279,13 @@ function crownGeo2(seed){let s=seed*7919+13;const r=()=>(s=(s*16807)%2147483647)
  const ico=new THREE.IcosahedronGeometry(1,1).toNonIndexed(),ip=ico.attributes.position;
  for(const [cx,cy,cz,rx,ry] of bl){
   for(let i=0;i<ip.count;i++){const x=ip.getX(i),y=ip.getY(i),z=ip.getZ(i);P.push(cx+x*rx*.8,cy+y*ry*.8,cz+z*rx*.8);N.push(x,y,z);C.push(CORE.r,CORE.g,CORE.b)}
-  const n=Math.round(160*rx*ry);
+  const n=Math.round(230*rx*ry);
   for(let i=0;i<n;i++){
    let ux=r()*2-1,uy=r()*2-1,uz=r()*2-1;const ul=Math.hypot(ux,uy,uz)||1;ux/=ul;uy/=ul;uz/=ul;
    const k=1-r()*r()*.3,px=cx+ux*rx*k,py=cy+uy*ry*k,pz=cz+uz*rx*k;
    const ax=r()*2-1,ay=r()*2-1,az=r()*2-1;let bx=ay*uz-az*uy,by=az*ux-ax*uz,bz=ax*uy-ay*ux;const bn=Math.hypot(bx,by,bz)||1;bx/=bn;by/=bn;bz/=bn;
    const ex=by*uz-bz*uy,ey=bz*ux-bx*uz,ez=bx*uy-by*ux;
-   const sz=.3*(.7+r()*.6),A=sz,B=sz*.7,q=[[A,B],[-A,B],[-A,-B],[A,-B]];
+   const sz=.24*(.7+r()*.6),A=sz,B=sz*.7,q=[[A,B],[-A,B],[-A,-B],[A,-B]];
    const col=LC[Math.floor(r()*LC.length)],nx=ux*.8,ny=uy*.8+.25,nz=uz*.8,nl=Math.hypot(nx,ny,nz);
    for(const j of [0,1,2,0,2,3]){const [a,b]=q[j];P.push(px+ex*a+bx*b,py+ey*a+by*b,pz+ez*a+bz*b);N.push(nx/nl,ny/nl,nz/nl);C.push(col.r,col.g,col.b)}
   }}
