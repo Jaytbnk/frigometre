@@ -195,15 +195,6 @@ body.msopen{overflow:hidden}
 .jsk li>.jbuy{flex:none;min-width:96px;text-align:center}
 .jsk li>.jbuy[data-skdel]{min-width:84px}
 </style>
-<style id="rotc-css">
-#rotc{display:none}
-html.rotc #rotc{display:flex;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:var(--bg);color:var(--ink)}
-#rotc svg{width:54px;height:54px;color:var(--cu)}
-#rotc b{font:700 19px Figtree,sans-serif}
-#rotc p{margin:0;font-size:14.5px;color:var(--mute)}
-#rotc button{margin-top:6px;min-height:40px;padding:0 12px;border:0;background:none;color:var(--mute);font:600 13.5px Figtree,sans-serif;text-decoration:underline;text-underline-offset:3px}
-html.rotc body{overflow:hidden}
-</style>
 <style id="reglages">
 .regb svg{width:21px;height:21px}
 .taf .lab{display:block}
@@ -295,7 +286,6 @@ nav{display:flex;gap:4px}
 </header>
 <div id="thsb" aria-hidden="true"></div>
 <div class="msv" id="regv" hidden role="dialog" aria-modal="true" aria-labelledby="regvt"><div class="msh"><b id="regvt">Réglages</b><button type="button" id="regvx">Fermer</button></div><div class="msl"><div class="msin"><p class="regh">Thème</p><div class="thg" id="regthm" role="radiogroup" aria-label="Thème de l'app"></div><p class="tnote" style="margin:12px 2px 0">Le thème est gardé sur ce téléphone seulement.</p></div></div></div>
-<div id="rotc" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/><path d="M2.5 9a8 8 0 0 1 2.2-4.2M2.3 5.2l2.4-.4.4 2.4"/></svg><b>Remets ton téléphone debout</b><p>Sur téléphone, Checkpoint s'utilise à la verticale.</p><button type="button" id="rotcx">Continuer couché quand même</button></div>
 <div class="msv" id="msv" hidden role="dialog" aria-modal="true" aria-labelledby="msvt"><div class="msh"><button type="button" class="msbk" id="msvbk" aria-label="Retour aux conversations" hidden>‹</button><b id="msvt">Messages</b><button type="button" id="msvx">Fermer</button></div><div class="msl" id="msvl"></div><form class="msf" id="msvf" hidden autocomplete="off"><textarea class="nin" id="msvi" rows="1" maxlength="600" placeholder="Écris un message…" aria-label="Message"></textarea><button type="submit" class="btn pri" id="msvs">Envoyer</button></form></div>
 <nav role="tablist" class="wrap">
    <button class="tab" role="tab" data-g="nts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Chantier</button>
@@ -2466,17 +2456,6 @@ function card(n){
 }
 
 
-// ---------- téléphone couché : rester à la verticale (pas sur tablette ni sur ordi) ----------
-try{let rotSkip=false;
- const rotPhone=()=>{try{return Math.min(screen.width,screen.height)<600&&matchMedia('(pointer:coarse)').matches}catch(e){return false}};
- const rotLand=()=>{try{if(screen.orientation&&screen.orientation.type)return screen.orientation.type.indexOf('landscape')===0}catch(e){}return typeof window.orientation==='number'&&Math.abs(window.orientation)===90};
- const rotUI=()=>document.documentElement.classList.toggle('rotc',!rotSkip&&rotPhone()&&rotLand());
- // vrai verrouillage quand le téléphone le permet (Android) ; refusé sans bruit ailleurs
- const rotLock=()=>{try{if(rotPhone()&&screen.orientation&&screen.orientation.lock){const q=screen.orientation.lock('portrait');if(q&&q.catch)q.catch(()=>{})}}catch(e){}};
- addEventListener('orientationchange',rotUI);addEventListener('resize',rotUI);try{screen.orientation&&screen.orientation.addEventListener&&screen.orientation.addEventListener('change',rotUI)}catch(e){}
- $('#rotcx').addEventListener('click',()=>{rotSkip=true;rotUI()});
- rotLock();rotUI()}catch(e){try{window.errShow(e,'rotation')}catch(x){}}
-
 // ---------- réglages : le thème de l'app (Nuit par défaut), gardé sur ce téléphone ----------
 try{const THM=[["nuit", "Nuit", "Marine et cyan · par défaut", {"tb": "#071120", "tc": "#0f1f35", "ta": "#49e1f0", "ti": "#e3eef9", "tl": "#1c3150"}], ["clair", "Clair", "Pour le plein soleil", {"tb": "#f0f3f7", "tc": "#fefefe", "ta": "#0c8490", "ti": "#06111c", "tl": "#cedaec"}], ["graphite", "Graphite", "Gris neutre", {"tb": "#121315", "tc": "#1f2125", "ta": "#49e1f0", "ti": "#ecedf0", "tl": "#32353a"}], ["foret", "Forêt", "Vert profond et lime", {"tb": "#0a1e14", "tc": "#133123", "ta": "#bbe851", "ti": "#e5f7ef", "tl": "#214b37"}], ["crepuscule", "Crépuscule", "Mauve et rose", {"tb": "#120b1c", "tc": "#201430", "ta": "#ec4da7", "ti": "#ede6f6", "tl": "#342349"}]],MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
  const thmGet=()=>{const t=document.documentElement.dataset.theme;return THM.some(x=>x[0]===t)?t:'nuit'};
@@ -2903,7 +2882,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='171';const APPV='2026-12-11T23:01:35Z',APPN='171';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='172';const APPV='2026-12-11T23:12:13Z',APPN='172';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
