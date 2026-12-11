@@ -2419,7 +2419,8 @@ function card(n){
 const taOn=()=>!!TEAM&&!TEAM.attente;
 const taAdm=()=>taOn()&&isAdmin();
 const wk=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
-const isMe=v=>!!wk(v)&&((!!MOI&&wk(v)===wk(MOI))||(!!(ACC&&ACC.nom)&&wk(v)===wk(ACC.nom)));
+const nka=v=>wk(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const isMe=v=>!!wk(v)&&((!!MOI&&nka(v)===nka(MOI))||(!!(ACC&&ACC.nom)&&nka(v)===nka(ACC.nom)));
 const moiN=()=>MOI||(ACC&&ACC.nom)||'';
 const taWho=T=>T.tw&&T.tw.length?T.tw:[T.to];
 const taFor=T=>taWho(T).some(isMe);
@@ -2455,7 +2456,7 @@ const taLab=T=>T.ck?ckLab(T.ck,T.p):T.tx;
 const taSeen=()=>LSJ('frigoTaVu')||{};
 const taNew=()=>{const sv=taSeen();return TA.filter(T=>taFor(T)&&taShow(T)&&!taDone(T)&&!sv[T.id])};
 function taSeeAll(){const sv=taSeen(),t=Date.now();TA.filter(T=>taFor(T)).forEach(T=>{if(!sv[T.id])sv[T.id]=t});Object.keys(sv).forEach(k=>{if(!TA.some(T=>T.id===k))delete sv[k]});LSJ('frigoTaVu',sv)}
-let TF='',taForm=false,taDelArm='',taF={to:[],tin:'',ck:'',sel:[],fx:[],day:'t',lg:'',tx:'',nt:''},taOpen0=false,taKnown=null,taPruned=false;
+let taWarn='',TF='',taForm=false,taDelArm='',taF={to:[],tin:'',ck:'',sel:[],fx:[],day:'t',lg:'',tx:'',nt:''},taOpen0=false,taKnown=null,taPruned=false;
 function taRow(T,mode){const done=taDone(T),[a,b]=taProg(T),A=taAdm(),mine=taFor(T),ou=taOu(T);
  const meta=[mode==='moi'?(T.by&&!isMe(T.by)?'de '+esc(T.by):''):'',taJour(T.day),done&&T.done&&!T.ck?'fait par '+esc(T.done.by||'?'):'',T.nt?esc(T.nt):''].filter(Boolean).join(' · ');
  return `<div class="tai${done?' ok':''}${TF===T.id?' on':''}"><button type="button" class="tam" data-taf="${T.id}"><span class="tbx" aria-hidden="true">${done?'✓':''}</span><span class="tat"><b>${esc(taLab(T))}</b>${ou?` <span>· ${esc(ou)}</span>`:''}<small>${meta}</small></span>${T.ck?`<span class="tap">${a}/${b}</span>`:''}</button>${!T.ck&&(mine||A)?`<button type="button" class="tadn${done?' on':''}" data-tadn="${T.id}">${done?'Annuler':'Fait'}</button>`:''}${A?`<button type="button" class="tax${taDelArm===T.id?' arm':''}" data-tax="${T.id}" aria-label="Enlever ce travail">${taDelArm===T.id?'Enlever':'×'}</button>`:''}</div>`}
@@ -2498,6 +2499,7 @@ function taUI(force){const c=$('#nta');if(!c)return;const p=realPj();
  if(A)taAccLoad()}
 function taSend(){const p=realPj(),m=$('#ta_msg'),err=t=>{if(m){m.textContent=t;m.hidden=false;m.scrollIntoView({block:'nearest',behavior:'smooth'})}};if(!taAdm()){flash(ADMMSG);return}
  const W=taToL();if(!W.length)return err('Choisis à qui envoyer le travail.');
+ {const K=new Set(taNames().map(nka)),U=W.filter(n=>!K.has(nka(n))),key=U.join('|');if(U.length&&taWarn!==key){taWarn=key;return err(`Personne n'utilise le nom « ${U.join(' », « ')} » dans l'app. Le travail arrive seulement si son prénom dans l'app est écrit pareil. Touche « Envoyer » encore pour l'envoyer quand même.`)}taWarn=''}
  if(!taF.ck)return err('Choisis le travail.');
  const ck=taF.ck==='_'?'':taF.ck,tx=taF.ck==='_'?String(taF.tx||'').trim():'';if(taF.ck==='_'&&!tx)return err('Écris le travail à faire.');
  const P=NT.filter(n=>n.pj===p),byN=new Map(P.map(n=>[nrm(n.log),n])),lg=[...taF.sel],bad=[];
@@ -2815,7 +2817,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='165';const APPV='2026-12-11T22:24:18Z',APPN='165';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='166';const APPV='2026-12-11T22:25:05Z',APPN='166';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
