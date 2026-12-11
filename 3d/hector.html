@@ -133,6 +133,7 @@ function world(mat,tex,size,glass){
    float on=step(.52,h)*step(1.2,vW.y);
    vec3 warm=mix(vec3(1.,.66,.36),vec3(1.,.85,.62),fract(h*7.31));
    totalEmissiveRadiance+=warm*on*uLit*(.55+.45*fract(h*13.7));`);
+  f=f.replace('#include <aomap_fragment>','#include <aomap_fragment>\n#ifdef USE_AOMAP\nreflectedLight.directDiffuse*=mix(1.,ambientOcclusion,.5);\n#endif');
   s.fragmentShader=f;
  };
  mat.customProgramCacheKey=()=>'w'+(tex?1:0)+(glass?1:0)+size;
@@ -174,6 +175,12 @@ deck:world(std({roughness:.8}),planks(),1.4),
  verre_gc:std({color:'#a9c3cf',roughness:.05,metalness:.1,transparent:true,opacity:.3,depthWrite:false,envMapIntensity:1.3,side:THREE.DoubleSide}),
 };
 const bldg=new THREE.Group();S.add(bldg);
+// ombres douces calculées dans Blender : texture d'occlusion des murs et ombre au pied du bâtiment
+const TL=new THREE.TextureLoader();
+const AOT=TL.load('hector-ao-murs.jpg',()=>{dirty=3});AOT.channel=1;AOT.anisotropy=ANISO;
+const OCC=TL.load('hector-ao-sol.jpg',()=>{dirty=3});
+const occ=new THREE.Mesh(new THREE.PlaneGeometry(150,155).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,alphaMap:OCC,opacity:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}));
+occ.position.set(35,.16,17.5);occ.renderOrder=1;S.add(occ);
 // eau de la piscine (bassin de la maquette : 4 m sur 10 m, sur le toit du 6e)
 const TIME={value:0};
 const WATER=new THREE.MeshStandardMaterial({color:'#1a9fc4',roughness:.05,metalness:0,envMapIntensity:1.6,emissive:'#0c8fb8',emissiveIntensity:0,transparent:true,opacity:.92});
@@ -195,17 +202,18 @@ async function lire(src){
 (async()=>{try{
 // le fichier binaire (site GitHub) ou sa copie en JSON (artifact Claude, qui ne sert pas les .bin)
  async function charger(){
-  try{const b=await lire(window.HMODEL||'hector-maquette-2.bin');const hl=new DataView(b).getUint32(0,true);
+  try{const b=await lire(window.HMODEL||'hector-maquette-4.bin');const hl=new DataView(b).getUint32(0,true);
    if(hl>16&&hl<200000&&new Uint8Array(b,4,1)[0]===123)return b}catch(e){}
   const j=JSON.parse(new TextDecoder().decode(await lire('hector-maquette.json'))),s=atob(j.data),u=new Uint8Array(s.length);
   for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
  const buf=await charger();
  const dv=new DataView(buf),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl)));
- let po=4+hl;const offs=H.c.map(([k,nv])=>{const a=po;po+=nv*6;return a});po+=(4-(po%4))%4;
+ const V2=H.v===2;let po=4+hl;const offs=H.c.map(([k,nv,ni,uvf])=>{const a=po;po+=nv*6;let b=0;if(V2&&uvf){b=po;po+=nv*4}return [a,b]});if(!V2)po+=(4-(po%4))%4;
  const sc=new THREE.Vector3(...H.sc),mn=new THREE.Vector3(...H.min);
  H.c.forEach(([k,nv,ni],i)=>{
   const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.BufferAttribute(new Int16Array(buf,offs[i],nv*3),3));
+  g.setAttribute('position',new THREE.BufferAttribute(new Int16Array(buf,offs[i][0],nv*3),3));
+  const uvf=V2&&H.c[i][3];if(uvf){g.setAttribute('uv1',new THREE.BufferAttribute(new Uint16Array(buf,offs[i][1],nv*2),2,true));if(MM[k]&&!MM[k].aoMap){MM[k].aoMap=AOT;MM[k].aoMapIntensity=1;MM[k].needsUpdate=true}}
   g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf,po,ni),1));po+=ni*2;
   const m=new THREE.Mesh(g,MM[k]||MM.cadre_gris);
   m.scale.copy(sc);m.position.copy(mn).addScaledVector(sc,32768);
@@ -264,7 +272,30 @@ const TRUNK=new THREE.MeshStandardMaterial({color:'#5b4636',roughness:.9});
 const LEAF=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.85});
 const dec=trees.filter(t=>t.kind==='d'),con=trees.filter(t=>t.kind==='c');
 inst(new THREE.CylinderGeometry(.14,.24,1,7),TRUNK,trees,t=>setM(t.x,1.5*t.s,t.z,0,t.s,3*t.s,t.s));
-const blobs=[];dec.forEach(t=>{const s=t.s;blobs.push([t.x,4.4*s,t.z,2.2*s],[t.x+rr(-1,1)*s,5.3*s,t.z+rr(-1,1)*s,1.7*s],[t.x+rr(-1.3,1.3)*s,3.9*s,t.z+rr(-1.3,1.3)*s,1.6*s])});
+// feuillage : feuilles en cartes pour les arbres du terrain (les arbres au loin restent simples, cachés par la brume)
+function crownGeo2(seed){let s=seed*7919+13;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const P=[],N=[],C=[];const bl=[[0,4.4,0,2.1,1.75]];for(let k=0;k<4;k++){const a=r()*6.28,d=.9+r()*.6;bl.push([Math.cos(a)*d,3.6+r()*2,Math.sin(a)*d,1.1+r()*.5,1+r()*.3])}
+ const LC=['#3b5e2a','#4a6e31','#56793a','#5f8540','#42652c','#6b8a3c'].map(h=>new THREE.Color(h)),CORE=new THREE.Color('#2c4620');
+ const ico=new THREE.IcosahedronGeometry(1,1).toNonIndexed(),ip=ico.attributes.position;
+ for(const [cx,cy,cz,rx,ry] of bl){
+  for(let i=0;i<ip.count;i++){const x=ip.getX(i),y=ip.getY(i),z=ip.getZ(i);P.push(cx+x*rx*.8,cy+y*ry*.8,cz+z*rx*.8);N.push(x,y,z);C.push(CORE.r,CORE.g,CORE.b)}
+  const n=Math.round(230*rx*ry);
+  for(let i=0;i<n;i++){
+   let ux=r()*2-1,uy=r()*2-1,uz=r()*2-1;const ul=Math.hypot(ux,uy,uz)||1;ux/=ul;uy/=ul;uz/=ul;
+   const k=1-r()*r()*.3,px=cx+ux*rx*k,py=cy+uy*ry*k,pz=cz+uz*rx*k;
+   const ax=r()*2-1,ay=r()*2-1,az=r()*2-1;let bx=ay*uz-az*uy,by=az*ux-ax*uz,bz=ax*uy-ay*ux;const bn=Math.hypot(bx,by,bz)||1;bx/=bn;by/=bn;bz/=bn;
+   const ex=by*uz-bz*uy,ey=bz*ux-bx*uz,ez=bx*uy-by*ux;
+   const sz=.24*(.7+r()*.6),A=sz,B=sz*.7,q=[[A,B],[-A,B],[-A,-B],[A,-B]];
+   const col=LC[Math.floor(r()*LC.length)],nx=ux*.8,ny=uy*.8+.25,nz=uz*.8,nl=Math.hypot(nx,ny,nz);
+   for(const j of [0,1,2,0,2,3]){const [a,b]=q[j];P.push(px+ex*a+bx*b,py+ey*a+by*b,pz+ez*a+bz*b);N.push(nx/nl,ny/nl,nz/nl);C.push(col.r,col.g,col.b)}
+  }}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g}
+const FOL=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,side:THREE.DoubleSide});
+const near=dec.filter(t=>Math.hypot(t.x-48,t.z-27)<95),far=dec.filter(t=>Math.hypot(t.x-48,t.z-27)>=95);
+for(let v=0;v<4;v++){const L=near.filter((t,i)=>i%4===v);if(!L.length)continue;
+ const im=inst(crownGeo2(v+1),FOL,L,t=>{Q.setFromAxisAngle(UP,rr(0,6.28));M4.compose(V.set(t.x,0,t.z),Q,SC.setScalar(t.s))});
+ L.forEach((t,i)=>im.setColorAt(i,new THREE.Color(rr(.85,1.12),rr(.9,1.1),rr(.8,1.05))))}
+const blobs=[];far.forEach(t=>{const s=t.s;blobs.push([t.x,4.4*s,t.z,2.2*s],[t.x+rr(-1,1)*s,5.3*s,t.z+rr(-1,1)*s,1.7*s],[t.x+rr(-1.3,1.3)*s,3.9*s,t.z+rr(-1.3,1.3)*s,1.6*s])});
 const LCOL=['#4a6e31','#56793a','#42652c','#5f8540','#4f7335','#3b5e2a'].map(c=>new THREE.Color(c));
 const cr=inst(crownGeo,LEAF,blobs,o=>{Q.setFromEuler(E.set(0,rr(0,6),0));M4.compose(V.set(o[0],o[1],o[2]),Q,SC.setScalar(o[3]))});
 blobs.forEach((o,i)=>cr.setColorAt(i,LCOL[Math.floor(rnd()*LCOL.length)]));
