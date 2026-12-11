@@ -56,6 +56,9 @@ details.more>.in{padding:0 16px 14px}
 </style>
 
 <style id="fiche2">
+.tcard .npb{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:8px;border-radius:12px;border:0;background:var(--lo);color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 22px -12px rgba(92,157,255,.8)}
+.tcard .npb:active{transform:scale(.98)}
+.tcard .npf .vform{margin-top:8px}
 /* fiche logement : zones (pression et action, infos, cases, pied) et « Signaler un problème » */
 .tcard .ptst.zt{margin-top:10px;padding-top:0;border-top:0}
 .tcard .zt .steps{margin-top:0}
@@ -89,6 +92,78 @@ details.more>.in{padding:0 16px 14px}
 .tcard .pba span{flex:1;min-width:0;overflow-wrap:anywhere}
 .tcard .pba small{display:block;font-size:12px;opacity:.85;margin-top:1px}
 .tcard .pba button{flex:none;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#11233b;color:var(--ink);font-weight:600;font-size:14px}
+</style>
+
+<style id="taches">
+/* travaux du jour */
+.tacard .ib{padding:0 14px 14px}
+.tah{margin:12px 2px 4px;font:700 13px Figtree,sans-serif;color:var(--mute)}
+.tai{display:flex;align-items:stretch;gap:6px;margin-top:6px}
+.tam{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);text-align:left;color:var(--ink)}
+.tai.on .tam{border-color:var(--cu)}
+.tam .tbx{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #3a5578;display:grid;place-items:center;font-size:13px;font-weight:800;color:#03241a}
+.tai.ok .tam{border-color:color-mix(in srgb,var(--ok) 55%,transparent);background:linear-gradient(180deg,rgba(62,220,140,.12),rgba(62,220,140,.04))}
+.tai.ok .tbx{background:var(--ok);border-color:var(--ok)}
+.tam .tat{flex:1;min-width:0;line-height:1.25}
+.tam .tat b{font-weight:700;font-size:15px}
+.tam .tat span{font-size:14.5px}
+.tam .tat small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.tam .tap{flex:none;font:700 14.5px Figtree,sans-serif;color:var(--cu);font-variant-numeric:tabular-nums}
+.tai.ok .tap{color:var(--ok)}
+.tadn{flex:none;min-width:64px;padding:0 12px;border-radius:12px;border:1.5px solid var(--ok);background:transparent;color:var(--ok);font-weight:700;font-size:14.5px}
+.tadn.on{border-color:var(--line);color:var(--mute)}
+.tax{flex:none;min-width:44px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:#11233b;color:var(--mute);font-size:19px;font-weight:600}
+.tax.arm{border-color:var(--hi);color:var(--hi);font-size:13.5px}
+.tanew{width:100%;margin-top:12px;min-height:46px}
+.taf{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);display:grid;gap:8px}
+.taf .lab{min-height:0!important;margin:4px 0 0}
+.tachips{display:flex;flex-wrap:wrap;gap:6px}
+.tachips button{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px;color:var(--ink)}
+.tachips button[aria-pressed=true]{border-color:var(--cu);background:color-mix(in srgb,var(--cu) 16%,transparent);color:var(--cu)}
+.tamsg{margin:0;font-size:14px;font-weight:600;color:var(--hi)}
+.tamsg[hidden]{display:none}
+.tafb{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--cu) 55%,transparent);background:color-mix(in srgb,var(--cu) 9%,transparent);font-size:14.5px;line-height:1.3;scroll-margin-top:12px}
+.tafb[hidden]{display:none}
+.tafb span{flex:1;min-width:0}.tafb small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.tafb button{flex:none;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#11233b;color:var(--ink);font-weight:600}
+/* messages */
+.msgb svg{width:20px;height:20px}
+body.msopen{overflow:hidden}
+.msv{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:radial-gradient(120% 40% at 50% -10%,rgba(73,225,240,.08),transparent 60%),#071120;color:var(--ink)}
+.msv[hidden]{display:none}
+.msh{display:flex;align-items:center;gap:8px;padding:max(10px,calc(env(safe-area-inset-top) + 6px)) 12px 10px;border-bottom:1px solid var(--line);background:rgba(7,17,32,.9)}
+.msh b{flex:1;min-width:0;font:700 17px Figtree,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msh b small{display:block;font:500 12px Figtree,sans-serif;color:var(--mute);margin-top:1px}
+.msh button{flex:none;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#11233b;color:var(--ink);font-weight:600;font-size:14.5px}
+.msh .msbk{min-width:42px;padding:0;font-size:24px;line-height:1;color:var(--cu)}
+.msh .msbk[hidden]{display:none}
+.msl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px 16px}
+.msin{max-width:680px;margin:0 auto}
+.mcv{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 12px;margin-top:8px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#0f1f35,#0c182a);text-align:left;color:var(--ink)}
+.mcv .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;background:#11233b;color:var(--cu);border:1px solid var(--line)}
+.mcv .av.eq{color:var(--vio)}
+.mcv .t{flex:1;min-width:0}
+.mcv .t b{display:block;font-size:15.5px}
+.mcv .t small{display:block;color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.mcv i{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hi);color:#fff;font:800 12px/22px Figtree,sans-serif;font-style:normal;text-align:center}
+.mday{text-align:center;font-size:12px;color:var(--mute);margin:16px 0 4px;font-weight:600}
+.mb{width:fit-content;max-width:82%;margin-top:6px;padding:8px 12px;border-radius:16px 16px 16px 6px;background:#11233b;border:1px solid var(--line);font-size:15.5px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+.mb.me{margin-left:auto;border-radius:16px 16px 6px 16px;background:color-mix(in srgb,var(--cu) 16%,#0c182a);border-color:color-mix(in srgb,var(--cu) 40%,transparent)}
+.mb small{display:block;margin-top:3px;font-size:11.5px;color:var(--mute)}
+.mb.me small{text-align:right}
+.mb .mw{display:block;font-size:12.5px;font-weight:700;color:var(--vio);margin-bottom:1px}
+.msf{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(7,17,32,.92)}
+.msf[hidden]{display:none}
+#msvi{flex:1;min-width:0;min-height:46px;height:46px;max-height:120px;resize:none;padding:11px 12px;font-size:16px;line-height:1.3}
+.msf button{flex:none;min-height:46px}
+@media (min-width:720px){.msf{padding-left:calc(50% - 340px);padding-right:calc(50% - 340px)}}
+</style>
+<style id="ninf">
+/* Info chantier : dans la bulle du chantier, en petit */
+#npjcard .ninf{max-width:none;margin:12px 0 0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+#npjcard .ninf>summary{min-height:40px;padding:10px 2px 2px;font-size:14.5px;font-weight:600;color:var(--mute)}
+#npjcard .ninf[open]>summary{color:var(--ink)}
+#npjcard .ninf .ib{padding:4px 2px 2px;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -150,7 +225,7 @@ nav{display:flex;gap:4px}
   <div class="top">
    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgP" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5b3df5"/><stop offset=".35" stop-color="#d062e8"/><stop offset=".68" stop-color="#ffc94a"/><stop offset="1" stop-color="#3edc8c"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="13" fill="#0c1726" stroke="#22324a" stroke-width="1.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="#1d2b40" stroke-width="4.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="url(#lgP)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="61.3 81.7" transform="rotate(-90 24 24)"/><path d="M18.6 24.4l3.7 3.7 7.3-7.8" fill="none" stroke="#e8f1fb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
    <div class="ttl"><h1>Check<span>point</span></h1><p class="tag">Suivi de chantiers en équipe</p></div>
-   <button class="bell" id="nbell" type="button" aria-label="Notifications" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="nbellc" hidden></b></button><div class="hctl" id="hctl"><button class="pill" id="refBtn" aria-expanded="false"><span id="refLab">R-410A</span><i class="car"></i></button><button class="pill ghost" id="unitBtn" aria-expanded="false" aria-label="Unités"><span id="unitLab">°F · psig</span><i class="car"></i></button></div>
+   <button class="bell msgb" id="nmsgb" type="button" aria-label="Messages" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg><b id="nmsgc" hidden></b></button><button class="bell" id="nbell" type="button" aria-label="Notifications" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="nbellc" hidden></b></button><div class="hctl" id="hctl"><button class="pill" id="refBtn" aria-expanded="false"><span id="refLab">R-410A</span><i class="car"></i></button><button class="pill ghost" id="unitBtn" aria-expanded="false" aria-label="Unités"><span id="unitLab">°F · psig</span><i class="car"></i></button></div>
   </div>
   <div class="bellp" id="nbellp" hidden role="dialog" aria-label="Notifications"><div class="bellh">Notifications</div><div id="nbelll"></div></div>
   <div class="sheet" id="refSheet" hidden><div class="chips" id="chips" role="radiogroup" aria-label="Réfrigérant"></div></div>
@@ -160,6 +235,7 @@ nav{display:flex;gap:4px}
   </div>
  </div>
 </header>
+<div class="msv" id="msv" hidden role="dialog" aria-modal="true" aria-labelledby="msvt"><div class="msh"><button type="button" class="msbk" id="msvbk" aria-label="Retour aux conversations" hidden>‹</button><b id="msvt">Messages</b><button type="button" id="msvx">Fermer</button></div><div class="msl" id="msvl"></div><form class="msf" id="msvf" hidden autocomplete="off"><textarea class="nin" id="msvi" rows="1" maxlength="600" placeholder="Écris un message…" aria-label="Message"></textarea><button type="submit" class="btn pri" id="msvs">Envoyer</button></form></div>
 <nav role="tablist" class="wrap">
    <button class="tab" role="tab" data-g="nts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Chantier</button>
    <button class="tab" role="tab" data-g="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18"/></svg>Outils</button>
@@ -619,6 +695,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   <div class="card" style="max-width:720px" id="npjcard">
    <div class="ntop"><button type="button" class="pjt" id="npjt" aria-label="Changer de chantier"><span id="npjtn"></span><small>Changer</small></button><select class="nin" id="npj" aria-label="Chantier" hidden></select><button class="btn gear" type="button" id="n3d" aria-label="Voir le bâtiment en 3D" title="Voir le bâtiment en 3D" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn gear" type="button" id="npjadd" aria-label="Nouveau projet" title="Nouveau projet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn gear" type="button" id="nset" aria-expanded="false" aria-label="Réglages du chantier"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
    <div class="prog" id="nprog"></div>
+   <details class="infoc ninf" id="ninfo" hidden><summary>Info chantier <small id="ninfos"></small></summary><div class="ib"><div id="ninfob"></div><div class="nbtns" id="ninfobt"><button class="btn" type="button" id="ninfoed">Modifier</button></div><div id="ninfof" hidden><textarea class="nin" id="ninfot" rows="14" placeholder="## Titre&#10;- une ligne par info"></textarea><p class="tnote" style="margin:4px 0 0">« ## » au début d'une ligne fait un titre, « - » fait une puce.</p><div class="nbtns"><button class="btn pri" type="button" id="ninfook">Enregistrer</button><button class="btn" type="button" id="ninfono">Annuler</button></div></div></div></details>
    <div id="nsetp" class="setp" hidden>
     <div id="nadmw" style="margin-bottom:12px"><label class="lab" for="nadm" style="min-height:0">Admins du chantier</label><div class="skadd" style="margin:4px 0 0;flex-wrap:wrap"><input class="nin" id="nadm" list="nadml" maxlength="30" autocomplete="off" placeholder="Admin responsable"><input class="nin" id="nadm2" list="nadml" maxlength="30" autocomplete="off" placeholder="2e admin (optionnel)"><button type="button" class="btn" id="nadmok">Enregistrer</button></div><datalist id="nadml"></datalist><small class="opth" id="nadmh"></small></div>
     <div id="nsetro" hidden><p class="tnote" style="margin:0;font-size:14px"><span id="nsetrol">Admin du chantier</span> : <b id="nsetroa"></b></p><p class="opth" style="margin:4px 0 0;font-size:13px">Seuls les admins peuvent modifier le projet.</p></div><div class="optc" id="nopt"></div>
@@ -628,7 +705,8 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div id="npjf" hidden style="margin-top:10px"><input class="nin" id="npjname" placeholder="Nom du chantier (ex. Condos Rive-Sud)"><div class="nbtns"><button class="btn pri" type="button" id="npjok">Créer</button><button class="btn" type="button" id="npjno">Annuler</button></div></div>
    <div id="npjc" hidden style="margin-top:10px"><p class="nconf" style="margin:0" id="npjct"></p><div class="nbtns"><button class="btn dan" type="button" id="npjyes">Oui, supprimer le projet</button><button class="btn" type="button" id="npjnot">Non</button></div></div>
   </div>
-  <details class="card infoc" id="ninfo" hidden><summary>Info chantier <small id="ninfos"></small></summary><div class="ib"><div id="ninfob"></div><div class="nbtns" id="ninfobt"><button class="btn" type="button" id="ninfoed">Modifier</button></div><div id="ninfof" hidden><textarea class="nin" id="ninfot" rows="14" placeholder="## Titre&#10;- une ligne par info"></textarea><p class="tnote" style="margin:4px 0 0">« ## » au début d'une ligne fait un titre, « - » fait une puce.</p><div class="nbtns"><button class="btn pri" type="button" id="ninfook">Enregistrer</button><button class="btn" type="button" id="ninfono">Annuler</button></div></div></div></details>
+  <details class="card infoc tacard" id="nta" hidden><summary>Travaux du jour <small id="ntas"></small></summary><div class="ib" id="ntab"></div></details>
+  
   <details class="card infoc" id="nsk" hidden><summary>Stock à prévoir / manquant <small id="nsks"></small></summary><div class="ib"><div class="skadd"><input class="nin" id="nski" maxlength="200" autocomplete="off" placeholder="Ce qui manque : tuyau 3/8, roulette de tape…"><button type="button" class="btn pri" id="nska">Ajouter</button></div><div id="nskl"></div><p class="tnote" id="nskh" hidden style="margin:6px 0 0">Un admin enlève les articles de la liste quand ils sont achetés.</p></div></details>
   <details class="card infoc" id="njr" hidden><summary>Journal du chantier <small id="njrs"></small></summary><div class="ib"><div class="jnav"><button type="button" class="btn" id="njrp" aria-label="Jour précédent avec des changements">‹</button><input type="date" class="nin" id="njrd"><button type="button" class="btn" id="njrn" aria-label="Jour suivant avec des changements">›</button></div><div class="jadd" id="njradd"><div class="jmode" role="group" aria-label="Type d'ajout"><button type="button" data-jm="tx" aria-pressed="true">Note du jour</button></div><div class="jrow"><input class="nin" id="njri" maxlength="200" autocomplete="off" placeholder="Ex. débarqué la livraison, rangé le stock…"><button type="button" class="btn pri" id="njra">Ajouter</button></div><div id="njrmine"></div></div><div id="njrb"></div><div class="nbtns"><button type="button" class="btn pri" id="njrcp" hidden>Copier le résumé du jour</button></div><p class="nwarn" id="njrmsg" role="status"></p><textarea class="nin" id="njrta" rows="8" hidden readonly></textarea></div></details>
   <div style="max-width:720px" id="nwork">
@@ -648,6 +726,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    </div>
 
    <div class="nwarn" id="nbak" hidden style="margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hi) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--hi) 35%,transparent);color:var(--ink);font-weight:600"></div>
+   <div class="tafb" id="ntafb" hidden></div>
    <div class="fchips" id="nfilt"></div>
    <input class="nin" id="nsearch" placeholder="Chercher un logement ou un mot…" style="margin-top:10px">
    <div id="nlist"></div>
@@ -1747,16 +1826,21 @@ try{const P=new URLSearchParams(location.search),qc=P.get('code'),qe=P.get('equi
  else if(qc&&SERVEUR)JOIN={url:SERVEUR,code:normCode(qc)};
  const qi=P.get('inv');if(qi)INV=qi.slice(0,20);
  if(qc||qe||qi)history.replaceState(null,'',location.pathname)}catch(e){}
-let NT=[],PJ=[],DEL=[],JR=[],SK=[];
+let NT=[],PJ=[],DEL=[],JR=[],SK=[],TA=[],MS=[];
 // stock manquant : une fiche par article (k:'sk'), gardée jusqu'à ce qu'un admin la marque achetée
 const cleanSk=x=>{const o={id:String(x.id),k:'sk',t:+x.t||0,u:+x.u||0,pj:String(x.pj||''),p:String(x.p||''),s:String(x.s||'').slice(0,120),day:String(x.day||''),who:(Array.isArray(x.who)?x.who:[]).map(w=>String(w).slice(0,30)).slice(0,20)};if(x.done&&x.done.t)o.done={by:String(x.done.by||'').slice(0,30),t:+x.done.t||0};if(x.x)o.x=1;return o};
 // notes du jour et stock manquant : une fiche par personne par jour (synchronisée avec les logements, mais jamais affichée comme un logement)
 const cleanJr=x=>{const L=a=>(Array.isArray(a)?a:[]).filter(e=>Array.isArray(e)&&e[1]).slice(-60).map(e=>[+e[0]||0,String(e[1]).slice(0,200)]);return{id:String(x.id),k:'jr',t:+x.t||0,u:+x.u||0,pj:String(x.pj||''),p:String(x.p||''),day:String(x.day||''),who:String(x.who||'').slice(0,30),tx:L(x.tx),sk:L(x.sk)}};
-function loadData(){const all=LG('frigoNotes',TEAM).filter(x=>x&&x.id);NT=all.filter(x=>x.k!=='jr'&&x.k!=='sk').map(x=>cleanNote(x));JR=all.filter(x=>x.k==='jr').map(cleanJr);SK=all.filter(x=>x.k==='sk').map(cleanSk);PJ=LG('frigoProjects',TEAM).filter(x=>x&&x.id);DEL=LG('frigoDel',TEAM).filter(x=>x&&x.id)}
+// travail assigné (k:'ta') : à qui, quoi (une case du chantier ou un texte), où (logements ou étages entiers), pour quel jour
+const cleanTa=x=>({id:String(x.id),k:'ta',t:+x.t||0,u:+x.u||0,pj:String(x.pj||''),p:String(x.p||''),day:String(x.day||'').slice(0,10),to:String(x.to||'').slice(0,30),by:String(x.by||'').slice(0,30),ck:String(x.ck||'').slice(0,8),tx:String(x.tx||'').slice(0,200),nt:String(x.nt||'').slice(0,200),lg:(Array.isArray(x.lg)?x.lg:[]).map(v=>String(v).slice(0,12)).slice(0,300),et:(Array.isArray(x.et)?x.et:[]).map(v=>String(v).slice(0,20)).slice(0,20),...(x.done&&x.done.t?{done:{t:+x.done.t,by:String(x.done.by||'').slice(0,30)}}:{})});
+// message (k:'ms') : à toute l'équipe (to:'*') ou à une personne
+const cleanMs=x=>({id:String(x.id),k:'ms',t:+x.t||0,u:+x.u||0,pj:'ms:',from:String(x.from||'').slice(0,30),to:String(x.to||'*').slice(0,30)||'*',tx:String(x.tx||'').slice(0,600)});
+const KN=x=>x.k==='jr'||x.k==='sk'||x.k==='ta'||x.k==='ms';
+function loadData(){const all=LG('frigoNotes',TEAM).filter(x=>x&&x.id);NT=all.filter(x=>!KN(x)).map(x=>cleanNote(x));try{TA=all.filter(x=>x.k==='ta').map(cleanTa);MS=all.filter(x=>x.k==='ms').map(cleanMs)}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}JR=all.filter(x=>x.k==='jr').map(cleanJr);SK=all.filter(x=>x.k==='sk').map(cleanSk);PJ=LG('frigoProjects',TEAM).filter(x=>x&&x.id);DEL=LG('frigoDel',TEAM).filter(x=>x&&x.id)}
 loadData();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const now=()=>Date.now();
-const ntLocal=()=>{try{const k=KS(TEAM);localStorage.setItem('frigoNotes'+k,JSON.stringify(NT.concat(JR,SK)));localStorage.setItem('frigoProjects'+k,JSON.stringify(PJ));localStorage.setItem('frigoDel'+k,JSON.stringify(DEL));return true}catch(e){$('#nmsg').textContent='Impossible d\'enregistrer sur ce navigateur.';return false}};
+const ntLocal=()=>{try{const k=KS(TEAM);localStorage.setItem('frigoNotes'+k,JSON.stringify(NT.concat(JR,SK,TA,MS)));localStorage.setItem('frigoProjects'+k,JSON.stringify(PJ));localStorage.setItem('frigoDel'+k,JSON.stringify(DEL));return true}catch(e){$('#nmsg').textContent='Impossible d\'enregistrer sur ce navigateur.';return false}};
 const ntSave=()=>{const ok=ntLocal();if(TEAM)try{localStorage.setItem('frigoDirty'+KS(TEAM),String(now()))}catch(e){}if(TEAM)teamSync();else cloudPush();return ok};
 const TRK=()=>'frigoTrash'+KS(TEAM);
 function trashGet(){try{const a=JSON.parse(localStorage.getItem(TRK())||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
@@ -1769,7 +1853,7 @@ function mergeIn(r){if(!r||typeof r!=='object')return false;let ch=false;
  const canon=o=>o&&typeof o==='object'?(Array.isArray(o)?'['+o.map(canon).join(',')+']':'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}'):JSON.stringify(o);
  const mergeList=(loc,rem,clean)=>{(Array.isArray(rem)?rem:[]).forEach(x=>{if(!x||!x.id)return;const c=clean(x),l=loc.find(y=>y.id===c.id);if(!l){if(!dead(c.id,c.u)){loc.push(c);ch=true}}else if((c.u||0)>(l.u||0)||((c.u||0)===(l.u||0)&&canon(c)!==canon(l))){Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,c);ch=true}});
   for(let i=loc.length-1;i>=0;i--)if(dead(loc[i].id,loc[i].u)){if(loc===NT)trashAdd(loc[i]);loc.splice(i,1);ch=true}};
- const rn=Array.isArray(r.notes)?r.notes:[];mergeList(NT,rn.filter(x=>x&&x.k!=='jr'&&x.k!=='sk'),x=>cleanNote(x));mergeList(JR,rn.filter(x=>x&&x.k==='jr'),cleanJr);mergeList(SK,rn.filter(x=>x&&x.k==='sk'),cleanSk);if(skMigrate())ch=true;
+ const rn=Array.isArray(r.notes)?r.notes:[];mergeList(NT,rn.filter(x=>x&&!KN(x)),x=>cleanNote(x));try{mergeList(TA,rn.filter(x=>x&&x.k==='ta'),cleanTa);mergeList(MS,rn.filter(x=>x&&x.k==='ms'),cleanMs)}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}mergeList(JR,rn.filter(x=>x&&x.k==='jr'),cleanJr);mergeList(SK,rn.filter(x=>x&&x.k==='sk'),cleanSk);if(skMigrate())ch=true;
  mergeList(PJ,r.projects,x=>({id:String(x.id),name:String(x.name||''),u:+x.u||0,...(x.info?{info:String(x.info).slice(0,20000)}:{}),...(Array.isArray(x.ck)?{ck:x.ck.map(String).filter(k=>/^\w{1,6}$/.test(k)).slice(0,20)}:{}),...(x.adm?{adm:String(x.adm).slice(0,80)}:{}),...(Array.isArray(x.cx)?{cx:x.cx.filter(c=>Array.isArray(c)&&CXRE.test(String(c[0]))&&String(c[1]||'').trim()).slice(0,20).map(c=>[String(c[0]),String(c[1]).trim().slice(0,40)])}:{})}));
  return ch}
 const inArtifact=()=>!!(window.claude&&typeof claude.use==='function');
@@ -1793,7 +1877,7 @@ function teamSync(){if(!TEAM)return Promise.resolve(false);if(teamP){teamAgain=t
  const t=TEAM;
  teamP=(async()=>{let ok=false;
   let t0=now();
-  try{do{teamAgain=false;t0=now();const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,jeton:t.jeton||'',dev:DEV,nom:nomJ(),data:{notes:NT.concat(JR,SK),projects:PJ,del:DEL},session:ACC&&ACC.session||''})});const j=await r.json();if(j&&j.ok&&'role' in j)accRole(j.role,j.sess);
+  try{do{teamAgain=false;t0=now();const r=await fetch(t.url,{method:'POST',body:JSON.stringify({code:t.code,jeton:t.jeton||'',dev:DEV,nom:nomJ(),data:{notes:NT.concat(JR,SK,TA,MS),projects:PJ,del:DEL},session:ACC&&ACC.session||''})});const j=await r.json();if(j&&j.ok&&'role' in j)accRole(j.role,j.sess);
    if(TEAM!==t){ok=false;break}
    if(j&&!j.ok&&j.error==='attente'){ok=false;if(!t.attente){t.attente=true;saveTeam()}syncMsg('En attente de l\'admin',false,true);clearTimeout(attT);attT=setTimeout(()=>{if(TEAM===t&&t.attente)teamSync()},15000);try{ntRender();bellUI()}catch(e){}break}
    if(j&&!j.ok&&j.error==='refuse'){ok=false;teamRefuse(t);break}
@@ -1833,16 +1917,17 @@ async function lectAsk(){if(!TEAM)return;if(!nomJ()){$('#teamd').open=true;$('#t
  b.disabled=false;b.textContent='Envoyer une demande pour modifier';lectUI();bellUI()}
 $('#nlectgo').addEventListener('click',lectAsk);
 // en lecture : on peut ouvrir, filtrer, chercher, voir les plans et les photos ; tout le reste est bloqué
-const LECT_OK='#n3d,#v3d,#v3dx,#teamd,#nlect,#nbell,#nbellp,.trh,[data-f],#nsearch,[data-plan],#plv,#phv,[data-pv],summary,#npjt,#npick,.pkc,#nset,#njrp,#njrn,#njrd,#njrcp,#tload';
+const LECT_OK='[data-taf],[data-tafx],#n3d,#v3d,#v3dx,#teamd,#nlect,#nbell,#nbellp,.trh,[data-f],#nsearch,[data-plan],#plv,#phv,[data-pv],summary,#npjt,#npick,.pkc,#nset,#njrp,#njrn,#njrd,#njrcp,#tload';
 const lectBlock=e=>{if(!isLect())return;const t=e.target;if(!t.closest||!t.closest('#p-nt'))return;const c=t.closest('button,input,textarea,select,label,[contenteditable]');if(!c||c.closest(LECT_OK))return;
  e.preventDefault();e.stopPropagation();if(e.type==='focusin'&&c.blur)c.blur();flash(TEAM.demande?'Mode lecture : ta demande attend l\'accord de l\'admin.':'Mode lecture : demande l\'autorisation pour cocher ou modifier.',2400)};
 document.addEventListener('click',lectBlock,true);document.addEventListener('focusin',lectBlock,true);
 function attUI(){try{lectUI()}catch(e){}const on=!!(TEAM&&TEAM.attente);document.body.classList.toggle('attente',on);$('#natt').hidden=!on;if(on)$('#natts').textContent='Demande faite au nom de '+(nomJ()||'?')+'.'}
 function bellUI(){const b=$('#nbell');if(!b)return;b.hidden=!TEAM;if(!TEAM){$('#nbellp').hidden=true;return}
  const items=[];if(TEAM.lecture)items.push(TEAM.demande?`<div class="bni"><p>Ta demande pour modifier attend l'accord de l'admin.<small>Tu peux déjà voir les chantiers.</small></p></div>`:`<div class="bni"><p>Tu es en mode lecture : tu vois les chantiers, mais tu ne peux pas cocher.</p><div class="row"><button type="button" class="btn" data-lask="1">Envoyer une demande pour modifier</button></div></div>`);if(TEAM.attente)items.push(`<div class="bni"><p>Ta demande pour rejoindre l'équipe attend l'accord de l'admin.<small>La page s'ouvrira toute seule quand il aura accepté.</small></p></div>`);
+ try{if(taOn()){const sv=taSeen(),tn=Date.now();TA.filter(T=>isMe(T.to)&&taShow(T)&&!taDone(T)&&(!sv[T.id]||tn-sv[T.id]<6e5)).forEach(T=>items.push(`<div class="bni"><p><b>Travail${T.by?' de '+esc(T.by):''}</b> : ${esc(taLab(T))}${taOu(T)?' · '+esc(taOu(T)):''}<small>${esc(pjName(T.p))} · ${taJour(T.day)}${T.nt?' · '+esc(T.nt):''}</small></p><div class="row"><button type="button" class="btn pri" data-tago="${T.id}">Voir</button></div></div>`))}}catch(e){}
  ACCES.forEach(a=>items.push(`<div class="bni"><p><b>${esc(a.nom)}</b> demande l'autorisation de modifier.<small>${a.t?quandN(a.t):''}</small></p><div class="row"><button type="button" class="btn pri" data-acc="${esc(a.dev)}" data-oui="1">Accepter</button><button type="button" class="btn" data-acc="${esc(a.dev)}" data-oui="0">Refuser</button></div></div>`));
  $('#nbelll').innerHTML=items.length?items.join(''):'<p class="bnone">Aucune notification.</p>';
- const c=ACCES.length;$('#nbellc').hidden=!c;$('#nbellc').textContent=c>9?'9+':String(c);b.setAttribute('aria-label',c?`Notifications : ${c} demande${c>1?'s':''} d'accès`:'Notifications')}
+ const c=ACCES.length+(()=>{try{return taOn()?taNew().length:0}catch(e){return 0}})();$('#nbellc').hidden=!c;$('#nbellc').textContent=c>9?'9+':String(c);b.setAttribute('aria-label',c?`Notifications : ${c}`:'Notifications')}
 const quandN=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'à l\'instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:new Date(t).toLocaleDateString('fr-CA',{day:'numeric',month:'short'})};
 $('#nbell').addEventListener('click',e=>{e.stopPropagation();const p=$('#nbellp'),o=p.hidden;p.hidden=!o;$('#nbell').setAttribute('aria-expanded',String(o))});
 document.addEventListener('click',e=>{const p=$('#nbellp');if(p&&!p.hidden&&!e.target.closest('#nbellp')&&!e.target.closest('#nbell')){p.hidden=true;$('#nbell').setAttribute('aria-expanded','false')}});
@@ -1907,7 +1992,7 @@ let cloudRef=null,cloudBusy=false,cloudAgain=false;
 function syncMsg(t,ok,info){const el=$('#nsync');if(el){el.textContent=t;el.style.color=ok?'var(--ok)':'var(--mute)'}const d=$('#teamd');if(d&&!info)d.classList.toggle('err',!!TEAM&&!ok);if(typeof teamUI==='function'&&TEAM)teamHead()}
 async function cloudPush(){if(!cloudRef)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
  try{do{cloudAgain=false;if(TEAM)break;try{const sn=await cloudRef.get();if(!TEAM&&sn.exists&&mergeIn(sn.data())){ntLocal();ntRender()}}catch(e){}if(TEAM)break;
-  await cloudRef.set({v:5,notes:NT.concat(JR,SK),projects:PJ,del:DEL});syncMsg('gardé dans ton compte Claude',true)}while(cloudAgain)}
+  await cloudRef.set({v:5,notes:NT.concat(JR,SK,TA,MS),projects:PJ,del:DEL});syncMsg('gardé dans ton compte Claude',true)}while(cloudAgain)}
  catch(e){syncMsg(e&&e.code==='quota_exceeded'?'Mémoire en ligne pleine : supprime de vieux logements.':'Pas de connexion : enregistré sur ce téléphone, synchronisation plus tard.',false);cloudAgain=false}
  cloudBusy=false}
 async function cloudInit(){if(TEAM)return;
@@ -1954,7 +2039,7 @@ const delNotes=f=>{NT.filter(f).forEach(n=>{trashAdd(n);markDel(n.id)});NT=NT.fi
 $('#npjnot').addEventListener('click',()=>{$('#npjc').hidden=true});
 $('#npjyes').addEventListener('click',()=>{if(!canAdm())return;const id=st.pj;
  if(id==='_none'){delNotes(n=>!pjName(n.pj));ntSave();st.pj='';pjFix();save();$('#nsetp').hidden=true;$('#npjc').hidden=true;ntRender();flash('Logements supprimés (dans la corbeille).',2500);return}
- if(!id)return;delNotes(n=>n.pj===id);[JR,SK].forEach(L=>L.filter(r=>r.p===id).forEach(r=>markDel(r.id)));JR=JR.filter(r=>r.p!==id);SK=SK.filter(r=>r.p!==id);PJ=PJ.filter(p=>p.id!==id);markDel(id);ntSave();st.pj='';pjFix();save();$('#nsetp').hidden=true;$('#npjc').hidden=true;ntRender();flash('Projet supprimé avec tout son contenu.',2500)});
+ if(!id)return;delNotes(n=>n.pj===id);[JR,SK,TA].forEach(L=>L.filter(r=>r.p===id).forEach(r=>markDel(r.id)));JR=JR.filter(r=>r.p!==id);SK=SK.filter(r=>r.p!==id);TA=TA.filter(r=>r.p!==id);PJ=PJ.filter(p=>p.id!==id);markDel(id);ntSave();st.pj='';pjFix();save();$('#nsetp').hidden=true;$('#npjc').hidden=true;ntRender();flash('Projet supprimé avec tout son contenu.',2500)});
 let planUndo=null;
 const isHector=()=>!!realPj()&&/hector/i.test(pjName(realPj()));
 function planCount(){const pj=realPj(),p=PJ.find(x=>x.id===pj);let a=0,c=0;planRows().forEach(r=>{const ex=NT.find(n=>n.pj===pj&&normLog(n.log)===normLog(r.log));if(!ex)a++;else if(!ex.eq||!ex.loc||(r.ty&&!ex.ty))c++});return{a,c,i:!(p&&p.info)}}
@@ -2219,7 +2304,7 @@ $('#nf').addEventListener('submit',e=>{e.preventDefault();const log=$('#n_log').
 // condenseur sur le toit ou au sous-sol : le bouton « Mettre sous pression » est quand même offert dès que la tête OU les lignes sont posées
 const prLoin=n=>n.loc==='toit'||n.loc==='ssol';
 const installed=n=>!!n.ins&&reqS(n).every(([k])=>n.ins[k]);
-const prOk=n=>installed(n)||(!!n.ins&&prLoin(n)&&!!(n.ins.tete||n.ins.lig));
+const prOk=n=>installed(n)||(!!n.ins&&(!ckOn(n,'lig')||!!n.ins.lig));
 // problème à régler : fuite trouvée ou ligne kinkée (affichés en rouge ensemble)
 const isLeak=n=>!!(n.chk&&n.chk.r==='bad')||!!n.kk||!!(n.pb&&n.pb.k==='fuite');
 const fkey=n=>isLeak(n)?'L':String(stage(n));
@@ -2285,16 +2370,17 @@ function card(n){
  h+='<div class="ptst zt">';
  const mmDone=n.mm?`<div class="step s2"><i style="background:var(--st4)">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}${byT(n,'mm')}${!c?' <span class="sub" style="display:inline">· sans vérification de pression enregistrée</span>':''}<span class="slk"><button type="button" data-rm="${n.id}" data-rk="mm">Enlever</button></span></div></div>`:'';
  if(!pr&&n.mm){h+=`<div class="steps">${mmDone}</div>`}
- else if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">${prLoin(n)?`Test de pression : dès que la tête ou le piping est posé (condenseur ${n.loc==='toit'?'sur le toit':'au sous-sol'}).`:`Test de pression : quand ${RS.length>1?`les ${RS.length} étapes sont faites`:'c\'est fait'}.`}</div>`}
+ else if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:`<div style="color:var(--mute);font-size:14.5px">${prOk(n)?'<span style=\'color:var(--st1);font-weight:700\'>● Tu peux mettre sous pression (piping coché)</span>':'Test de pression : possible dès que le piping est coché.'}</div>`}
  else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}${+pr.t?' à '+new Date(+pr.t).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}).replace(':',' h '):''}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}${byT(n,'pr')}<span class="slk"><button type="button" data-pe="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="pr">Enlever</button></span></div></div>`;
   h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${byT(n,'chk')}<span class="slk"><button type="button" data-nc="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="chk">Enlever</button></span>${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
    :`<div class="step s2"><i>V</i><div><div class="wait">À vérifier quand tu veux</div>${chronoHTML(pr)}</div></div>`+mmDone;
   if(c&&c.r!=='bad')h+=n.mm?`<div class="step s2"><i style="background:var(--st4)">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}${byT(n,'mm')}<span class="slk"><button type="button" data-rm="${n.id}" data-rk="mm">Enlever</button></span></div></div>`:mmReady(n)?`<div class="step s2"><i style="background:var(--st4)">M</i><div class="wait">Prêt pour la mise en marche</div></div>`:`<div class="step s2"><i style="background:var(--line)">M</i><div><div class="wait" style="color:var(--st3)">Avant la mise en marche : ${mmMiss(n).join(' et ')}</div><div class="sub">Coche ${mmMiss(n).length>1?'les cases':'la case'} plus haut quand c'est fait.</div></div></div>`;
   h+='</div>'}
- if(act==='pr')h+=`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${pr&&pr.date&&!ntAct.redo?esc(pr.date):t}"></div><div><label class="lab" for="a_time">Heure</label><input class="nin" id="a_time" type="time" value="${(d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)(new Date(pr&&+pr.t&&!ntAct.redo?+pr.t:Date.now()))}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400" value="${pr?esc(pr.p):''}"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C" value="${pr?esc(pr.ta):''}"></div><div class="full rbtns"><button class="btn" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">${pr&&!ntAct.redo?'Enregistrer les changements':'Enregistrer la mise sous pression'}</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
+ const prF=act==='pr'?`<div class="vform"><div><label class="lab" for="a_date">Date</label><input class="nin" id="a_date" type="date" value="${pr&&pr.date&&!ntAct.redo?esc(pr.date):t}"></div><div><label class="lab" for="a_time">Heure</label><input class="nin" id="a_time" type="time" value="${(d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)(new Date(pr&&+pr.t&&!ntAct.redo?+pr.t:Date.now()))}"></div><div><label class="lab" for="a_p">Pression d'azote (psig)</label><input class="nin" id="a_p" inputmode="decimal" placeholder="ex. 400" value="${pr?esc(pr.p):''}"></div><div class="full"><label class="lab" for="a_ta">Température ambiante (optionnel)</label><input class="nin" id="a_ta" placeholder="ex. 18 °C" value="${pr?esc(pr.ta):''}"></div><div class="full rbtns"><button class="btn" type="button" data-prs="1" style="background:var(--lo);border-color:var(--lo);color:#fff">${pr&&!ntAct.redo?'Enregistrer les changements':'Enregistrer la mise sous pression'}</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`:'',prTop=!!prF&&(!!pr||!!(ntAct&&ntAct.redo));
+ if(prTop)h+=prF;
  else if(act==='chk')h+=`<div class="vform"><div><label class="lab" for="c_date">Date de vérification</label><input class="nin" id="c_date" type="date" value="${c&&c.date?esc(c.date):t}"></div><div><label class="lab" for="c_p">Pression lue (psig)</label><input class="nin" id="c_p" inputmode="decimal" value="${c?esc(c.p):''}" placeholder="—"></div><div class="full vdiff" id="c_diff"></div><div><label class="lab" for="c_v">Vide final (optionnel)</label><input class="nin" id="c_v" inputmode="decimal" value="${c?esc(c.v):''}" placeholder="microns"></div><div><label class="lab" for="c_n">Note (optionnel)</label><input class="nin" id="c_n" value="${c?esc(c.n):''}"></div><div class="full rbtns"><button class="btn okb" type="button" data-cr="ok">Tient la pression</button><button class="btn badb" type="button" data-cr="bad">Baisse / fuite</button><button class="btn" type="button" data-cx="1">Annuler</button></div></div>`;
  else if(ntRm&&ntRm.id===n.id)h+=`<div class="tact"><span class="nconf">${(a=>'Enlever '+(a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0])+' ?')(ntRm.kind==='pr'?['la mise sous pression',...(c?['la vérification']:[])]:ntRm.kind==='chk'?['la vérification']:['la mise en marche'])}</span><button data-rmy="${n.id}">Oui, enlever</button><button data-rmn="1">Non</button></div>`;
- else{const A=`${sg===0&&prOk(n)?`<button data-np="${n.id}">Mettre sous pression</button>`:''}${sg===1?`<button class="pri" data-np="${n.id}" style="background:var(--lo);border-color:var(--lo)">Mettre sous pression</button>`:sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`${mmReady(n)?`<button class="pri" data-mm="${n.id}" style="background:var(--st4);border-color:var(--st4)">Mise en marche faite</button>`:''}<button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button class="pri" data-rp="${n.id}" style="background:var(--hi);border-color:var(--hi);color:#fff">Fuite réparée : remettre sous pression</button>`:sg===4?`${!pr&&prOk(n)?`<button data-np="${n.id}">Mettre sous pression</button>`:pr&&!c?`<button data-nc="${n.id}">Vérifier la pression</button>`:''}<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}${sg<=2&&!n.mm&&mmReady(n)?`<button data-mm="${n.id}" style="border-color:var(--st4);color:var(--st4)">Mise en marche faite</button>`:''}`;if(A)h+=`<div class="tact tmain">${A}</div>`}
+ else{const A=`${sg===1?'':sg===2?`<button class="pri" data-nc="${n.id}">Vérifier la pression</button>`:sg===3&&c.r!=='bad'?`${mmReady(n)?`<button class="pri" data-mm="${n.id}" style="background:var(--st4);border-color:var(--st4)">Mise en marche faite</button>`:''}<button data-nc="${n.id}">Refaire la vérification</button>`:sg===3?`<button class="pri" data-rp="${n.id}" style="background:var(--hi);border-color:var(--hi);color:#fff">Fuite réparée : remettre sous pression</button>`:sg===4?`${pr&&!c?`<button data-nc="${n.id}">Vérifier la pression</button>`:''}<button data-mmx="${n.id}">Annuler la mise en marche</button>`:''}${sg<=2&&!n.mm&&mmReady(n)?`<button data-mm="${n.id}" style="border-color:var(--st4);color:var(--st4)">Mise en marche faite</button>`:''}`;if(A)h+=`<div class="tact tmain">${A}</div>`}
  h+='</div>';
  // zone 2 : infos du logement, plan et photo
  h+='<div class="zi">';
@@ -2308,13 +2394,140 @@ function card(n){
  h+='<div class="zc">';
  const HD=Array.isArray(n.hd)&&n.hd.length?n.hd:null,LH=HD?[]:hdOf(n);
  h+=`<div class="ck4">${ckList(n).filter(([k])=>!((HD||LH.length)&&k==='tete')).map(([k,l])=>`<button type="button" class="ck${n.ins[k]?' on':''}${ntPop===n.id+'|'+k?' pop':''}" data-tg="${n.id}" data-k="${k}"><span class="bx">${n.ins[k]?'✓':''}</span><span>${esc(ckShort(k,l))}${n.ins[k]?`<small>${fdo(n.ins[k])}${byT(n,k)}</small>`:''}</span></button>`).join('')}</div>`;
- h+=`${(n.rep||[]).length?`<p class="rephist">${n.rep.map(r=>`<span>${r.k==='kink'?'Kink réparé':'Fuite réparée'} le ${esc(fdo(r.d))} par <b>${esc(r.by)}</b></span>`).join('')}</p>`:''}${pbZone(n)}`;
+ h+=`${(n.rep||[]).length?`<p class="rephist">${n.rep.map(r=>`<span>${r.k==='kink'?'Kink réparé':'Fuite réparée'} le ${esc(fdo(r.d))} par <b>${esc(r.by)}</b></span>`).join('')}</p>`:''}${pbZone(n)}${!pr&&!prF&&(sg<=1||sg===4)&&prOk(n)?`<button type="button" class="npb" data-np="${n.id}">Mettre sous pression</button>`:''}${prF&&!prTop?`<div class="npf">${prF}</div>`:''}`;
  if(HD&&ckOn(n,'tete'))h+=hdHTML(n);else if(LH.length)h+=hdLinkedHTML(n,LH);
  h+='</div>';
  // pied : modifier / supprimer
  h+=ntDel===n.id?`<div class="tact tfoot"><span class="nconf">Supprimer ce logement ?</span><button data-ny="${n.id}">Oui, supprimer</button><button data-nn="1">Non</button></div>`:`<div class="tact tfoot"><button data-ne="${n.id}">Modifier</button>${canAdm()?`<button data-nd="${n.id}">Supprimer</button>`:''}</div>`;
  return h+'</div>';
 }
+
+// ---------- travaux du jour : un admin assigne un travail à un gars ; le gars le voit dans son app ----------
+const taOn=()=>!!TEAM&&!TEAM.attente;
+const taAdm=()=>taOn()&&isAdmin();
+const wk=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
+const isMe=v=>!!wk(v)&&((!!MOI&&wk(v)===wk(MOI))||(!!(ACC&&ACC.nom)&&wk(v)===wk(ACC.nom)));
+const moiN=()=>MOI||(ACC&&ACC.nom)||'';
+const tmrw=()=>dstr(Date.now()+864e5);
+const jourC=ds=>{if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'})};
+const taJour=d=>d===today()?'Aujourd\'hui':d===tmrw()?'Demain':d<today()?'Depuis '+jourC(d):jourC(d);
+const LSJ=(k,v)=>{const key=k+KS(TEAM);if(v===undefined){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
+let taAcc=null,taAccT=0;
+async function taAccLoad(){if(taAcc||!taAdm()||!ACC||!ACC.session||Date.now()-taAccT<6e5)return;taAccT=Date.now();try{const j=await accCall('acc_liste',{session:ACC.session});if(j&&j.ok&&Array.isArray(j.comptes)){taAcc=j.comptes.map(c=>String(c.nom||'').trim()).filter(Boolean);taUI(true)}}catch(e){}}
+// les prénoms connus : ceux notés sur les cases, les comptes de l'équipe, les messages
+function taNames(){const m=new Map(),add=v=>{v=String(v||'').trim().replace(/\s+/g,' ');if(v&&v!=='?'&&!m.has(wk(v)))m.set(wk(v),v)};NT.forEach(n=>Object.values(n.by||{}).forEach(add));JR.forEach(r=>add(r.who));TA.forEach(x=>{add(x.to);add(x.by)});MS.forEach(x=>{add(x.from);if(x.to!=='*')add(x.to)});(taAcc||[]).forEach(add);return[...m.values()].sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}))}
+const taHas=(n,k)=>!!(n.ins&&n.ins[k])||(k==='an'?ckOn(n,'an')&&slvNeed(n):ckOn(n,k));
+function taTargets(T){const L=new Set(T.lg.map(nrm)),E=new Set(T.et);return NT.filter(n=>n.pj===T.p&&(L.has(nrm(n.log))||E.has(floorOf(n.log)))&&(!T.ck||taHas(n,T.ck)))}
+const taProg=T=>{const L=taTargets(T);return[T.ck?L.filter(n=>n.ins[T.ck]).length:0,L.length]};
+const taDone=T=>T.ck?(([a,b])=>b>0&&a===b)(taProg(T)):!!T.done;
+const taShow=T=>T.day>=today()||!taDone(T);
+const flLab=f=>f==='1er étage'?'RDC':f;
+const taOu=T=>[...T.et.map(f=>'tout le '+flLab(f)),...(T.lg.length?[T.lg.length>8?T.lg.slice(0,8).join(', ')+'…':T.lg.join(', ')]:[])].join(' · ');
+const taLab=T=>T.ck?ckLab(T.ck,T.p):T.tx;
+const taSeen=()=>LSJ('frigoTaVu')||{};
+const taNew=()=>{const sv=taSeen();return TA.filter(T=>isMe(T.to)&&taShow(T)&&!taDone(T)&&!sv[T.id])};
+function taSeeAll(){const sv=taSeen(),t=Date.now();TA.filter(T=>isMe(T.to)).forEach(T=>{if(!sv[T.id])sv[T.id]=t});Object.keys(sv).forEach(k=>{if(!TA.some(T=>T.id===k))delete sv[k]});LSJ('frigoTaVu',sv)}
+let TF='',taForm=false,taDelArm='',taF={to:'',ck:'',et:[],day:'t',lg:'',tx:'',nt:''},taOpen0=false,taKnown=null,taPruned=false;
+function taRow(T,mode){const done=taDone(T),[a,b]=taProg(T),A=taAdm(),mine=isMe(T.to),ou=taOu(T);
+ const meta=[mode==='moi'?(T.by&&!isMe(T.by)?'de '+esc(T.by):''):'',taJour(T.day),done&&T.done&&!T.ck?'fait par '+esc(T.done.by||'?'):'',T.nt?esc(T.nt):''].filter(Boolean).join(' · ');
+ return `<div class="tai${done?' ok':''}${TF===T.id?' on':''}"><button type="button" class="tam" data-taf="${T.id}"><span class="tbx" aria-hidden="true">${done?'✓':''}</span><span class="tat"><b>${esc(taLab(T))}</b>${ou?` <span>· ${esc(ou)}</span>`:''}<small>${meta}</small></span>${T.ck?`<span class="tap">${a}/${b}</span>`:''}</button>${!T.ck&&(mine||A)?`<button type="button" class="tadn${done?' on':''}" data-tadn="${T.id}">${done?'Annuler':'Fait'}</button>`:''}${A?`<button type="button" class="tax${taDelArm===T.id?' arm':''}" data-tax="${T.id}" aria-label="Enlever ce travail">${taDelArm===T.id?'Enlever':'×'}</button>`:''}</div>`}
+function taFormHTML(){const p=realPj(),N=taNames().filter(n=>!isMe(n)),K=allK(p).filter(([k])=>ckOn({pj:p},k)),F=[...new Set(NT.filter(n=>n.pj===p).map(n=>floorOf(n.log)).filter(Boolean))].sort((a,b)=>parseInt(a)-parseInt(b));
+ const ch=(g,v,l,on)=>`<button type="button" data-tag="${g}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`,known=N.some(n=>wk(n)===wk(taF.to));
+ return `<div class="taf" id="ntaf"><span class="lab">À qui</span>${N.length?`<div class="tachips">${N.map(n=>ch('to',n,n,wk(taF.to)===wk(n))).join('')}</div>`:''}<input class="nin" id="ta_to" maxlength="30" autocomplete="off" placeholder="${N.length?'ou écris un prénom':'Prénom du gars'}" value="${known?'':esc(taF.to)}">
+ <span class="lab">Travail</span><div class="tachips">${K.map(([k])=>ch('ck',k,ckLab(k,p),taF.ck===k)).join('')}${ch('ck','_','Autre…',taF.ck==='_')}</div><input class="nin" id="ta_tx" maxlength="200" autocomplete="off" placeholder="ex. Ramasser les retailles au 6e" value="${esc(taF.tx)}"${taF.ck==='_'?'':' hidden'}>
+ <span class="lab">Logements${taF.ck==='_'?' (optionnel)':''}</span>${F.length?`<div class="tachips">${F.map(f=>ch('et',f,'Tout le '+flLab(f),taF.et.includes(f))).join('')}</div>`:''}<input class="nin" id="ta_lg" autocomplete="off" placeholder="${F.length?'ou des numéros : ':''}601, 602 ou 601-610" value="${esc(taF.lg)}">
+ <span class="lab">Pour</span><div class="tachips">${ch('day','t','Aujourd\'hui',taF.day!=='d')}${ch('day','d','Demain',taF.day==='d')}</div>
+ <label class="lab" for="ta_nt">Note (optionnel)</label><input class="nin" id="ta_nt" maxlength="200" autocomplete="off" placeholder="ex. commence par le côté nord" value="${esc(taF.nt)}">
+ <p class="tamsg" id="ta_msg" hidden></p><div class="rbtns"><button type="button" class="btn pri" data-tasend="1">Envoyer${taF.to?' à '+esc(taF.to):''}</button><button type="button" class="btn" data-tacx="1">Annuler</button></div></div>`}
+function taPrune(){const d30=dstr(Date.now()-30*864e5),t60=Date.now()-60*864e5;let ch=false;
+ TA=TA.filter(T=>{if(T.day&&T.day<d30){markDel(T.id);ch=true;return false}return true});MS=MS.filter(x=>{if(x.t&&x.t<t60){markDel(x.id);ch=true;return false}return true});if(ch)ntSave()}
+function tafbUI(){const el=$('#ntafb');if(!el)return;const T=TF&&TA.find(x=>x.id===TF&&x.p===realPj());if(!T){TF='';el.hidden=true;return}const[a,b]=taProg(T);el.hidden=false;
+ el.innerHTML=`<span><b>${esc(taLab(T))}</b>${taOu(T)?' · '+esc(taOu(T)):''}<small>${a} sur ${b} fait${a>1?'s':''} · travail de ${esc(T.to)}</small></span><button type="button" data-tafx="1">Tout voir</button>`}
+function taUI(force){const c=$('#nta');if(!c)return;const p=realPj();
+ if(!taOn()||!p){c.hidden=true;tafbUI();return}
+ const A=taAdm(),L=TA.filter(T=>T.p===p&&taShow(T)).sort((x,y)=>x.day.localeCompare(y.day)||x.t-y.t),M=L.filter(T=>isMe(T.to)),O=A?L.filter(T=>!isMe(T.to)):[];
+ const mineAll=TA.filter(T=>isMe(T.to));if(taKnown===null)taKnown=new Set(mineAll.map(T=>T.id));else mineAll.forEach(T=>{if(!taKnown.has(T.id)){taKnown.add(T.id);if(!isMe(T.by))flash(`Nouveau travail${T.by?' de '+T.by:''} : ${taLab(T)}${taOu(T)?' · '+taOu(T):''}`,4500)}});
+ if(A&&!taPruned){taPruned=true;taPrune()}
+ tafbUI();
+ if(!A&&!M.length){c.hidden=true;return}
+ c.hidden=false;const todo=M.filter(T=>!taDone(T)).length,enc=L.filter(T=>!taDone(T)).length;
+ $('#ntas').textContent=todo?`${todo} pour toi`:A?(enc?`${enc} en cours`:''):'tout est fait';
+ if(!taOpen0){taOpen0=true;if(todo)c.open=true}
+ const ae=document.activeElement;if(!force&&ae&&ae.closest&&ae.closest('#ntaf')&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;
+ const G=new Map();O.forEach(T=>{const k=wk(T.to);if(!G.has(k))G.set(k,[T.to,[]]);G.get(k)[1].push(T)});
+ $('#ntab').innerHTML=(M.length?`${A?'<p class="tah">Pour toi</p>':''}${M.map(T=>taRow(T,'moi')).join('')}`:'')
+  +(A?[...G.values()].map(([n,a])=>`<p class="tah">${esc(n)}</p>${a.map(T=>taRow(T,'eq')).join('')}`).join('')+(!L.length&&!taForm?'<p class="tnote" style="margin:4px 2px 0">Aucun travail assigné. Choisis un gars, le travail et les logements : il le verra dans son app.</p>':''):'')
+  +(A?(taForm?taFormHTML():'<button type="button" class="btn pri tanew" data-tanew="1">+ Assigner un travail</button>'):'');
+ if(A)taAccLoad()}
+function taSend(){const p=realPj(),m=$('#ta_msg'),err=t=>{if(m){m.textContent=t;m.hidden=false}};if(!taAdm()){flash(ADMMSG);return}
+ const N=taNames();let to=String(taF.to||'').trim().replace(/\s+/g,' ').slice(0,30);const kn=N.find(n=>wk(n)===wk(to));if(kn)to=kn;
+ if(!to)return err('Choisis à qui envoyer le travail.');
+ if(!taF.ck)return err('Choisis le travail.');
+ const ck=taF.ck==='_'?'':taF.ck,tx=taF.ck==='_'?String(taF.tx||'').trim():'';if(taF.ck==='_'&&!tx)return err('Écris le travail à faire.');
+ const P=NT.filter(n=>n.pj===p),byN=new Map(P.map(n=>[nrm(n.log),n])),lg=[],bad=[];
+ String(taF.lg||'').replace(/(\d)\s*(?:-|–|à)\s*(\d)/g,'$1-$2').split(/[\s,;]+/).filter(Boolean).forEach(tok=>{const r=/^(\d+)-(\d+)$/.exec(tok);
+  if(r){const a=+r[1],z=+r[2];if(z<a||z-a>400){bad.push(tok);return}const inR=P.filter(n=>{const v=String(n.log).trim();return /^\d+$/.test(v)&&+v>=a&&+v<=z});if(!inR.length)bad.push(tok);inR.forEach(n=>{if(!lg.includes(n.log))lg.push(n.log)});return}
+  const n=byN.get(nrm(tok));if(n){if(!lg.includes(n.log))lg.push(n.log)}else bad.push(tok)});
+ if(bad.length)return err(`${bad.length>1?'Ces logements n\'existent':'Ce logement n\'existe'} pas dans ce chantier : ${bad.join(', ')}.`);
+ if(ck&&!lg.length&&!taF.et.length)return err('Choisis un étage ou écris les logements.');
+ if(ck){const no=lg.map(l=>byN.get(nrm(l))).filter(n=>n&&!taHas(n,ck)).map(n=>n.log);if(no.length)return err(`Pas de case ${ckLab(ck,p)} pour : ${no.join(', ')}.`)}
+ const T=cleanTa({id:'ta_'+now().toString(36)+Math.random().toString(36).slice(2,6),k:'ta',t:now(),u:now(),pj:'ta:'+p,p,day:taF.day==='d'?tmrw():today(),to,by:moiN(),ck,tx,nt:String(taF.nt||'').trim(),lg:lg.sort((a,b)=>String(a).localeCompare(String(b),'fr',{numeric:true})),et:taF.et});
+ if(ck&&!taProg(T)[1])return err('Aucun de ces logements n\'a cette case.');
+ TA.push(T);if(isMe(to)){const sv=taSeen();sv[T.id]=Date.now();LSJ('frigoTaVu',sv)}if(taKnown)taKnown.add(T.id);taForm=false;ntSave();ntRender();flash(`Travail envoyé à ${to}.`,2600)}
+try{$('#nta').addEventListener('input',e=>{const t=e.target;if(t.id==='ta_to'){taF.to=t.value;$$('#ntaf [data-tag="to"]').forEach(b=>b.setAttribute('aria-pressed',String(!!t.value.trim()&&wk(b.dataset.v)===wk(t.value))))}else if(t.id==='ta_tx')taF.tx=t.value;else if(t.id==='ta_lg')taF.lg=t.value;else if(t.id==='ta_nt')taF.nt=t.value});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{$('#nta').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.tanew){if(!taAdm()){flash(ADMMSG);return}taForm=true;taF={to:'',ck:'',et:[],day:'t',lg:'',tx:'',nt:''};taUI(true);const f=$('#ntaf');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(D.tacx){taForm=false;taUI(true);return}
+ if(D.tag){const g=D.tag,v=D.v;if(g==='to')taF.to=wk(taF.to)===wk(v)?'':v;else if(g==='ck')taF.ck=taF.ck===v?'':v;else if(g==='et')taF.et=taF.et.includes(v)?taF.et.filter(x=>x!==v):[...taF.et,v];else if(g==='day')taF.day=v;taUI(true);return}
+ if(D.tasend){taSend();return}
+ if(D.taf){const T=TA.find(x=>x.id===D.taf);if(!T||!T.ck)return;TF=TF===T.id?'':T.id;if(TF){const L=taTargets(T);st.nx=L.length===1?L[0].id:null;st.nf=''}ntRender();if(TF){const el=$('#ntafb');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})}return}
+ if(D.tadn){const T=TA.find(x=>x.id===D.tadn);if(!T||T.ck||!(isMe(T.to)||taAdm()))return;if(!T.done&&!moiN()&&needMoi())return;if(T.done)delete T.done;else T.done={t:now(),by:moiN()};T.u=now();ntSave();ntRender();if(T.done)flash('Travail marqué fait.');return}
+ if(D.tax){if(!taAdm())return;const id=D.tax;if(taDelArm!==id){taDelArm=id;taUI(true);setTimeout(()=>{if(taDelArm===id){taDelArm='';taUI(true)}},3000);return}taDelArm='';TA=TA.filter(x=>x.id!==id);markDel(id);if(TF===id)TF='';ntSave();ntRender();flash('Travail enlevé.');return}});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{$('#ntafb').addEventListener('click',e=>{if(e.target.closest('[data-tafx]')){TF='';ntRender()}});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{$('#nbell').addEventListener('click',()=>{if(!$('#nbellp').hidden&&taOn()){taSeeAll();bellUI()}});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{$('#nbelll').addEventListener('click',e=>{const b=e.target.closest('[data-tago]');if(!b)return;const T=TA.find(x=>x.id===b.dataset.tago);$('#nbellp').hidden=true;$('#nbell').setAttribute('aria-expanded','false');if(!T)return;
+ st.tab='nt';if(st.pj!==T.p)pickGo(T.p);TF=T.ck?T.id:'';if(TF){const L=taTargets(T);st.nx=L.length===1?L[0].id:null;st.nf=''}const c=$('#nta');if(c)c.open=true;all();ntRender();setTimeout(()=>{const el=$(T.ck?'#ntafb':'#nta');if(el&&!el.hidden)el.scrollIntoView({block:'start',behavior:'smooth'})},80)});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+
+// ---------- messages : à toute l'équipe ou à une personne ----------
+let msConv=null,msKnown=null,msTimer=0,msJust=false;
+const msRead=()=>LSJ('frigoMsLu')||{};
+const msKey=x=>x.to==='*'?'*':wk(isMe(x.from)?x.to:x.from);
+// messages privés seulement (pas de discussion de groupe)
+const msMine=()=>MS.filter(x=>x.to!=='*'&&(isMe(x.to)||isMe(x.from)));
+const msUnread=k=>{const r=msRead();return msMine().filter(x=>!isMe(x.from)&&(k==null||msKey(x)===k)&&x.t>(r[msKey(x)]||0)).length};
+const msName=k=>k==='*'?'Toute l\'équipe':(taNames().find(n=>wk(n)===k)||k);
+const msIni=v=>(String(v||'?').trim()[0]||'?').toUpperCase();
+const MSEQ='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/></svg>';
+const msHeure=t=>{const d=new Date(t);return`${d.getHours()} h ${String(d.getMinutes()).padStart(2,'0')}`};
+function msBadge(){const b=$('#nmsgb');if(!b)return;b.hidden=!taOn();if(!taOn()){if(!$('#msv').hidden)msClose();return}
+ const c=msUnread();$('#nmsgc').hidden=!c;$('#nmsgc').textContent=c>9?'9+':String(c);b.setAttribute('aria-label',c?`Messages : ${c} non lu${c>1?'s':''}`:'Messages');
+ const M=msMine();if(msKnown===null)msKnown=new Set(M.map(x=>x.id));else M.forEach(x=>{if(!msKnown.has(x.id)){msKnown.add(x.id);if(!isMe(x.from)&&($('#msv').hidden||msConv!==msKey(x)))flash(`${x.from}${x.to==='*'?' (équipe)':''} : ${x.tx.length>70?x.tx.slice(0,70)+'…':x.tx}`,4500)}})}
+function msUI(){msBadge();if(!$('#msv').hidden)msView()}
+function msView(){const l=$('#msvl'),f=$('#msvf');
+ if(msConv===null){$('#msvt').textContent='Messages';$('#msvbk').hidden=true;f.hidden=true;
+  const M=msMine(),last=new Map();M.forEach(x=>{const k=msKey(x),q=last.get(k);if(!q||x.t>q.t)last.set(k,x)});
+  const ks=[...last.keys()].sort((a,b)=>a==='*'?-1:b==='*'?1:((last.get(b)||{}).t||0)-((last.get(a)||{}).t||0)),others=taNames().filter(n=>!isMe(n)&&!last.has(wk(n)));
+  l.innerHTML=`<div class="msin">${ks.length?'':'<p class="tnote" style="margin:14px 2px 0">Aucun message. Choisis quelqu\'un pour lui écrire en privé.</p>'}${ks.map(k=>{const x=last.get(k),u=msUnread(k),nm=msName(k);return `<button type="button" class="mcv" data-mc="${esc(k)}"><span class="av${k==='*'?' eq':''}">${k==='*'?MSEQ:esc(msIni(nm))}</span><span class="t"><b>${esc(nm)}</b><small>${x?(isMe(x.from)?'Toi : ':k==='*'?esc(x.from)+' : ':'')+esc(x.tx):'Un message ici va à toute l\'équipe'}</small></span>${u?`<i>${u}</i>`:''}</button>`}).join('')}
+  ${others.length?`<p class="tah" style="margin-top:18px">Écrire à quelqu'un (privé)</p><div class="tachips">${others.map(n=>`<button type="button" data-mc="${esc(wk(n))}">${esc(n)}</button>`).join('')}</div>`:''}</div>`;return}
+ const k=msConv,nm=msName(k);$('#msvt').innerHTML=`${esc(nm)}<small>${k==='*'?'Tout le monde voit ces messages':'Seulement vous deux le voyez dans l\'app'}</small>`;$('#msvbk').hidden=false;f.hidden=false;
+ const M=msMine().filter(x=>msKey(x)===k).sort((a,b)=>a.t-b.t),near=l.scrollHeight-l.scrollTop-l.clientHeight<90;let dd='';
+ l.innerHTML=`<div class="msin">${M.length?M.map(x=>{const d=dstr(x.t),me=isMe(x.from),sep=d!==dd?`<p class="mday">${d===today()?'Aujourd\'hui':jourC(d)}</p>`:'';dd=d;return sep+`<div class="mb${me?' me':''}">${!me&&k==='*'?`<span class="mw">${esc(x.from)}</span>`:''}${esc(x.tx)}<small>${msHeure(x.t)}</small></div>`}).join(''):'<p class="tnote" style="text-align:center;margin-top:36px">Aucun message. Écris le premier.</p>'}</div>`;
+ if(near||msJust){l.scrollTop=l.scrollHeight;msJust=false}
+ const r=msRead(),mx=M.reduce((a,x)=>Math.max(a,x.t),0);if(mx>(r[k]||0)){r[k]=mx;LSJ('frigoMsLu',r);msBadge()}
+ const lect=isLect(),i=$('#msvi');i.disabled=lect;$('#msvs').disabled=lect;i.placeholder=lect?'Mode lecture : tu ne peux pas écrire':k==='*'?'Message à toute l\'équipe…':`Message à ${nm}…`}
+const msGrow=()=>{const i=$('#msvi');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,120)+'px'};
+function msSend(){const i=$('#msvi'),v=i.value.trim().slice(0,600);if(!v||msConv===null||isLect())return;
+ if(!moiN()){msClose();st.tab='nt';all();needMoi();return}
+ const x=cleanMs({id:'ms_'+now().toString(36)+Math.random().toString(36).slice(2,6),k:'ms',t:now(),u:now(),from:moiN(),to:msConv==='*'?'*':msName(msConv),tx:v});MS.push(x);if(msKnown)msKnown.add(x.id);i.value='';msGrow();msJust=true;ntSave();msView()}
+function msClose(){$('#msv').hidden=true;document.body.classList.remove('msopen');clearInterval(msTimer)}
+try{$('#nmsgb').addEventListener('click',()=>{msConv=null;$('#msv').hidden=false;document.body.classList.add('msopen');msView();clearInterval(msTimer);msTimer=setInterval(()=>{if(!$('#msv').hidden&&document.visibilityState==='visible'&&TEAM)teamSync()},10000);if(TEAM)teamSync()});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{$('#msvx').addEventListener('click',msClose);}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{$('#msvbk').addEventListener('click',()=>{msConv=null;msView()});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#msv').hidden){if(msConv!==null){msConv=null;msView()}else msClose()}});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{$('#msvl').addEventListener('click',e=>{const b=e.target.closest('[data-mc]');if(!b)return;msConv=b.dataset.mc;msJust=true;msView()});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{$('#msvf').addEventListener('submit',e=>{e.preventDefault();msSend()});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{$('#msvi').addEventListener('input',msGrow);}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+try{$('#msvi').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();msSend()}});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
 // filtres : Tous, fuites, puis un filtre « à faire » par case active dans les réglages du chantier, puis les étapes de pression
 const FILT0=[['','Tous'],['L','Fuites et kinks']],FILTS=[['0','Non complétés'],['1','Prêts pour la pression'],['2','Sous pression'],['3','Pression vérifiée'],['4','En marche']];
 const TODO={cond:'Condenseurs à poser',tete:'Têtes à poser',lig:'Piping à faire',fl:'Flares à faire',an:'Auto-nivelant à faire',fil:'Filage à faire',dr:'Drains à faire',fin:'Finition à faire',el:'Électricité à faire'};
@@ -2332,7 +2545,7 @@ st.nf=st.nf??'';if(st.nf==='A')st.nf='k:an';if(st.nf==='F')st.nf='k:fl';
 const byLog=(a,b)=>{const x=String(a.log).trim(),y=String(b.log).trim(),dx=/^\d/.test(x),dy=/^\d/.test(y);return dx!==dy?(dx?1:-1):x.localeCompare(y,'fr',{numeric:true,sensitivity:'base'})};
 function ntRender(){setTimeout(presence,800);try{attUI();bellUI()}catch(e){}
  pjUI();try{welUI()}catch(e){}try{persoUI()}catch(e){}try{pickUI()}catch(e){}try{skUI()}catch(e){}try{admUI()}catch(e){}try{$('#npjtn').textContent=st.pj==='_none'?'Sans projet':(pjName(st.pj)||'Choisir un chantier')}catch(e){}try{$('#n3d').hidden=!vue3d(pjName(st.pj))}catch(e){}
- $('#nnew').hidden=!canAdm()||!$('#nformc').hidden;try{planUI()}catch(e){}try{infoUI()}catch(e){}try{jrUI()}catch(e){}
+ $('#nnew').hidden=!canAdm()||!$('#nformc').hidden;try{planUI()}catch(e){}try{infoUI()}catch(e){}try{jrUI()}catch(e){}try{taUI()}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}try{msUI()}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
  const q=$('#nsearch').value.trim().toLowerCase();
  const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,n.eq||'',n.ty?'unité '+n.ty:'',n.sl?'sleeve '+n.sl:'',LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
  pjFix();const inPj=NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj).filter(n=>!q||hay(n).includes(q));
@@ -2344,7 +2557,8 @@ function ntRender(){setTimeout(presence,800);try{attUI();bellUI()}catch(e){}
  {const pj=realPj(),can=!TEAM||isAdmin();$('#nopt').innerHTML=pj?'<span>Cases de ce chantier</span>'+allK(pj).map(([k,l])=>`<button type="button" data-ck="${k}" aria-pressed="${ckOn({pj},k)}"${can?'':' disabled'}>${esc(CKS[k]||l)}</button>`+(can&&CXRE.test(k)?`<button type="button" class="cxdel" data-cxdel="${k}" aria-label="Supprimer la case ${esc(l)}">×</button>`:'')).join('')+(can?'<div class="cxadd"><input class="nin" id="ncxn" maxlength="40" autocomplete="off" placeholder="Nouvelle case, ex. Calfeutrage fait"><button type="button" class="btn" id="ncxok">+ Ajouter</button></div>':'')+(can?'':'<small class="opth"><b>Seuls les admins peuvent ajouter ou enlever des cases.</b> Connecte-toi avec un compte admin (Mémoire d\'équipe › Compte).</small>')+'<small class="opth">Pour toute l\'équipe. Une case enlevée disparaît des logements et ne compte plus pour « prêt pour la pression » ni pour la mise en marche. Électricité est une case en plus, jamais obligatoire. Filage et finition, s\'ils sont actifs, sont demandés avant la mise en marche.</small>':'<span>Cases</span><small class="opth">Choisis un chantier pour régler ses cases.</small>'}
  progUI(NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj));bakUI();moiUI();
  if(FZ&&st.nx!==FZ.id)FZ=null;
- const list=inPj.filter(n=>inFilt(n,st.nf)||(FZ&&FZ.id===n.id&&FZ.f===st.nf)).sort(byLog);
+ let TFL=null;try{const TFo=TF&&TA.find(x=>x.id===TF);if(TFo)TFL=taTargets(TFo).filter(n=>inPj.includes(n))}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
+ const list=(TFL?TFL:inPj.filter(n=>inFilt(n,st.nf)||(FZ&&FZ.id===n.id&&FZ.f===st.nf))).sort(byLog);
  const byFloor=a=>{const F=[];a.forEach(n=>{const f=floorOf(n.log)||'Autres';let g=F.find(x=>x[0]===f);if(!g)F.push(g=[f,[]]);g[1].push(n)});return F.map(([f,arr])=>grp('fl',f==='1er étage'?'RDC (1er étage)':f,arr)).join('')};
  const grp=(k,t,a)=>a.length?`<div class="ngrp${k==='gL'?' leak':''}">${t} <span class="cnt">${a.length}</span></div>${a.map(card).join('')}`:'';
  if(q&&list.length===1)st.nx=list[0].id;
@@ -2516,7 +2730,7 @@ $('#ntrl').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if
  if(n.pj&&!pjName(n.pj))n.pj='';DEL=DEL.filter(d=>d.id!==n.id);NT.push(n);
  try{localStorage.setItem(TRK(),JSON.stringify(a.filter(y=>y!==x)))}catch(e){}ntSave();ntRender();$('#nmsg').textContent=`Logement ${n.log} restauré.`});
 const bakName=()=>`Checkpoint-sauvegarde-${today()}${TEAM&&TEAM.nom?'-'+TEAM.nom.replace(/[^\w-]+/g,'_'):''}.json`;
-$('#ndl').addEventListener('click',async()=>{const txt=JSON.stringify({app:'FrigoMetre',v:6,date:new Date().toISOString(),cie:TEAM&&TEAM.nom||'',projects:PJ,notes:NT.concat(JR,SK),trash:trashGet()});
+$('#ndl').addEventListener('click',async()=>{const txt=JSON.stringify({app:'FrigoMetre',v:6,date:new Date().toISOString(),cie:TEAM&&TEAM.nom||'',projects:PJ,notes:NT.concat(JR,SK,TA,MS),trash:trashGet()});
  if(inArtifact()){try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:bakName(),data:txt});st.lastBak=now();save();bakUI();$('#nmsg').textContent=`Copie enregistrée : ${NT.length} logements, ${PJ.length} projets (photos non incluses).`;return}}catch(e){$('#nmsg').textContent='Copie annulée ou refusée. Essaie « Copier en texte ».';return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=bakName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
  st.lastBak=now();save();bakUI();$('#nmsg').textContent=`Copie téléchargée : ${NT.length} logements, ${PJ.length} projets (photos non incluses).`});
@@ -2559,7 +2773,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='160';const APPV='2026-12-11T21:47:40Z',APPN='160';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='162';const APPV='2026-12-11T22:02:06Z',APPN='162';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
