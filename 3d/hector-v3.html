@@ -133,6 +133,7 @@ function world(mat,tex,size,glass){
    float on=step(.52,h)*step(1.2,vW.y);
    vec3 warm=mix(vec3(1.,.66,.36),vec3(1.,.85,.62),fract(h*7.31));
    totalEmissiveRadiance+=warm*on*uLit*(.55+.45*fract(h*13.7));`);
+  f=f.replace('#include <aomap_fragment>','#include <aomap_fragment>\n#ifdef USE_AOMAP\nreflectedLight.directDiffuse*=mix(1.,ambientOcclusion,.5);\n#endif');
   s.fragmentShader=f;
  };
  mat.customProgramCacheKey=()=>'w'+(tex?1:0)+(glass?1:0)+size;
@@ -201,7 +202,7 @@ async function lire(src){
 (async()=>{try{
 // le fichier binaire (site GitHub) ou sa copie en JSON (artifact Claude, qui ne sert pas les .bin)
  async function charger(){
-  try{const b=await lire(window.HMODEL||'hector-maquette-3.bin');const hl=new DataView(b).getUint32(0,true);
+  try{const b=await lire(window.HMODEL||'hector-maquette-4.bin');const hl=new DataView(b).getUint32(0,true);
    if(hl>16&&hl<200000&&new Uint8Array(b,4,1)[0]===123)return b}catch(e){}
   const j=JSON.parse(new TextDecoder().decode(await lire('hector-maquette.json'))),s=atob(j.data),u=new Uint8Array(s.length);
   for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
