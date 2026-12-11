@@ -2412,8 +2412,11 @@ const tmrw=()=>dstr(Date.now()+864e5);
 const jourC=ds=>{if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'})};
 const taJour=d=>d===today()?'Aujourd\'hui':d===tmrw()?'Demain':d<today()?'Depuis '+jourC(d):jourC(d);
 const LSJ=(k,v)=>{const key=k+KS(TEAM);if(v===undefined){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
-let taAcc=null,taAccT=0;
-async function taAccLoad(){if(taAcc||!taAdm()||!ACC||!ACC.session||Date.now()-taAccT<6e5)return;taAccT=Date.now();try{const j=await accCall('acc_liste',{session:ACC.session});if(j&&j.ok&&Array.isArray(j.comptes)){taAcc=j.comptes.map(c=>String(c.nom||'').trim()).filter(Boolean);taUI(true)}}catch(e){}}
+let taAcc=null,taAccT=0,taAccA=[];
+// qui est admin : les admins des chantiers, ceux qui ont assigné un travail, les comptes admin
+const msAdmSet=()=>{const S=new Set(taAccA);PJ.forEach(p=>admL(p).forEach(n=>S.add(wk(n))));TA.forEach(T=>{if(T.by)S.add(wk(T.by))});if(isAdmin()&&moiN())S.add(wk(moiN()));return S};
+const msPeut=k=>k!=='*'&&(taAdm()||msAdmSet().has(k));
+async function taAccLoad(){if(taAcc||!taAdm()||!ACC||!ACC.session||Date.now()-taAccT<6e5)return;taAccT=Date.now();try{const j=await accCall('acc_liste',{session:ACC.session});if(j&&j.ok&&Array.isArray(j.comptes)){taAcc=j.comptes.map(c=>String(c.nom||'').trim()).filter(Boolean);taAccA=j.comptes.filter(c=>c.role==='admin').map(c=>wk(c.nom));taUI(true)}}catch(e){}}
 // les prénoms connus : ceux notés sur les cases, les comptes de l'équipe, les messages
 function taNames(){const m=new Map(),add=v=>{v=String(v||'').trim().replace(/\s+/g,' ');if(v&&v!=='?'&&!m.has(wk(v)))m.set(wk(v),v)};NT.forEach(n=>Object.values(n.by||{}).forEach(add));JR.forEach(r=>add(r.who));TA.forEach(x=>{add(x.to);add(x.by)});MS.forEach(x=>{add(x.from);if(x.to!=='*')add(x.to)});(taAcc||[]).forEach(add);return[...m.values()].sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}))}
 const taHas=(n,k)=>!!(n.ins&&n.ins[k])||(k==='an'?ckOn(n,'an')&&slvNeed(n):ckOn(n,k));
@@ -2506,17 +2509,17 @@ function msUI(){msBadge();if(!$('#msv').hidden)msView()}
 function msView(){const l=$('#msvl'),f=$('#msvf');
  if(msConv===null){$('#msvt').textContent='Messages';$('#msvbk').hidden=true;f.hidden=true;
   const M=msMine(),last=new Map();M.forEach(x=>{const k=msKey(x),q=last.get(k);if(!q||x.t>q.t)last.set(k,x)});
-  const ks=[...last.keys()].sort((a,b)=>a==='*'?-1:b==='*'?1:((last.get(b)||{}).t||0)-((last.get(a)||{}).t||0)),others=taNames().filter(n=>!isMe(n)&&!last.has(wk(n)));
-  l.innerHTML=`<div class="msin">${ks.length?'':'<p class="tnote" style="margin:14px 2px 0">Aucun message. Choisis quelqu\'un pour lui écrire en privé.</p>'}${ks.map(k=>{const x=last.get(k),u=msUnread(k),nm=msName(k);return `<button type="button" class="mcv" data-mc="${esc(k)}"><span class="av${k==='*'?' eq':''}">${k==='*'?MSEQ:esc(msIni(nm))}</span><span class="t"><b>${esc(nm)}</b><small>${x?(isMe(x.from)?'Toi : ':k==='*'?esc(x.from)+' : ':'')+esc(x.tx):'Un message ici va à toute l\'équipe'}</small></span>${u?`<i>${u}</i>`:''}</button>`}).join('')}
-  ${others.length?`<p class="tah" style="margin-top:18px">Écrire à quelqu'un (privé)</p><div class="tachips">${others.map(n=>`<button type="button" data-mc="${esc(wk(n))}">${esc(n)}</button>`).join('')}</div>`:''}</div>`;return}
+  [...last.keys()].forEach(k=>{if(!msPeut(k))last.delete(k)});const ks=[...last.keys()].sort((a,b)=>a==='*'?-1:b==='*'?1:((last.get(b)||{}).t||0)-((last.get(a)||{}).t||0)),others=taNames().filter(n=>!isMe(n)&&!last.has(wk(n))&&msPeut(wk(n)));
+  l.innerHTML=`<div class="msin">${ks.length?'':`<p class="tnote" style="margin:14px 2px 0">${taAdm()?'Aucun message. Choisis quelqu\'un pour lui écrire en privé.':others.length?'Aucun message. Tu peux écrire à un admin.':'Aucun message. Tu pourras écrire aux admins dès qu\'un admin est nommé pour le chantier.'}</p>`}${ks.map(k=>{const x=last.get(k),u=msUnread(k),nm=msName(k);return `<button type="button" class="mcv" data-mc="${esc(k)}"><span class="av${k==='*'?' eq':''}">${k==='*'?MSEQ:esc(msIni(nm))}</span><span class="t"><b>${esc(nm)}</b><small>${x?(isMe(x.from)?'Toi : ':k==='*'?esc(x.from)+' : ':'')+esc(x.tx):'Un message ici va à toute l\'équipe'}</small></span>${u?`<i>${u}</i>`:''}</button>`}).join('')}
+  ${others.length?`<p class="tah" style="margin-top:18px">${taAdm()?'Écrire à quelqu\'un (privé)':'Écrire à un admin (privé)'}</p><div class="tachips">${others.map(n=>`<button type="button" data-mc="${esc(wk(n))}">${esc(n)}</button>`).join('')}</div>`:''}</div>`;return}
  const k=msConv,nm=msName(k);$('#msvt').innerHTML=`${esc(nm)}<small>${k==='*'?'Tout le monde voit ces messages':'Seulement vous deux le voyez dans l\'app'}</small>`;$('#msvbk').hidden=false;f.hidden=false;
  const M=msMine().filter(x=>msKey(x)===k).sort((a,b)=>a.t-b.t),near=l.scrollHeight-l.scrollTop-l.clientHeight<90;let dd='';
  l.innerHTML=`<div class="msin">${M.length?M.map(x=>{const d=dstr(x.t),me=isMe(x.from),sep=d!==dd?`<p class="mday">${d===today()?'Aujourd\'hui':jourC(d)}</p>`:'';dd=d;return sep+`<div class="mb${me?' me':''}">${!me&&k==='*'?`<span class="mw">${esc(x.from)}</span>`:''}${esc(x.tx)}<small>${msHeure(x.t)}</small></div>`}).join(''):'<p class="tnote" style="text-align:center;margin-top:36px">Aucun message. Écris le premier.</p>'}</div>`;
  if(near||msJust){l.scrollTop=l.scrollHeight;msJust=false}
  const r=msRead(),mx=M.reduce((a,x)=>Math.max(a,x.t),0);if(mx>(r[k]||0)){r[k]=mx;LSJ('frigoMsLu',r);msBadge()}
- const lect=isLect(),i=$('#msvi');i.disabled=lect;$('#msvs').disabled=lect;i.placeholder=lect?'Mode lecture : tu ne peux pas écrire':k==='*'?'Message à toute l\'équipe…':`Message à ${nm}…`}
+ const lect=isLect()||!msPeut(k),i=$('#msvi');i.disabled=lect;$('#msvs').disabled=lect;i.placeholder=lect?(isLect()?'Mode lecture : tu ne peux pas écrire':'Tu peux écrire seulement aux admins'):k==='*'?'Message à toute l\'équipe…':`Message à ${nm}…`}
 const msGrow=()=>{const i=$('#msvi');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,120)+'px'};
-function msSend(){const i=$('#msvi'),v=i.value.trim().slice(0,600);if(!v||msConv===null||isLect())return;
+function msSend(){const i=$('#msvi'),v=i.value.trim().slice(0,600);if(!v||msConv===null||isLect()||!msPeut(msConv))return;
  if(!moiN()){msClose();st.tab='nt';all();needMoi();return}
  const x=cleanMs({id:'ms_'+now().toString(36)+Math.random().toString(36).slice(2,6),k:'ms',t:now(),u:now(),from:moiN(),to:msConv==='*'?'*':msName(msConv),tx:v});MS.push(x);if(msKnown)msKnown.add(x.id);i.value='';msGrow();msJust=true;ntSave();msView()}
 function msClose(){$('#msv').hidden=true;document.body.classList.remove('msopen');clearInterval(msTimer)}
@@ -2773,7 +2776,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='162';const APPV='2026-12-11T22:02:06Z',APPN='162';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='163';const APPV='2026-12-11T22:11:12Z',APPN='163';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
