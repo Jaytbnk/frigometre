@@ -272,7 +272,30 @@ const TRUNK=new THREE.MeshStandardMaterial({color:'#5b4636',roughness:.9});
 const LEAF=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.85});
 const dec=trees.filter(t=>t.kind==='d'),con=trees.filter(t=>t.kind==='c');
 inst(new THREE.CylinderGeometry(.14,.24,1,7),TRUNK,trees,t=>setM(t.x,1.5*t.s,t.z,0,t.s,3*t.s,t.s));
-const blobs=[];dec.forEach(t=>{const s=t.s;blobs.push([t.x,4.4*s,t.z,2.2*s],[t.x+rr(-1,1)*s,5.3*s,t.z+rr(-1,1)*s,1.7*s],[t.x+rr(-1.3,1.3)*s,3.9*s,t.z+rr(-1.3,1.3)*s,1.6*s])});
+// feuillage : feuilles en cartes pour les arbres du terrain (les arbres au loin restent simples, cachés par la brume)
+function crownGeo2(seed){let s=seed*7919+13;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const P=[],N=[],C=[];const bl=[[0,4.4,0,2.1,1.75]];for(let k=0;k<4;k++){const a=r()*6.28,d=.9+r()*.6;bl.push([Math.cos(a)*d,3.6+r()*2,Math.sin(a)*d,1.1+r()*.5,1+r()*.3])}
+ const LC=['#3b5e2a','#4a6e31','#56793a','#5f8540','#42652c','#6b8a3c'].map(h=>new THREE.Color(h)),CORE=new THREE.Color('#2c4620');
+ const ico=new THREE.IcosahedronGeometry(1,1).toNonIndexed(),ip=ico.attributes.position;
+ for(const [cx,cy,cz,rx,ry] of bl){
+  for(let i=0;i<ip.count;i++){const x=ip.getX(i),y=ip.getY(i),z=ip.getZ(i);P.push(cx+x*rx*.8,cy+y*ry*.8,cz+z*rx*.8);N.push(x,y,z);C.push(CORE.r,CORE.g,CORE.b)}
+  const n=Math.round(160*rx*ry);
+  for(let i=0;i<n;i++){
+   let ux=r()*2-1,uy=r()*2-1,uz=r()*2-1;const ul=Math.hypot(ux,uy,uz)||1;ux/=ul;uy/=ul;uz/=ul;
+   const k=1-r()*r()*.3,px=cx+ux*rx*k,py=cy+uy*ry*k,pz=cz+uz*rx*k;
+   const ax=r()*2-1,ay=r()*2-1,az=r()*2-1;let bx=ay*uz-az*uy,by=az*ux-ax*uz,bz=ax*uy-ay*ux;const bn=Math.hypot(bx,by,bz)||1;bx/=bn;by/=bn;bz/=bn;
+   const ex=by*uz-bz*uy,ey=bz*ux-bx*uz,ez=bx*uy-by*ux;
+   const sz=.3*(.7+r()*.6),A=sz,B=sz*.7,q=[[A,B],[-A,B],[-A,-B],[A,-B]];
+   const col=LC[Math.floor(r()*LC.length)],nx=ux*.8,ny=uy*.8+.25,nz=uz*.8,nl=Math.hypot(nx,ny,nz);
+   for(const j of [0,1,2,0,2,3]){const [a,b]=q[j];P.push(px+ex*a+bx*b,py+ey*a+by*b,pz+ez*a+bz*b);N.push(nx/nl,ny/nl,nz/nl);C.push(col.r,col.g,col.b)}
+  }}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g}
+const FOL=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,side:THREE.DoubleSide});
+const near=dec.filter(t=>Math.hypot(t.x-48,t.z-27)<95),far=dec.filter(t=>Math.hypot(t.x-48,t.z-27)>=95);
+for(let v=0;v<4;v++){const L=near.filter((t,i)=>i%4===v);if(!L.length)continue;
+ const im=inst(crownGeo2(v+1),FOL,L,t=>{Q.setFromAxisAngle(UP,rr(0,6.28));M4.compose(V.set(t.x,0,t.z),Q,SC.setScalar(t.s))});
+ L.forEach((t,i)=>im.setColorAt(i,new THREE.Color(rr(.85,1.12),rr(.9,1.1),rr(.8,1.05))))}
+const blobs=[];far.forEach(t=>{const s=t.s;blobs.push([t.x,4.4*s,t.z,2.2*s],[t.x+rr(-1,1)*s,5.3*s,t.z+rr(-1,1)*s,1.7*s],[t.x+rr(-1.3,1.3)*s,3.9*s,t.z+rr(-1.3,1.3)*s,1.6*s])});
 const LCOL=['#4a6e31','#56793a','#42652c','#5f8540','#4f7335','#3b5e2a'].map(c=>new THREE.Color(c));
 const cr=inst(crownGeo,LEAF,blobs,o=>{Q.setFromEuler(E.set(0,rr(0,6),0));M4.compose(V.set(o[0],o[1],o[2]),Q,SC.setScalar(o[3]))});
 blobs.forEach((o,i)=>cr.setColorAt(i,LCOL[Math.floor(rnd()*LCOL.length)]));
