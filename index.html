@@ -1845,7 +1845,7 @@ const cleanSk=x=>{const o={id:String(x.id),k:'sk',t:+x.t||0,u:+x.u||0,pj:String(
 // notes du jour et stock manquant : une fiche par personne par jour (synchronisée avec les logements, mais jamais affichée comme un logement)
 const cleanJr=x=>{const L=a=>(Array.isArray(a)?a:[]).filter(e=>Array.isArray(e)&&e[1]).slice(-60).map(e=>[+e[0]||0,String(e[1]).slice(0,200)]);return{id:String(x.id),k:'jr',t:+x.t||0,u:+x.u||0,pj:String(x.pj||''),p:String(x.p||''),day:String(x.day||''),who:String(x.who||'').slice(0,30),tx:L(x.tx),sk:L(x.sk)}};
 // travail assigné (k:'ta') : à qui, quoi (une case du chantier ou un texte), où (logements ou étages entiers), pour quel jour
-const cleanTa=x=>({id:String(x.id),k:'ta',t:+x.t||0,u:+x.u||0,pj:String(x.pj||''),p:String(x.p||''),day:String(x.day||'').slice(0,10),to:String(x.to||'').slice(0,30),by:String(x.by||'').slice(0,30),ck:String(x.ck||'').slice(0,8),tx:String(x.tx||'').slice(0,200),nt:String(x.nt||'').slice(0,200),tw:(Array.isArray(x.tw)?x.tw:[]).map(v=>String(v).slice(0,30)).slice(0,8),lg:(Array.isArray(x.lg)?x.lg:[]).map(v=>String(v).slice(0,12)).slice(0,300),et:(Array.isArray(x.et)?x.et:[]).map(v=>String(v).slice(0,20)).slice(0,20),...(x.done&&x.done.t?{done:{t:+x.done.t,by:String(x.done.by||'').slice(0,30)}}:{})});
+const cleanTa=x=>({id:String(x.id),k:'ta',t:+x.t||0,u:+x.u||0,pj:String(x.pj||''),p:String(x.p||''),day:String(x.day||'').slice(0,10),to:String(x.to||'').slice(0,30),by:String(x.by||'').slice(0,30),ck:String(x.ck||'').slice(0,8),tx:String(x.tx||'').slice(0,200),nt:String(x.nt||'').slice(0,200),ds:(Array.isArray(x.ds)?x.ds:[]).map(v=>String(v).slice(0,10)).filter(v=>/^\d{4}-\d\d-\d\d$/.test(v)).slice(0,7),tw:(Array.isArray(x.tw)?x.tw:[]).map(v=>String(v).slice(0,30)).slice(0,8),lg:(Array.isArray(x.lg)?x.lg:[]).map(v=>String(v).slice(0,12)).slice(0,300),et:(Array.isArray(x.et)?x.et:[]).map(v=>String(v).slice(0,20)).slice(0,20),...(x.done&&x.done.t?{done:{t:+x.done.t,by:String(x.done.by||'').slice(0,30)}}:{})});
 // message (k:'ms') : à toute l'équipe (to:'*') ou à une personne
 const cleanMs=x=>({id:String(x.id),k:'ms',t:+x.t||0,u:+x.u||0,pj:'ms:',from:String(x.from||'').slice(0,30),to:String(x.to||'*').slice(0,30)||'*',tx:String(x.tx||'').slice(0,600)});
 const KN=x=>x.k==='jr'||x.k==='sk'||x.k==='ta'||x.k==='ms';
@@ -1937,7 +1937,7 @@ document.addEventListener('click',lectBlock,true);document.addEventListener('foc
 function attUI(){try{lectUI()}catch(e){}const on=!!(TEAM&&TEAM.attente);document.body.classList.toggle('attente',on);$('#natt').hidden=!on;if(on)$('#natts').textContent='Demande faite au nom de '+(nomJ()||'?')+'.'}
 function bellUI(){const b=$('#nbell');if(!b)return;b.hidden=!TEAM;if(!TEAM){$('#nbellp').hidden=true;return}
  const items=[];if(TEAM.lecture)items.push(TEAM.demande?`<div class="bni"><p>Ta demande pour modifier attend l'accord de l'admin.<small>Tu peux déjà voir les chantiers.</small></p></div>`:`<div class="bni"><p>Tu es en mode lecture : tu vois les chantiers, mais tu ne peux pas cocher.</p><div class="row"><button type="button" class="btn" data-lask="1">Envoyer une demande pour modifier</button></div></div>`);if(TEAM.attente)items.push(`<div class="bni"><p>Ta demande pour rejoindre l'équipe attend l'accord de l'admin.<small>La page s'ouvrira toute seule quand il aura accepté.</small></p></div>`);
- try{if(taOn()){const sv=taSeen(),tn=Date.now();TA.filter(T=>taFor(T)&&taShow(T)&&!taDone(T)&&(!sv[T.id]||tn-sv[T.id]<6e5)).forEach(T=>items.push(`<div class="bni"><p><b>Travail${T.by?' de '+esc(nmC(T.by)):''}</b> : ${esc(taLab(T))}${taOu(T)?' · '+esc(taOu(T)):''}<small>${esc(pjName(T.p))} · ${taJour(T.day)}${T.nt?' · '+esc(T.nt):''}</small></p><div class="row"><button type="button" class="btn pri" data-tago="${T.id}">Voir</button></div></div>`))}}catch(e){}
+ try{if(taOn()){const sv=taSeen(),tn=Date.now();TA.filter(T=>taFor(T)&&taShow(T)&&!taDone(T)&&(!sv[T.id]||tn-sv[T.id]<6e5)).forEach(T=>items.push(`<div class="bni"><p><b>Travail${T.by?' de '+esc(nmC(T.by)):''}</b> : ${esc(taLab(T))}${taOu(T)?' · '+esc(taOu(T)):''}<small>${esc(pjName(T.p))} · ${taJours(T)}${T.nt?' · '+esc(T.nt):''}</small></p><div class="row"><button type="button" class="btn pri" data-tago="${T.id}">Voir</button></div></div>`))}}catch(e){}
  ACCES.forEach(a=>items.push(`<div class="bni"><p><b>${esc(a.nom)}</b> demande l'autorisation de modifier.<small>${a.t?quandN(a.t):''}</small></p><div class="row"><button type="button" class="btn pri" data-acc="${esc(a.dev)}" data-oui="1">Accepter</button><button type="button" class="btn" data-acc="${esc(a.dev)}" data-oui="0">Refuser</button></div></div>`));
  $('#nbelll').innerHTML=items.length?items.join(''):'<p class="bnone">Aucune notification.</p>';
  const c=ACCES.length+(()=>{try{return taOn()?taNew().length:0}catch(e){return 0}})();$('#nbellc').hidden=!c;$('#nbellc').textContent=c>9?'9+':String(c);b.setAttribute('aria-label',c?`Notifications : ${c}`:'Notifications')}
@@ -2430,6 +2430,14 @@ const taFor=T=>taWho(T).some(isMe);
 const tmrw=()=>dstr(Date.now()+864e5);
 const jourC=ds=>{if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'})};
 const taJour=d=>d===today()?'Aujourd\'hui':d===tmrw()?'Demain':d<today()?'Depuis '+jourC(d):jourC(d);
+const JNOM=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const dOf=ds=>{const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d)};
+// les 5 prochains jours ouvrables (à partir d'aujourd'hui, ou de lundi la fin de semaine)
+const taSem=()=>{const L=[];let t=Date.now();while(L.length<5){const d=new Date(t),w=d.getDay();if(w>0&&w<6)L.push(dstr(t));t+=864e5}return L};
+const taDays=T=>T.ds&&T.ds.length?T.ds:[T.day];
+const taLast=T=>taDays(T).slice().sort().pop();
+const jNom=d=>{const x=dOf(d),n=JNOM[x.getDay()];return n.charAt(0).toUpperCase()+n.slice(1)+' '+x.getDate()};
+const taJours=T=>{const D=taDays(T).slice().sort();if(D.length===1)return (D[0]<today()?'Depuis ':'')+jNom(D[0]);const S=taSem();if(D.length===5&&D.every(d=>S.includes(d)))return 'Toute la semaine';return D.map(d=>{const n=JNOM[dOf(d).getDay()];return n.charAt(0).toUpperCase()+n.slice(1,3)}).join(', ')};
 const LSJ=(k,v)=>{const key=k+KS(TEAM);if(v===undefined){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
 let taAcc=null,taAccT=0,taAccA=[],taNmEd=false;
 // noms cachés par le super admin (une fiche « ms_noms » invisible dans les messages)
@@ -2452,7 +2460,7 @@ const taHas=(n,k)=>!!(n.ins&&n.ins[k])||(k==='an'?ckOn(n,'an')&&slvNeed(n):ckOn(
 function taTargets(T){const L=new Set(T.lg.map(nrm)),E=new Set(T.et);return NT.filter(n=>n.pj===T.p&&(L.has(nrm(n.log))||E.has(floorOf(n.log)))&&(!T.ck||taHas(n,T.ck)))}
 const taProg=T=>{const L=taTargets(T);return[T.ck?L.filter(n=>n.ins[T.ck]).length:0,L.length]};
 const taDone=T=>T.ck?(([a,b])=>b>0&&a===b)(taProg(T)):!!T.done;
-const taShow=T=>T.day>=today()||!taDone(T);
+const taShow=T=>taLast(T)>=today()||!taDone(T);
 const flLab=f=>f==='1er étage'?'RDC':f;
 const taOu=T=>[...T.et.map(f=>'tout le '+flLab(f)),...(T.lg.length?[T.lg.length>8?T.lg.slice(0,8).join(', ')+'…':T.lg.join(', ')]:[])].join(' · ');
 const taLab=T=>T.ck?ckLab(T.ck,T.p):T.tx;
@@ -2461,7 +2469,7 @@ const taNew=()=>{const sv=taSeen();return TA.filter(T=>taFor(T)&&taShow(T)&&!taD
 function taSeeAll(){const sv=taSeen(),t=Date.now();TA.filter(T=>taFor(T)).forEach(T=>{if(!sv[T.id])sv[T.id]=t});Object.keys(sv).forEach(k=>{if(!TA.some(T=>T.id===k))delete sv[k]});LSJ('frigoTaVu',sv)}
 let taWarn='',TF='',taForm=false,taDelArm='',taF={to:[],tin:'',ck:'',sel:[],fx:[],day:'t',lg:'',tx:'',nt:''},taOpen0=false,taKnown=null,taPruned=false;
 function taRow(T,mode){const done=taDone(T),[a,b]=taProg(T),A=taAdm(),mine=taFor(T),ou=taOu(T);
- const meta=[mode==='moi'?(T.by&&!isMe(T.by)?'de '+esc(nmC(T.by)):''):'',taJour(T.day),done&&T.done&&!T.ck?'fait par '+esc(nmC(T.done.by||'?')):'',T.nt?esc(T.nt):''].filter(Boolean).join(' · ');
+ const meta=[mode==='moi'?(T.by&&!isMe(T.by)?'de '+esc(nmC(T.by)):''):'',taJours(T),done&&T.done&&!T.ck?'fait par '+esc(nmC(T.done.by||'?')):'',T.nt?esc(T.nt):''].filter(Boolean).join(' · ');
  return `<div class="tai${done?' ok':''}${TF===T.id?' on':''}"><button type="button" class="tam" data-taf="${T.id}"><span class="tbx" aria-hidden="true">${done?'✓':''}</span><span class="tat"><b>${esc(taLab(T))}</b>${ou?` <span>· ${esc(ou)}</span>`:''}<small>${meta}</small></span>${T.ck?`<span class="tap">${a}/${b}</span>`:''}</button>${!T.ck&&(mine||A)?`<button type="button" class="tadn${done?' on':''}" data-tadn="${T.id}">${done?'Annuler':'Fait'}</button>`:''}${A?`<button type="button" class="tax${taDelArm===T.id?' arm':''}" data-tax="${T.id}" aria-label="Enlever ce travail">${taDelArm===T.id?'Enlever':'×'}</button>`:''}</div>`}
 // logements qui restent à faire pour un travail (ou tous les logements pour « Autre »)
 const taReste=(p,ck)=>NT.filter(n=>n.pj===p&&(!ck||(taHas(n,ck)&&!(n.ins&&n.ins[ck])))).sort(byLog);
@@ -2477,11 +2485,11 @@ function taFormHTML(){const p=realPj(),N=taPeople().filter(n=>!isMe(n)),H=nmHid(
  ${taF.ck?`<span class="lab">${ck?`${esc(ckLab(ck,p))} à faire : ${R.length} logement${R.length>1?'s':''}`:'Logements (optionnel)'}${sel.size?` · <b class="tasel">${sel.size} choisi${sel.size>1?'s':''}</b>`:''}</span>
  ${!R.length?`<p class="tnote" style="margin:0">${ck?'Tout est fait pour ce travail sur ce chantier.':'Aucun logement.'}</p>`:F.map(([f,L])=>{const all=L.every(n=>sel.has(n.log)),some=L.some(n=>sel.has(n.log)),open=taF.fx.includes(f);return `<div class="tafl"><button type="button" class="tafa" data-tafl="${esc(f)}" aria-pressed="${all}">${all?'✓ ':''}${f==='Autres'?'Autres':'Tout le '+esc(flLab(f))} <b>${L.length}</b></button><button type="button" class="lnkb" data-tafx="${esc(f)}">${open?'Cacher':some&&!all?`Choisir (${L.filter(n=>sel.has(n.log)).length})`:'Choisir'}</button></div>${open?`<div class="tachips talg">${L.map(n=>`<button type="button" data-talg="${esc(n.log)}" aria-pressed="${sel.has(n.log)}">${esc(n.log)}</button>`).join('')}</div>`:''}`}).join('')}
  <input class="nin" id="ta_lg" autocomplete="off" placeholder="ou des numéros : 601, 602 ou 601-610" value="${esc(taF.lg)}">`:''}
- <span class="lab">Pour</span><div class="tachips">${ch('day','t','Aujourd\'hui',taF.day!=='d')}${ch('day','d','Demain',taF.day==='d')}</div>
+ <span class="lab">Quels jours</span><div class="tachips">${(()=>{const S=taSem(),D=taF.ds&&taF.ds.length?taF.ds:[S[0]];return S.map(d=>{const x=dOf(d),n=JNOM[x.getDay()];return `<button type="button" data-taday="${d}" aria-pressed="${D.includes(d)}">${n.charAt(0).toUpperCase()+n.slice(1)} ${x.getDate()}</button>`}).join('')+`<button type="button" class="taeq" data-taday="*" aria-pressed="${S.every(d=>D.includes(d))}">Toute la semaine</button>`})()}</div>
  <label class="lab" for="ta_nt">Note (optionnel)</label><input class="nin" id="ta_nt" maxlength="200" autocomplete="off" placeholder="ex. commence par le côté nord" value="${esc(taF.nt)}">
  <p class="tamsg" id="ta_msg" hidden></p><div class="rbtns"><button type="button" class="btn pri" data-tasend="1">Envoyer${who.length?' à '+esc(who.map(nmC).join(' + ')):''}</button><button type="button" class="btn" data-tacx="1">Annuler</button></div></div>`}
 function taPrune(){const d30=dstr(Date.now()-30*864e5),t60=Date.now()-60*864e5;let ch=false;
- TA=TA.filter(T=>{if(T.day&&T.day<d30){markDel(T.id);ch=true;return false}return true});MS=MS.filter(x=>{if(x.id!==MSNOMS&&x.t&&x.t<t60){markDel(x.id);ch=true;return false}return true});if(ch)ntSave()}
+ TA=TA.filter(T=>{if(T.day&&taLast(T)<d30){markDel(T.id);ch=true;return false}return true});MS=MS.filter(x=>{if(x.id!==MSNOMS&&x.t&&x.t<t60){markDel(x.id);ch=true;return false}return true});if(ch)ntSave()}
 function tafbUI(){const el=$('#ntafb');if(!el)return;const T=TF&&TA.find(x=>x.id===TF&&x.p===realPj());if(!T){TF='';el.hidden=true;return}const[a,b]=taProg(T);el.hidden=false;
  el.innerHTML=`<span><b>${esc(taLab(T))}</b>${taOu(T)?' · '+esc(taOu(T)):''}<small>${a} sur ${b} fait${a>1?'s':''} · travail de ${esc(taWho(T).map(nmC).join(' + '))}</small></span><button type="button" data-tafx="1">Tout voir</button>`}
 function taUI(force){const c=$('#nta');if(!c)return;const p=realPj();
@@ -2512,7 +2520,7 @@ function taSend(){const p=realPj(),m=$('#ta_msg'),err=t=>{if(m){m.textContent=t;
  if(bad.length)return err(`${bad.length>1?'Ces logements n\'existent':'Ce logement n\'existe'} pas dans ce chantier : ${bad.join(', ')}.`);
  if(ck&&!lg.length)return err('Choisis les logements : un étage entier, ou touche « Choisir ».');
  if(ck){const no=lg.map(l=>byN.get(nrm(l))).filter(n=>n&&!taHas(n,ck)).map(n=>n.log);if(no.length)return err(`Pas de case ${ckLab(ck,p)} pour : ${no.join(', ')}.`)}
- const T=cleanTa({id:'ta_'+now().toString(36)+Math.random().toString(36).slice(2,6),k:'ta',t:now(),u:now(),pj:'ta:'+p,p,day:taF.day==='d'?tmrw():today(),to:W.join(', ').slice(0,30),tw:W,by:moiN(),ck,tx,nt:String(taF.nt||'').trim(),lg:lg.sort((a,b)=>String(a).localeCompare(String(b),'fr',{numeric:true})),et:[]});
+ const T=cleanTa({id:'ta_'+now().toString(36)+Math.random().toString(36).slice(2,6),k:'ta',t:now(),u:now(),pj:'ta:'+p,p,...(()=>{const S=taSem(),D=(taF.ds&&taF.ds.length?taF.ds:[S[0]]).slice().sort();return{day:D[0],ds:D}})(),to:W.join(', ').slice(0,30),tw:W,by:moiN(),ck,tx,nt:String(taF.nt||'').trim(),lg:lg.sort((a,b)=>String(a).localeCompare(String(b),'fr',{numeric:true})),et:[]});
  TA.push(T);if(taFor(T)){const sv=taSeen();sv[T.id]=Date.now();LSJ('frigoTaVu',sv)}if(taKnown)taKnown.add(T.id);taForm=false;ntSave();ntRender();flash(`Travail envoyé à ${W.map(nmC).join(' + ')}.`,2600)}
 try{$('#nta').addEventListener('input',e=>{const t=e.target;if(t.id==='ta_to'){taF.tin=t.value}else if(t.id==='ta_tx')taF.tx=t.value;else if(t.id==='ta_lg')taF.lg=t.value;else if(t.id==='ta_nt')taF.nt=t.value});}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
 try{$('#nta').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
@@ -2525,6 +2533,7 @@ try{$('#nta').addEventListener('click',e=>{const b=e.target.closest('button');if
  if(D.tafl){const f=D.tafl,L=taReste(realPj(),taF.ck==='_'?'':taF.ck).filter(n=>(floorOf(n.log)||'Autres')===f).map(n=>n.log),all=L.every(l=>taF.sel.includes(l));taF.sel=all?taF.sel.filter(l=>!L.includes(l)):[...new Set([...taF.sel,...L])];taUI(true);return}
  if(D.tafx){const f=D.tafx;taF.fx=taF.fx.includes(f)?taF.fx.filter(x=>x!==f):[...taF.fx,f];taUI(true);return}
  if(D.talg){const l=D.talg;taF.sel=taF.sel.includes(l)?taF.sel.filter(x=>x!==l):[...taF.sel,l];taUI(true);return}
+ if(D.taday){const S=taSem(),cur=taF.ds&&taF.ds.length?taF.ds:[S[0]];if(D.taday==='*')taF.ds=S.every(d=>cur.includes(d))?[S[0]]:[...S];else{const v=D.taday;let n=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];taF.ds=n.length?n:[v]}taUI(true);return}
  if(D.tag){const g=D.tag,v=D.v;if(g==='to'){taF.to=taF.to.some(x=>wk(x)===wk(v))?taF.to.filter(x=>wk(x)!==wk(v)):[...taF.to,v]}else if(g==='ck'){taF.ck=taF.ck===v?'':v;taF.sel=[];taF.fx=[]}else if(g==='day')taF.day=v;taUI(true);return}
  if(D.tasend){taSend();return}
  if(D.taf){const T=TA.find(x=>x.id===D.taf);if(!T||!T.ck)return;TF=TF===T.id?'':T.id;if(TF){const L=taTargets(T);st.nx=L.length===1?L[0].id:null;st.nf=''}ntRender();if(TF){const el=$('#ntafb');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})}return}
@@ -2821,7 +2830,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='168';const APPV='2026-12-11T22:33:41Z',APPN='168';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='169';const APPV='2026-12-11T22:39:35Z',APPN='169';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
