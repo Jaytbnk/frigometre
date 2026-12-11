@@ -195,7 +195,7 @@ async function lire(src){
 (async()=>{try{
 // le fichier binaire (site GitHub) ou sa copie en JSON (artifact Claude, qui ne sert pas les .bin)
  async function charger(){
-  try{const b=await lire(window.HMODEL||'hector-maquette.bin');const hl=new DataView(b).getUint32(0,true);
+  try{const b=await lire(window.HMODEL||'hector-maquette-2.bin');const hl=new DataView(b).getUint32(0,true);
    if(hl>16&&hl<200000&&new Uint8Array(b,4,1)[0]===123)return b}catch(e){}
   const j=JSON.parse(new TextDecoder().decode(await lire('hector-maquette.json'))),s=atob(j.data),u=new Uint8Array(s.length);
   for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
