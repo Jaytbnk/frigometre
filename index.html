@@ -253,14 +253,6 @@ body.msopen{overflow:hidden}
 #nfilt{flex-direction:column;gap:6px;overflow-x:auto}
 #nfilt .frow{display:flex;gap:6px;width:max-content}
 </style>
-<style id="ipad2">
-#nleft{display:contents}
-@media (min-width:820px){
- body:not(.picking):not(.welcome) #p-nt>#nleft{display:flex;flex-direction:column;grid-column:1;grid-row:1/span 20;align-self:start;position:sticky;top:calc(10px + env(safe-area-inset-top,0px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
- body:not(.picking):not(.welcome) #nleft::-webkit-scrollbar{display:none}
- body:not(.picking):not(.welcome) #nleft>*{flex:none;max-width:none!important;min-width:0}
-}
-</style>
 <style id="liste2">
 .ngrp{scroll-margin-top:14px;min-height:36px}
 .ngrp .chev{font-size:16px}
@@ -807,7 +799,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   .rbtns .btn{flex:1 1 140px}
   .btn.okb{background:var(--ok);border-color:var(--ok);color:var(--q3)}.btn.badb{background:var(--hi);border-color:var(--hi);color:var(--q3)}
   </style>
-  <div id="nleft"><div style="max-width:720px">
+  <div style="max-width:720px">
    <details class="more teamd" id="teamd"><summary><i class="tdot" id="tdot"></i><b id="tsumn">Mémoire d'équipe</b><span class="tsync" id="nsync"></span><span class="tpills" id="tpills"></span></summary><div class="in">
     <section class="tsec"><div class="tsh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><h3>Compte</h3></div>
      <div class="accw" id="accw"></div>
@@ -847,7 +839,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   
   <details class="card infoc" id="nsk" hidden><summary>Stock à prévoir / manquant <small id="nsks"></small></summary><div class="ib"><div class="skadd"><input class="nin" id="nski" maxlength="200" autocomplete="off" placeholder="Ce qui manque : tuyau 3/8, roulette de tape…"><button type="button" class="btn pri" id="nska">Ajouter</button></div><div id="nskl"></div><p class="tnote" id="nskh" hidden style="margin:6px 0 0">Un admin enlève les articles de la liste quand ils sont achetés.</p></div></details>
   <details class="card infoc" id="njr" hidden><summary>Journal du chantier <small id="njrs"></small></summary><div class="ib"><div class="jq" id="njrqw" hidden><input class="nin" id="njrq" type="text" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Chercher un logement : 212, Gym…" aria-label="Chercher un logement dans le journal"><button type="button" class="btn" id="njrqx" hidden>Effacer</button></div><div id="njrqr" hidden></div><div id="njrday"><div class="jnav"><button type="button" class="btn" id="njrp" aria-label="Jour précédent avec des changements">‹</button><input type="date" class="nin" id="njrd"><button type="button" class="btn" id="njrn" aria-label="Jour suivant avec des changements">›</button></div><div class="jadd" id="njradd"><div class="jmode" role="group" aria-label="Type d'ajout"><button type="button" data-jm="tx" aria-pressed="true">Note du jour</button></div><div class="jrow"><input class="nin" id="njri" maxlength="200" autocomplete="off" placeholder="Ex. débarqué la livraison, rangé le stock…"><button type="button" class="btn pri" id="njra">Ajouter</button></div><div id="njrmine"></div></div><div id="njrb"></div><div class="nbtns"><button type="button" class="btn pri" id="njrcp" hidden>Copier le résumé du jour</button></div><p class="nwarn" id="njrmsg" role="status"></p><textarea class="nin" id="njrta" rows="8" hidden readonly></textarea></div></div></details>
-  </div><div style="max-width:720px" id="nwork">
+  <div style="max-width:720px" id="nwork">
    <div class="nbtns" style="margin-top:16px"><button class="btn pri" type="button" id="nnew" style="flex:1">+ Ajouter un logement</button></div>
    <div class="card gcard" id="nformc" hidden style="--c:var(--lo);margin-top:12px">
     <div class="ghead"><h2 id="ntt">Ajouter un logement</h2></div>
@@ -2624,7 +2616,7 @@ function card(n){
  h+='<div class="ptst zt">';
  const mmDone=n.mm?`<div class="step s2"><i style="background:var(--st4)">M</i><div>Mise en marche faite${n.mm!=='?'?` le <b>${fd(n.mm)}</b>`:''}${byT(n,'mm')}${!c?' <span class="sub" style="display:inline">· sans vérification de pression enregistrée</span>':''}<span class="slk"><button type="button" data-rm="${n.id}" data-rk="mm">Enlever</button></span></div></div>`:'';
  if(!pr&&n.mm){h+=`<div class="steps">${mmDone}</div>`}
- else if(!pr){h+=sg===1?`<div class="ready">● Prêt à mettre en pression</div>`:''}
+ else if(!pr){}
  else{h+=`<div class="steps"><div class="step s1"><i>P</i><div>Mis sous pression${pr.date?` le <b>${fd(pr.date)}${+pr.t?' à '+new Date(+pr.t).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}).replace(':',' h '):''}</b>`:''}${pr.p?` à <b>${esc(pr.p)} psig</b>`:''}${pr.ta?` · ${esc(pr.ta)}`:''}${byT(n,'pr')}<span class="slk"><button type="button" data-pe="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="pr">Enlever</button></span></div></div>`;
   h+=c?`<div class="step s2"><i>V</i><div>Vérifié${c.date?` le <b>${fd(c.date)}</b>`:''}${c.p?` : <b>${esc(c.p)} psig</b>`:''}${isFinite(df)?` (${sgn(df)} psig)`:''}${c.r?` · <b style="color:${c.r==='ok'?'var(--ok)':'var(--hi)'}">${c.r==='ok'?'Tient la pression':'Baisse / fuite'}</b>`:''}${c.v?` · vide <b>${esc(c.v)} microns</b>`:''}${byT(n,'chk')}<span class="slk"><button type="button" data-nc="${n.id}">Modifier</button><button type="button" data-rm="${n.id}" data-rk="chk">Enlever</button></span>${c.n?`<div class="sub">${esc(c.n)}</div>`:''}</div></div>`
    :`<div class="step s2"><i>V</i><div><div class="wait">À vérifier quand tu veux</div>${chronoHTML(pr)}</div></div>`+mmDone;
@@ -3099,7 +3091,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='191';const APPV='2026-12-12T17:59:11Z',APPN='191';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='192';const APPV='2026-12-12T18:10:11Z',APPN='192';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
