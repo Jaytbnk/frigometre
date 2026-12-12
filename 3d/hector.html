@@ -389,7 +389,8 @@ const FAUX=[];
  for(let z=-300;z<=330;z+=rr(48,66)){const x=18+rr(-4,6);if(place(x,z,17))blocs.push([x,z,rr(22,30),rr(16,22),rr(7,12),0])}
  for(let x=140;x<=330;x+=rr(50,70)){const z=CZ+rr(-30,30);if(place(x+30,z,17))blocs.push([x+30,z,rr(18,24),rr(22,30),rr(7,10),0])}
  const BC=['#c9c2b6','#b3ada3','#d2c8b4','#a89a8c','#bfc4c8','#9b7a66'].map(c=>new THREE.Color(c));
- const ib=inst(B,facade(6,2,[1,0,0,1,0,1,0]),blocs,o=>setM(o[0],o[4]/2,o[1],o[5],o[2],o[4],o[3]),false);blocs.forEach((o,i)=>ib.setColorAt(i,pick(BC)));
+ const fb=facade(6,2,[1,0,0,1,0,1,0]),TP=new THREE.MeshStandardMaterial({color:'#8d8a84',roughness:1});
+ const ib=inst(B,[fb,fb,TP,TP,fb,fb],blocs,o=>setM(o[0],o[4]/2,o[1],o[5],o[2],o[4],o[3]),false);blocs.forEach((o,i)=>ib.setColorAt(i,pick(BC)));
  // maisons, des deux côtés de chaque rue
  const maisons=[];
  rues.forEach(s=>{const ew=s[2]>s[3];for(const cote of [-1,1]){
@@ -416,11 +417,11 @@ const hemi=new THREE.HemisphereLight('#cfe2ff','#56643f',.7);S.add(hemi);
 const pmrem=new THREE.PMREMGenerator(R);const skyScene=new THREE.Scene();const sky2=new Sky();sky2.scale.setScalar(5000);skyScene.add(sky2);
 let envRT=null;
 const MODES={
- jour:{el:33,az:-52,tur:5,ray:1.4,mie:.005,exp:.56,sun:3.2,sc:'#fff1de',hemi:.7,fog:'#e3ecf4',fk:1.3,zen:'#1552c8',zk:1.1,top:.3,glow:.25,win:0,lamp:0,bloom:.14,pool:0,warm:.35,vig:.7},
+ jour:{el:33,az:-52,tur:5,ray:1.4,mie:.005,exp:.56,sun:3.2,sc:'#fff1de',hemi:.7,fog:'#d9e8f8',fk:1.9,zen:'#3a7be6',zk:1.5,top:.3,glow:.25,win:0,lamp:0,bloom:.14,pool:0,warm:.35,vig:.5},
  nuit:{el:-9,az:-70,tur:6,ray:1.2,mie:.004,exp:.95,sun:1.5,sc:'#b4c4ff',hemi:.62,fog:'#27365c',fk:1.25,zen:'#16224a',zk:1.2,top:.5,glow:0,win:1.15,lamp:2.6,bloom:.45,pool:1.1,warm:.3,vig:.6},
 };
 // ciel de Blender au-dessus de l'horizon, fondu dans la brume claire près de l'horizon
-Object.assign(MODES.jour,{bgk:2.6,envk:1.7,ph:.16,ck:.92,cc:'#ffffff',cck:1.75,sb:.42});Object.assign(MODES.nuit,{bgk:3.4,envk:1.6,ph:.14,ck:.35,cc:'#39456b',cck:1,sb:0});
+Object.assign(MODES.jour,{bgk:2.6,envk:1.7,ph:.16,ck:.92,cc:'#ffffff',cck:1.75,sb:.85});Object.assign(MODES.nuit,{bgk:3.4,envk:1.6,ph:.14,ck:.35,cc:'#39456b',cck:1,sb:0});
 // la brume ferme l'horizon : au-delà du terrain, tout se fond dans la même couleur que le bas du ciel
 const fog=new THREE.Fog('#e9eef1',150,345);S.fog=fog;
 const HAZE=new THREE.ShaderMaterial({uniforms:{uT:TIME,ck:{value:0},cc:{value:new THREE.Color()},sb:{value:0},rot:{value:0},pano:{value:null},pk:{value:1},hp:{value:0},ph:{value:.16},c:{value:new THREE.Color()},z:{value:new THREE.Color()},sunD:{value:new THREE.Vector3()},sunC:{value:new THREE.Color()},top:{value:.3}},side:THREE.BackSide,depthWrite:false,fog:false,
