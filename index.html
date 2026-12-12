@@ -217,6 +217,13 @@ body.msopen{overflow:hidden}
 .ipr.ok .ipn{color:var(--ok)}
 .ipr.ok .ipb i{background:var(--ok)}
 </style>
+<style id="tri">
+.tri{display:inline-flex;flex:none;color:var(--hi);line-height:0}
+.tri svg{width:24px;height:24px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--hi) 45%,transparent))}
+.fleak .tri svg{width:20px;height:20px}
+.fleak{display:inline-flex;align-items:center;gap:4px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
 <style id="reglages">
 .regb svg{width:21px;height:21px}
 .taf .lab{display:block}
@@ -2450,11 +2457,13 @@ function pbAlert(n){if(!n.kk&&!n.pb)return '';const p=n.pb||{k:'kink',n:'',d:n.k
 function pbZone(n){if(n.kk||n.pb)return '';
  if(ntPb!==n.id)return `<button type="button" class="pbb" data-pbo="${n.id}">${PBW}Signaler un problème</button>`;
  return `<div class="vform pbf"><div class="full"><span class="lab">Signaler un problème : choisis ce qui se passe</span><div class="pbo">${Object.entries(PBL).map(([k,l])=>`<button type="button" data-pbk="${k}" aria-pressed="${k===ntPbK}">${l}</button>`).join('')}</div></div><div class="full"><label class="lab" for="pb_n">Note (optionnel)</label><input class="nin" id="pb_n" maxlength="200" autocomplete="off" placeholder="ex. ligne de gaz pliée derrière le mur"></div><div class="full rbtns"><button class="btn badb" type="button" data-pbs="${n.id}">Signaler</button><button class="btn" type="button" data-pbx="1">Annuler</button></div></div>`}
+const TRI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.9 18.5A2 2 0 0 0 3.6 21.5h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="currentColor"/><path d="M12 9v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="#fff"/></svg>';
+const triH=t=>`<span class="tri" role="img" aria-label="${esc(t)}" title="${esc(t)}">${TRI}</span>`;
 function card(n){
  const c=n.chk,pr=n.pr,sg=stage(n),RS=reqS(n),done=RS.filter(([k])=>n.ins[k]).length,pj=st.pj===''&&pjName(n.pj)?`<span class="pjt">${esc(pjName(n.pj))}</span>`:'';
  const pill=n.kk?'<span class="spill sp4">Ligne kinkée</span>':n.pb?`<span class="spill sp4">${esc(PBL[n.pb.k]||'Problème')}</span>`:sg===0?`<span class="spill sp0">Non complété ${done}/${RS.length}</span>`:sg===1?'<span class="spill sp1">Prêt pour la pression</span>':sg===2?'<span class="spill sp2">Sous pression</span>':sg===4?'<span class="spill sp5">En marche</span>':c.r==='bad'?'<span class="spill sp4">Fuite</span>':mmReady(n)?'<span class="spill sp3">Prêt pour la mise en marche</span>':`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`;
  if(st.nx!==n.id){const sub=[floorOf(n.log).replace(' étage',''),n.loc?LOCS[n.loc]:'',st.pj===''?pjName(n.pj):'',n.ph&&n.ph.length?n.ph.length+' photo'+(n.ph.length>1?'s':''):''].filter(Boolean).join(' · ');
-  return `<div class="trow s${sg}${(c&&c.r==='bad')||n.kk||n.pb?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}${sg===1?'<span class="tpr"> · prêt pour la pression</span>':''}</span>${n.kk?'<span class="spill sp4">Ligne kinkée</span>':n.pb?`<span class="spill sp4">${esc(PBL[n.pb.k]||'Problème')}</span>`:sg<=1?`<span class="dots" aria-label="${done} étapes sur ${RS.length}">${RS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?'<span class="spill sp4">Fuite</span>':sg===3&&!mmReady(n)?`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`:''}<i class="opn" aria-hidden="true"></i></button></div>`}
+  return `<div class="trow s${sg}${(c&&c.r==='bad')||n.kk||n.pb?' bad':''}" data-card="${n.id}"><button type="button" class="trh" data-x="${n.id}" aria-label="Ouvrir le logement ${esc(n.log)}"><b>${esc(n.log)}</b><span class="tsub">${esc(sub)}${sg===1?'<span class="tpr"> · prêt pour la pression</span>':''}</span>${n.kk?triH('Ligne kinkée'):n.pb?triH(PBL[n.pb.k]||'Problème'):sg<=1?`<span class="dots" aria-label="${done} étapes sur ${RS.length}">${RS.map(([k])=>`<i class="${n.ins[k]?'on':''}"></i>`).join('')}</span>`:sg===2&&pr&&(pr.t||pr.date)?chronoHTML(pr,true):c&&c.r==='bad'?triH('Fuite'):sg===3&&!mmReady(n)?`<span class="spill sp3b">Reste ${mmMiss(n).join(' + ')}</span>`:''}<i class="opn" aria-hidden="true"></i></button></div>`}
  const p0=pr?num(pr.p):NaN,p1=c?num(c.p):NaN,df=p1-p0,sgn=x=>`${x>0?'+':''}${String(Math.round(x*10)/10).replace('.',',')}`;
  let h=`<div class="tcard s${sg} ${c&&c.r?c.r:''}${(n.kk||n.pb)&&!(c&&c.r==='bad')?' bad':''}${ntOpenA===n.id?' opening':''}" data-card="${n.id}"><div class="th" data-x="${n.id}" role="button" aria-label="Replier"><h3>${esc(n.log)}</h3>${floorOf(n.log)?`<span class="flo">${floorOf(n.log)}</span>`:''}${pj}${pill}</div>${n.ty?`<div class="cty">${esc(tyTxt(n.ty))}</div>`:''}`;
  const act=ntAct&&ntAct.id===n.id?ntAct.kind:null,t=today();
@@ -2712,7 +2721,7 @@ function ntRender(){setTimeout(presence,800);try{attUI();bellUI()}catch(e){}
  const pjK=realPj(),kOn=k=>pjK?ckOn({pj:pjK},k):true,KF=allK(pjK).filter(([k])=>kOn(k)).map(([k,l])=>['k:'+k,TODO[k]||todoLab(l),inPj.filter(n=>todoK(n,k)).length]).filter(([v,,c])=>c||st.nf===v);
  if(st.nf.startsWith('k:')&&!KF.some(([v])=>v===st.nf))st.nf='';
  const FILT=[...FILT0,...KF.map(([v,l])=>[v,l]),...FILTS];
- $('#nfilt').innerHTML=FILT.filter(([v])=>v!=='L'||nLeak).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':v.startsWith('k:')?(TCOL[v.slice(2)]||'#c9a8ff'):SCOL[+v]}"></i>`:''}${l}<b>${v===''?inPj.length:inPj.filter(n=>inFilt(n,v)).length}</b></button>`).join('');
+ $('#nfilt').innerHTML=FILT.filter(([v])=>v!=='L'||nLeak).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v==='L'?`<span class="tri" aria-hidden="true">${TRI}</span><span class="vh">Fuites et kinks</span>`:v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':v.startsWith('k:')?(TCOL[v.slice(2)]||'#c9a8ff'):SCOL[+v]}"></i>`:''}${v==='L'?'':l}<b>${v===''?inPj.length:inPj.filter(n=>inFilt(n,v)).length}</b></button>`).join('');
  {const pj=realPj(),can=!TEAM||isAdmin();$('#nopt').innerHTML=pj?'<span>Cases de ce chantier</span>'+allK(pj).map(([k,l])=>`<button type="button" data-ck="${k}" aria-pressed="${ckOn({pj},k)}"${can?'':' disabled'}>${esc(CKS[k]||l)}</button>`+(can&&CXRE.test(k)?`<button type="button" class="cxdel" data-cxdel="${k}" aria-label="Supprimer la case ${esc(l)}">×</button>`:'')).join('')+(can?'<div class="cxadd"><input class="nin" id="ncxn" maxlength="40" autocomplete="off" placeholder="Nouvelle case, ex. Calfeutrage fait"><button type="button" class="btn" id="ncxok">+ Ajouter</button></div>':'')+(can?'':'<small class="opth"><b>Seuls les admins peuvent ajouter ou enlever des cases.</b> Connecte-toi avec un compte admin (Mémoire d\'équipe › Compte).</small>')+'<small class="opth">Pour toute l\'équipe. Une case enlevée disparaît des logements et ne compte plus pour « prêt pour la pression » ni pour la mise en marche. Électricité est une case en plus, jamais obligatoire. Filage et finition, s\'ils sont actifs, sont demandés avant la mise en marche.</small>':'<span>Cases</span><small class="opth">Choisis un chantier pour régler ses cases.</small>'}
  progUI(NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj));bakUI();moiUI();
  if(FZ&&st.nx!==FZ.id)FZ=null;
@@ -2932,7 +2941,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='178';const APPV='2026-12-11T23:51:15Z',APPN='178';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='179';const APPV='2026-12-12T00:11:58Z',APPN='179';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
