@@ -249,6 +249,10 @@ body.msopen{overflow:hidden}
 .jqx{flex:1;min-width:0;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
 .jqx small{display:block;margin-top:2px;font-size:12.5px;color:var(--mute)}
 </style>
+<style id="f2rg">
+#nfilt{flex-direction:column;gap:6px;overflow-x:auto}
+#nfilt .frow{display:flex;gap:6px;width:max-content}
+</style>
 <style id="reglages">
 .regb svg{width:21px;height:21px}
 .taf .lab{display:block}
@@ -2777,7 +2781,7 @@ function ntRender(){setTimeout(presence,800);try{attUI();bellUI()}catch(e){}
  const pjK=realPj(),kOn=k=>pjK?ckOn({pj:pjK},k):true,KF=allK(pjK).filter(([k])=>kOn(k)).map(([k,l])=>['k:'+k,TODO[k]||todoLab(l),inPj.filter(n=>todoK(n,k)).length]).filter(([v,,c])=>c||st.nf===v);
  if(st.nf.startsWith('k:')&&!KF.some(([v])=>v===st.nf))st.nf='';
  const FILT=[...FILT0,...KF.map(([v,l])=>[v,l]),...FILTS];
- $('#nfilt').innerHTML=FILT.filter(([v])=>v!=='L'||nLeak).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v==='L'?`<span class="tri" aria-hidden="true">${TRI}</span><span class="vh">Fuites et kinks</span>`:v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':v.startsWith('k:')?(TCOL[v.slice(2)]||'#c9a8ff'):SCOL[+v]}"></i>`:''}${v==='L'?'':l}<b>${v===''?inPj.length:inPj.filter(n=>inFilt(n,v)).length}</b></button>`).join('');
+ $('#nfilt').innerHTML=FILT.filter(([v])=>v!=='L'||nLeak).map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.nf===v}"${v==='L'?' class="fleak"':''}>${v==='L'?`<span class="tri" aria-hidden="true">${TRI}</span><span class="vh">Fuites et kinks</span>`:v!==''?`<i class="dot" style="--c:${v==='L'?'var(--hi)':v.startsWith('k:')?(TCOL[v.slice(2)]||'#c9a8ff'):SCOL[+v]}"></i>`:''}${v==='L'?'':l}<b>${v===''?inPj.length:inPj.filter(n=>inFilt(n,v)).length}</b></button>`).join('');try{const F=$('#nfilt'),B=[...F.children];if(B.length>2){const h=Math.ceil(B.length/2),r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='frow';B.forEach((b,k)=>(k<h?r1:r2).appendChild(b));F.replaceChildren(r1,r2)}}catch(e){}
  {const pj=realPj(),can=!TEAM||isAdmin();$('#nopt').innerHTML=pj?'<span>Cases de ce chantier</span>'+allK(pj).map(([k,l])=>`<button type="button" data-ck="${k}" aria-pressed="${ckOn({pj},k)}"${can?'':' disabled'}>${esc(CKS[k]||l)}</button>`+(can&&CXRE.test(k)?`<button type="button" class="cxdel" data-cxdel="${k}" aria-label="Supprimer la case ${esc(l)}">×</button>`:'')).join('')+(can?'<div class="cxadd"><input class="nin" id="ncxn" maxlength="40" autocomplete="off" placeholder="Nouvelle case, ex. Calfeutrage fait"><button type="button" class="btn" id="ncxok">+ Ajouter</button></div>':'')+(can?'':'<small class="opth"><b>Seuls les admins peuvent ajouter ou enlever des cases.</b> Connecte-toi avec un compte admin (Mémoire d\'équipe › Compte).</small>')+'<small class="opth">Pour toute l\'équipe. Une case enlevée disparaît des logements et ne compte plus pour « prêt pour la pression » ni pour la mise en marche. Électricité est une case en plus, jamais obligatoire. Filage et finition, s\'ils sont actifs, sont demandés avant la mise en marche.</small>':'<span>Cases</span><small class="opth">Choisis un chantier pour régler ses cases.</small>'}
  progUI(NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj));bakUI();moiUI();
  if(FZ&&st.nx!==FZ.id)FZ=null;
@@ -2997,7 +3001,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='188';const APPV='2026-12-12T02:01:26Z',APPN='188';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='189';const APPV='2026-12-12T02:03:16Z',APPN='189';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
