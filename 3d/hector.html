@@ -21,12 +21,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;color:#f4f6f8;
 .ld.off{opacity:0;pointer-events:none}
 @media (max-width:720px){.tt h1{font-size:24px}.note{display:none}.bar{left:10px;right:10px;transform:none;bottom:calc(10px + env(safe-area-inset-bottom))}}
 .ld b{display:block;margin-top:10px;height:3px;width:180px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}.ld i{display:block;height:100%;width:0;background:#f4f6f8;transition:width .2s}
-.ld.err{color:#ffb4a8}
+.ld.err{color:#ffb4a8;text-align:center;padding:0 24px}.ld .rty{display:block;margin:16px auto 0;padding:11px 20px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:600 15px/1 inherit;font-family:inherit}.ld.err b{display:none}
 .lb{position:fixed;left:0;right:0;top:0;height:0;background:#000;transition:height .9s ease;pointer-events:none;z-index:2}.lb.b{top:auto;bottom:0}
 .fd{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1}
 .tt,.bar,.note{z-index:3}.ld{z-index:5}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c" aria-label="Rendu 3D du bâtiment Le Hector et de son terrain"></canvas>
 <div class="fd" id="fd"></div><div class="lb" id="lb1"></div><div class="lb b" id="lb2"></div>
@@ -38,7 +37,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;color:#f4f6f8;
  <div class="grp"><button id="film" type="button" aria-pressed="false">Film</button><button id="rot" type="button" aria-pressed="false">Tourner</button></div>
 </div>
 <div class="ld" id="ld"><div><span id="ldt">Chargement du bâtiment…</span><b><i id="ldb"></i></b></div></div>
-<script type="module">
+<script type="text/plain" id="code">
+window.__started=1;
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Sky} from 'three/addons/objects/Sky.js';
@@ -220,8 +220,8 @@ async function lire(src){
   m.castShadow=!/verre/.test(k);m.receiveShadow=true;if(k==='verre_gc')m.renderOrder=2;
   bldg.add(m)});
  R.shadowMap.needsUpdate=true;dirty=3;
- document.getElementById('ld').classList.add('off');
-}catch(e){const l=document.getElementById('ld');l.classList.add('err');document.getElementById('ldt').textContent='Le bâtiment n’a pas pu être chargé. Vérifie la connexion et rouvre la vue.'}})();
+ document.getElementById('ld').classList.add('off');window.__ok=1;try{sessionStorage.removeItem('h3d_retry')}catch(x){}
+}catch(e){window.__fail('Le bâtiment n’a pas pu être téléchargé. Vérifie la connexion.')}})();
 
 // ---------- terrain ----------
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),GRASS);ground.rotation.x=-Math.PI/2;ground.position.set(48,0,27);ground.receiveShadow=true;S.add(ground);
@@ -527,4 +527,26 @@ let last=performance.now(),lastR=0,lent=0;const T_DEBUT=performance.now();
  requestAnimationFrame(loop)})(last);
 window.__d={S,cam,C,HAZE,fog,MODES,setMode,comp,R,GRADE,bloom,THREE,filmer,goto,sun,hemi,get DPR(){return DPR}};
 if(window.self!==window.top){document.querySelector('.note').style.display='none'}
-</script></body></html>
+</script>
+<script>
+// Démarrage : la bibliothèque 3D est prise sur le site (dossier lib) ; sinon sur le serveur public. Si rien ne démarre, on le dit au lieu de rester sur « Chargement ».
+(function(){
+ var ld=document.getElementById('ld'),tx=document.getElementById('ldt'),dit=false;
+ function fail(msg){if(dit||window.__ok)return;dit=true;
+  var deja=false;try{deja=sessionStorage.getItem('h3d_retry')==='1'}catch(e){}
+  if(!deja){try{sessionStorage.setItem('h3d_retry','1')}catch(e){}tx.textContent='Un instant, nouvel essai…';setTimeout(function(){location.reload()},1200);return}
+  if(/webgl|context/i.test(msg))msg+=' Ferme complètement l’app, puis rouvre-la.';
+  ld.classList.add('err');ld.classList.remove('off');tx.textContent='La maquette ne démarre pas. '+msg;
+  var b=document.createElement('button');b.type='button';b.textContent='Réessayer';b.className='rty';b.onclick=function(){try{sessionStorage.removeItem('h3d_retry')}catch(e){}location.reload()};tx.parentNode.appendChild(b)}
+ window.__fail=fail;
+ window.addEventListener('error',function(e){if(!window.__ok)fail('Détail : '+(e&&e.message||'erreur de démarrage'))});
+ window.addEventListener('unhandledrejection',function(e){if(!window.__ok)fail('Détail : '+String(e&&e.reason&&e.reason.message||e&&e.reason||'erreur'))});
+ var LOCAL={'three':'./lib/three.module.min.js','three/addons/':'./lib/jsm/'},CDN={'three':'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','three/addons/':'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/'};
+ function go(map){var m=document.createElement('script');m.type='importmap';m.textContent=JSON.stringify({imports:map});document.head.appendChild(m);
+  var s=document.createElement('script');s.type='module';s.textContent=document.getElementById('code').textContent;
+  s.onerror=function(){fail('La bibliothèque 3D ne s’est pas téléchargée. Vérifie la connexion.')};document.body.appendChild(s);
+  setTimeout(function(){if(!window.__started)fail('La bibliothèque 3D ne répond pas. Vérifie la connexion.')},25000)}
+ fetch(LOCAL.three).then(function(r){go(r&&r.ok?LOCAL:CDN)},function(){go(CDN)});
+})();
+</script>
+</body></html>
