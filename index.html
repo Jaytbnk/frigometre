@@ -3091,7 +3091,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='192';const APPV='2026-12-12T18:10:11Z',APPN='192';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='193';const APPV='2026-12-12T18:11:57Z',APPN='193';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
@@ -3107,12 +3107,12 @@ window.__appn='192';const APPV='2026-12-12T18:10:11Z',APPN='192';try{const d=new
  const el=document.createElement('div');el.className='ptr';el.setAttribute('role','status');
  el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Tire pour actualiser</span>';
  document.body.appendChild(el);const lab=el.querySelector('span');
- let y0=null,x0=0,arm=false,busy=false;
+ let y0=null,x0=0,arm=false,busy=false,lastScr=0;addEventListener('scroll',()=>{lastScr=performance.now()},{passive:true});
  const reset=()=>{el.classList.remove('show','arm','drag');el.style.transform=''};
- addEventListener('touchstart',e=>{if(busy||scY()>2||!$('#phv').hidden||!$('#nformc').hidden||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;arm=false},{passive:true});
+ addEventListener('touchstart',e=>{if(busy||scY()>2||performance.now()-lastScr<700||e.touches[0].clientY>innerHeight*.6||!$('#phv').hidden||!$('#nformc').hidden||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;arm=false},{passive:true});
  addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);
   if(dy<=8||dx>dy||scY()>2){reset();arm=false;return}
-  el.classList.add('show','drag');el.style.transform=`translate(-50%,${Math.min(dy*.5,80)-20}px)`;arm=dy>120;el.classList.toggle('arm',arm);lab.textContent=arm?'Relâche pour actualiser':'Tire pour actualiser'},{passive:true});
+  el.classList.add('show','drag');el.style.transform=`translate(-50%,${Math.min(dy*.3,80)-20}px)`;arm=dy>250;el.classList.toggle('arm',arm);lab.textContent=arm?'Relâche pour actualiser':'Tire pour actualiser'},{passive:true});
  addEventListener('touchend',async()=>{if(y0==null)return;y0=null;if(!arm){reset();return}
   busy=true;el.classList.remove('drag');el.classList.add('busy');el.style.transform='translate(-50%,40px)';lab.textContent='Actualisation…';
   try{if(TEAM)await Promise.race([teamSync(),new Promise(r=>setTimeout(r,6000))])}catch(e){}
