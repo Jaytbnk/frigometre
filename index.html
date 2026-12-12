@@ -233,6 +233,17 @@ body.msopen{overflow:hidden}
 .adr[aria-pressed=true] i{background:var(--cu);border-color:var(--cu)}
 .admw{margin:0 0 4px;padding:8px 10px;border-radius:10px;border:1.5px dashed var(--st3);font-size:13.5px;line-height:1.35;color:var(--ink)}
 </style>
+<style id="jrq">
+.jq{display:flex;gap:8px;margin:2px 0 10px}.jq[hidden]{display:none}
+.jq .nin{flex:1;min-width:0}.jq .btn{flex:none}
+.jqd{margin:14px 0 6px;font:700 13px Figtree,sans-serif;color:var(--mute)}
+#njrqr .jql{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.jql li{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.jqt{flex:none;min-width:62px;margin-top:1px;padding:2px 6px;border-radius:6px;font:800 11px Figtree,sans-serif;text-align:center;border:1px solid currentColor}
+.jqc{color:var(--ok)}.jqn{color:var(--cu)}.jqf{color:var(--mute)}.jqp{color:var(--hi)}
+.jqx{flex:1;min-width:0;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.jqx small{display:block;margin-top:2px;font-size:12.5px;color:var(--mute)}
+</style>
 <style id="reglages">
 .regb svg{width:21px;height:21px}
 .taf .lab{display:block}
@@ -808,7 +819,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   <details class="card infoc tacard" id="nta" hidden><summary>Travaux du jour <small id="ntas"></small></summary><div class="ib" id="ntab"></div></details>
   
   <details class="card infoc" id="nsk" hidden><summary>Stock à prévoir / manquant <small id="nsks"></small></summary><div class="ib"><div class="skadd"><input class="nin" id="nski" maxlength="200" autocomplete="off" placeholder="Ce qui manque : tuyau 3/8, roulette de tape…"><button type="button" class="btn pri" id="nska">Ajouter</button></div><div id="nskl"></div><p class="tnote" id="nskh" hidden style="margin:6px 0 0">Un admin enlève les articles de la liste quand ils sont achetés.</p></div></details>
-  <details class="card infoc" id="njr" hidden><summary>Journal du chantier <small id="njrs"></small></summary><div class="ib"><div class="jnav"><button type="button" class="btn" id="njrp" aria-label="Jour précédent avec des changements">‹</button><input type="date" class="nin" id="njrd"><button type="button" class="btn" id="njrn" aria-label="Jour suivant avec des changements">›</button></div><div class="jadd" id="njradd"><div class="jmode" role="group" aria-label="Type d'ajout"><button type="button" data-jm="tx" aria-pressed="true">Note du jour</button></div><div class="jrow"><input class="nin" id="njri" maxlength="200" autocomplete="off" placeholder="Ex. débarqué la livraison, rangé le stock…"><button type="button" class="btn pri" id="njra">Ajouter</button></div><div id="njrmine"></div></div><div id="njrb"></div><div class="nbtns"><button type="button" class="btn pri" id="njrcp" hidden>Copier le résumé du jour</button></div><p class="nwarn" id="njrmsg" role="status"></p><textarea class="nin" id="njrta" rows="8" hidden readonly></textarea></div></details>
+  <details class="card infoc" id="njr" hidden><summary>Journal du chantier <small id="njrs"></small></summary><div class="ib"><div class="jq" id="njrqw" hidden><input class="nin" id="njrq" type="text" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Chercher un logement : 212, Gym…" aria-label="Chercher un logement dans le journal"><button type="button" class="btn" id="njrqx" hidden>Effacer</button></div><div id="njrqr" hidden></div><div id="njrday"><div class="jnav"><button type="button" class="btn" id="njrp" aria-label="Jour précédent avec des changements">‹</button><input type="date" class="nin" id="njrd"><button type="button" class="btn" id="njrn" aria-label="Jour suivant avec des changements">›</button></div><div class="jadd" id="njradd"><div class="jmode" role="group" aria-label="Type d'ajout"><button type="button" data-jm="tx" aria-pressed="true">Note du jour</button></div><div class="jrow"><input class="nin" id="njri" maxlength="200" autocomplete="off" placeholder="Ex. débarqué la livraison, rangé le stock…"><button type="button" class="btn pri" id="njra">Ajouter</button></div><div id="njrmine"></div></div><div id="njrb"></div><div class="nbtns"><button type="button" class="btn pri" id="njrcp" hidden>Copier le résumé du jour</button></div><p class="nwarn" id="njrmsg" role="status"></p><textarea class="nin" id="njrta" rows="8" hidden readonly></textarea></div></div></details>
   <div style="max-width:720px" id="nwork">
    <div class="nbtns" style="margin-top:16px"><button class="btn pri" type="button" id="nnew" style="flex:1">+ Ajouter un logement</button></div>
    <div class="card gcard" id="nformc" hidden style="--c:var(--lo);margin-top:12px">
@@ -2212,7 +2223,27 @@ function jrCopyText(){const D=jrEvents().filter(e=>e.day===jrDay),J=jrDayRecs(jr
  const body=G.length?G.map(g=>`${g.who}\n`+g.rows.map(r=>r.text!=null?`• Notes : ${r.text}`:`• ${r.label} : ${r.logs.join(', ')}${r.extra?` (${r.extra})`:''}`).join('\n')).join('\n\n'):'Aucun changement.';
  return `${pn} — ${fd(jrDay)}\n\n${body}`+(S.length?`\n\nStock à prévoir / manquant : ${S.map(m=>m.s).join(', ')}`:'')}
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}}
-function jrUI(){const pj=realPj()||st.pj==='_none';$('#njr').hidden=!pj;if(!pj)return;
+// recherche d'un logement dans tout le journal (admins seulement)
+function jrSearch(q0){const q=nrm(q0),pj=jrPj();if(!q)return '';
+ const L=NT.filter(n=>st.pj==='_none'?!pjName(n.pj):n.pj===st.pj),ex=L.filter(n=>nrm(n.log)===q),LG=(ex.length?ex:L.filter(n=>nrm(n.log).startsWith(q))).sort(byLog),ok=new Set(LG.map(n=>nrm(n.log)));
+ const R=[];  // {t, day, who, tag, txt, log}
+ jrEvents().forEach(e=>{const mine=ok.has(nrm(e.log)),head=e.k==='hd'&&nrm(e.x).includes(q);if(!mine&&!head)return;
+  R.push({t:e.t||0,day:e.day,who:e.who,tag:'c',log:e.log,txt:(JLAB[e.k]||ckLab(e.k,realPj()))+(e.k==='pr'&&e.x?` (${e.x} psig)`:e.x?` (${e.x})`:'')})});
+ // les notes du jour écrites par les gars : celles qui nomment le logement
+ const noms=LG.map(n=>String(n.log).trim()).filter(Boolean),qa=nka(q0),num=/^\d+$/.test(q);
+ const parle=t=>{const T=nka(t);return (ex.length?noms:noms.concat([q0])).some(v=>{const k=nka(v);if(!k)return false;return /^\d+$/.test(k)?new RegExp('(^|[^0-9])'+k+'([^0-9]|$)').test(T):T.includes(k)})||(!num&&qa.length>=3&&T.includes(qa))};
+ JR.filter(r=>r.p===pj).forEach(r=>(r.tx||[]).forEach(([t,x])=>{if(parle(x))R.push({t:t||0,day:r.day,who:r.who||'?',tag:'n',txt:x})}));
+ // la note du logement et le problème signalé
+ LG.forEach(n=>{if(n.n)R.push({t:n.u||0,day:'',who:'',tag:'f',log:n.log,txt:n.n});if(n.pb&&n.pb.n)R.push({t:0,day:n.pb.d||'',who:n.pb.by||'?',tag:'p',log:n.log,txt:(PBL[n.pb.k]||'Problème')+' : '+n.pb.n})});
+ const tit=ex.length?`Logement ${esc(ex[0].log)}`:LG.length?`${LG.length} logement${LG.length>1?'s':''} : ${esc(LG.slice(0,6).map(n=>n.log).join(', '))}${LG.length>6?'…':''}`:`« ${esc(q0)} »`;
+ if(!R.length)return `<p class="jh">${tit}</p><p class="tnote">Rien dans le journal pour cette recherche.</p>`;
+ const nC=R.filter(r=>r.tag==='c').length,nN=R.length-nC,TAG={c:['Coché','jqc'],n:['Note','jqn'],f:['Fiche','jqf'],p:['Problème','jqp']};
+ const D=new Map();R.sort((a,b)=>(b.day||'').localeCompare(a.day||'')||b.t-a.t).slice(0,300).forEach(r=>{const k=r.day||'';if(!D.has(k))D.set(k,[]);D.get(k).push(r)});
+ const hm=t=>{if(!t)return '';const d=new Date(t);return `${d.getHours()} h ${String(d.getMinutes()).padStart(2,'0')}`};
+ return `<p class="jh">${tit} <span class="jx">· ${nC} case${nC>1?'s':''} cochée${nC>1?'s':''}, ${nN} note${nN>1?'s':''}</span></p>`+[...D].map(([day,rows])=>`<p class="jqd">${day?esc(fd(day)):'Note de la fiche du logement'}</p><ul class="jql">${rows.map(r=>`<li><span class="jqt ${TAG[r.tag][1]}">${TAG[r.tag][0]}</span><span class="jqx">${!ex.length&&r.log?`<b>${esc(r.log)}</b> · `:''}${esc(r.txt)}<small>${[r.who&&r.who!=='?'?esc(r.who):'',r.tag!=='f'&&r.t?hm(r.t):''].filter(Boolean).join(' · ')}</small></span></li>`).join('')}</ul>`).join('')}
+let jrQ='';
+function jrQUI(){const A=canAdm(),w=$('#njrqw');if(!w)return;w.hidden=!A;if(!A)jrQ='';const on=A&&!!jrQ.trim();$('#njrqx').hidden=!on;$('#njrqr').hidden=!on;$('#njrday').hidden=on;if(on){try{$('#njrqr').innerHTML=jrSearch(jrQ.trim())}catch(e){try{window.errShow(e,'recherche journal')}catch(x){}}}}
+function jrUI(){try{jrQUI()}catch(e){}const pj=realPj()||st.pj==='_none';$('#njr').hidden=!pj;if(!pj)return;
  const E=jrEvents(),days=[...new Set(E.map(e=>e.day).concat(JR.filter(r=>r.p===jrPj()&&r.tx.length).map(r=>r.day),SK.filter(r=>r.p===jrPj()&&!r.x).map(r=>r.day)))].sort();if(!jrDay)jrDay=today();$('#njrd').value=jrDay;
  $('#njrs').textContent=days.length?`${days.length} jour${days.length>1?'s':''}`:'';
  if(!$('#njr').open)return;
@@ -2222,6 +2253,7 @@ function jrUI(){const pj=realPj()||st.pj==='_none';$('#njr').hidden=!pj;if(!pj)r
  $('#njrcp').hidden=!D.length&&!hasJ;$('#njrmsg').textContent='';
  $('#njrb').innerHTML=`<p class="jh">${esc(fd(jrDay))} · toute la journée</p>`+(D.length||J.some(r=>r.tx.length)?jrBlock(D,J):'<p class="tnote">Aucun changement ce jour-là.</p>')+(S.length?`<p class="jh" style="margin-top:12px">Stock à prévoir / manquant <span class="jc">${S.filter(m=>!m.done).length}</span></p><ul class="jsk">${S.map(m=>`<li class="${m.done?'jdone':''}"><span>${esc(m.s)}${m.who.length?` <span class="jx">(${esc(m.who.join(', '))})</span>`:''}${m.done?` <span class="jx">— acheté${m.done.by?' par '+esc(m.done.by):''}</span>`:''}</span>${canAdm()?(m.done?`<button type="button" class="jbuy" data-skundo="${m.ids.join(',')}">Annuler</button>`:`<button type="button" class="jbuy on" data-skbuy="${m.ids.join(',')}">Acheté ✓</button>`):''}</li>`).join('')}</ul>${!canAdm()&&S.some(m=>!m.done)?'<p class="tnote" style="margin:4px 0 0">Un admin enlève les articles de la liste quand ils sont achetés.</p>':''}`:'')+(D.some(e=>!e.t)?'<p class="tnote" style="margin-top:10px">Les changements entrés avant le journal n\'ont pas d\'heure : ils sont classés par date.</p>':'')}
 $('#njr').addEventListener('toggle',jrUI);
+try{$('#njrq').addEventListener('input',e=>{jrQ=e.target.value;jrQUI()});$('#njrq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});$('#njrqx').addEventListener('click',()=>{jrQ='';$('#njrq').value='';jrQUI();$('#njrq').focus()})}catch(e){try{window.errShow(e,'recherche journal')}catch(x){}}
 let jrMode='tx';
 const jrWho=()=>MOI||'';
 // présence : une fiche du jour (vide) par personne et par chantier, rafraîchie aux 15 min quand l'app est ouverte (le widget montre qui est venu)
@@ -2959,7 +2991,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='180';const APPV='2026-12-12T00:31:08Z',APPN='180';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='181';const APPV='2026-12-12T01:06:59Z',APPN='181';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
