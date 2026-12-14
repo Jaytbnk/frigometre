@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;color:#f4f6f8;
 <canvas id="c" aria-label="Rendu 3D du bâtiment Le Hector et de son terrain"></canvas>
 <div class="fd" id="fd"></div><div class="lb" id="lb1"></div><div class="lb b" id="lb2"></div>
 <div class="tt"><h1>Le Hector</h1><p>700, boul. des Laurentides · Laval</p></div>
-<div class="note">Bâtiment tiré de la maquette Revit de l'architecte (TLA + Blanchette archi.design). Aménagement du terrain approximatif ; le quartier autour est inventé.</div>
+<div class="note">Bâtiment tiré de la maquette Revit de l'architecte (TLA + Blanchette archi.design). Aménagement du terrain approximatif.</div>
 <div class="bar" role="toolbar" aria-label="Vues et ambiance">
  <div class="grp" id="vues"></div><div class="sep"></div>
  <div class="grp" id="modes"></div><div class="sep"></div>
@@ -219,7 +219,7 @@ async function lire(src){
   m.scale.copy(sc);m.position.copy(mn).addScaledVector(sc,32768);
   m.castShadow=!/verre/.test(k);m.receiveShadow=true;if(k==='verre_gc')m.renderOrder=2;
   bldg.add(m)});
- R.shadowMap.needsUpdate=true;dirty=3;try{boite();if(!film&&!tw)placer(VUE0.a,VUE0.e,VUE0.f,cam.position,C.target)}catch(e){}
+ R.shadowMap.needsUpdate=true;dirty=3;try{couper();boite();if(!film&&!tw)placer(VUE0.a,VUE0.e,VUE0.f,cam.position,C.target)}catch(e){}
  document.getElementById('ld').classList.add('off');window.__ok=1;try{sessionStorage.removeItem('h3d_retry')}catch(x){}
 }catch(e){window.__fail('Le bâtiment n’a pas pu être téléchargé. Vérifie la connexion.')}})();
 
@@ -266,8 +266,6 @@ for(let z=-2;z<=58;z+=8)tree(103+rr(-1,1),z,1.05);
 // cour intérieure
 [[35,4],[42,26.5],[58,27],[63.5,5],[36.5,22],[63.5,23],[55,3],[31.8,8.6],[65.5,13.5],[40,9]].forEach(([x,z])=>tree(x,z,1.15,'d'));
 tree(P0[0],P0[1],1.5,'d');
-// voisinage : bosquets
-for(let i=0;i<70;i++){const a=rr(0,Math.PI*2),d=rr(75,175),x=48+Math.cos(a)*d*1.2,z=27+Math.sin(a)*d;if(x>-40&&x<-8)continue;if(x>-10&&x<80&&z>-50&&z<-4)continue;tree(x,z,rr(.9,1.5))}
 const TRUNK=new THREE.MeshStandardMaterial({color:'#5b4636',roughness:.9});
 const LEAF=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.85});
 // vent : les feuillages bougent doucement, avec des rafales qui traversent le terrain
@@ -360,55 +358,17 @@ inst(new THREE.BoxGeometry(2.2,.12,.16),POLE,LP,o=>setM(o[0]-1.1,7.95,o[1],0));
 inst(new THREE.BoxGeometry(.7,.12,.32),LAMP,LP,o=>setM(o[0]-2.1,7.86,o[1],0),false);
 const lampLights=LP.slice(1,7).map(([x,z])=>{const l=new THREE.PointLight('#ffcf8f',0,26,1.6);l.position.set(x-2.1,7.4,z);S.add(l);return l});
 
-// ---------- voisinage (maquette neutre) ----------
-const NB_MAT=new THREE.MeshStandardMaterial({color:'#b4b2ad',roughness:1});
-const nb=[[5,-62,48,-49,5.5],[118,-75,146,-40,12],[120,95,143,130,9]];
-inst(new THREE.BoxGeometry(1,1,1),NB_MAT,nb,o=>{const [x0,z0,x1,z1,h]=o;setM((x0+x1)/2,h/2,(z0+z1)/2,0,x1-x0,h,z1-z0)});
-// ---------- faux quartier (inventé) : pour qu'il y ait quelque chose autour du terrain ----------
-const FAUX=[];
-{const CX=48,CZ=27;
- const libre=(x,z,m)=>{if(x>-14-m&&x<114+m&&z>-54-m&&z<104+m)return false;if(x>-37-m&&x<-7+m)return false;
-  for(const [x0,z0,x1,z1] of nb)if(x>x0-m&&x<x1+m&&z>z0-m&&z<z1+m)return false;return Math.hypot((x-CX)*.82,z-CZ)<340};
- const rues=[];[-108,-186,-264,160,238,316].forEach(z=>rues.push([CX,z,860,8]));[152,264,-120,-216].forEach(x=>rues.push([x,CZ,8,780]));
- const RUE=new THREE.MeshStandardMaterial({color:'#47494d',roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- inst(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),RUE,rues,o=>setM(o[0],.04,o[1],0,o[2],1,o[3]),false);
- const pris=[];
- const place=(x,z,r)=>{if(!libre(x,z,r))return false;for(const s of rues)if(Math.abs(x-s[0])<s[2]/2+r&&Math.abs(z-s[1])<s[3]/2+r)return false;
-  for(const q of pris)if(Math.abs(q[0]-x)<q[2]+r&&Math.abs(q[1]-z)<q[2]+r)return false;pris.push([x,z,r]);return true};
- // façades dessinées : fenêtres et cadres ; la nuit, quelques fenêtres s'allument
- const facade=(cols,rows,lit)=>{const [c,g]=cnv(256,128),[e,h]=cnv(256,128);g.fillStyle='#ffffff';g.fillRect(0,0,256,128);h.fillStyle='#000';h.fillRect(0,0,256,128);
-  g.fillStyle='rgba(0,0,0,.07)';for(let y=0;y<128;y+=6)g.fillRect(0,y,256,1);
-  const w=256/cols,hh=128/rows;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=i*w+w*.24,y=j*hh+hh*.22,ww=w*.52,wh=hh*.5;
-   g.fillStyle='#f4f1ea';g.fillRect(x-2,y-2,ww+4,wh+4);g.fillStyle='#39475a';g.fillRect(x,y,ww,wh);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x,y,ww*.45,wh);
-   if(lit[(i+j*cols)%lit.length]){h.fillStyle='#ffd9a0';h.fillRect(x,y,ww,wh)}}
-  const m=new THREE.MeshStandardMaterial({map:T(c,1),roughness:.95,emissive:'#ffc98a',emissiveMap:T(e,1),emissiveIntensity:0});FAUX.push(m);return m};
- const B=new THREE.BoxGeometry(1,1,1);
- // petits immeubles et commerces le long du boulevard et des rues
- const blocs=[];
- for(let z=-310;z<=340;z+=rr(46,62)){const x=-64+rr(-4,4);if(place(x,z,17))blocs.push([x,z,rr(22,30),rr(16,22),rr(7,11),0])}
- for(let z=-300;z<=330;z+=rr(48,66)){const x=18+rr(-4,6);if(place(x,z,17))blocs.push([x,z,rr(22,30),rr(16,22),rr(7,12),0])}
- for(let x=140;x<=330;x+=rr(50,70)){const z=CZ+rr(-30,30);if(place(x+30,z,17))blocs.push([x+30,z,rr(18,24),rr(22,30),rr(7,10),0])}
- const BC=['#c9c2b6','#b3ada3','#d2c8b4','#a89a8c','#bfc4c8','#9b7a66'].map(c=>new THREE.Color(c));
- const fb=facade(6,2,[1,0,0,1,0,1,0]),TP=new THREE.MeshStandardMaterial({color:'#8d8a84',roughness:1});
- const ib=inst(B,[fb,fb,TP,TP,fb,fb],blocs,o=>setM(o[0],o[4]/2,o[1],o[5],o[2],o[4],o[3]),false);blocs.forEach((o,i)=>ib.setColorAt(i,pick(BC)));
- // maisons, des deux côtés de chaque rue
- const maisons=[];
- rues.forEach(s=>{const ew=s[2]>s[3];for(const cote of [-1,1]){
-  for(let t=-360;t<=420;t+=rr(15.5,19)){if(rnd()<.1)continue;const x=ew?t+rr(-1,1):s[0]+cote*14.5,z=ew?s[1]+cote*14.5:t+rr(-1,1);
-   if(place(x,z,7.2))maisons.push([x,z,rr(9,12.5),rr(8,10.5),rr(5.4,7.6),ew?0:Math.PI/2,rr(2.2,3.6)])}}});
- const MC=['#ded6c8','#cdbda6','#bca78e','#a8765c','#8e5b48','#d3d7da','#e6dfcf','#b9b2a6'].map(c=>new THREE.Color(c));
- const im=inst(B,facade(2,2,[1,0,0,1]),maisons,o=>setM(o[0],o[4]/2,o[1],o[5],o[2],o[4],o[3]),false);maisons.forEach((o,i)=>im.setColorAt(i,pick(MC)));
- const TOIT=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9});
- const TC=['#4a4744','#5b4b42','#3d4248','#6a5a50','#54504c'].map(c=>new THREE.Color(c));
- const it=inst(new THREE.ConeGeometry(Math.SQRT1_2,1,4,1).rotateY(Math.PI/4),TOIT,maisons,o=>setM(o[0],o[4]+o[6]/2,o[1],o[5],o[2]+1,o[6],o[3]+1),false);maisons.forEach((o,i)=>it.setColorAt(i,pick(TC)));
- // arbres du quartier : le long des rues et dans les cours
- const ar=[];
- rues.forEach(s=>{const ew=s[2]>s[3];for(const cote of [-1,1])for(let t=-340;t<=400;t+=rr(46,72)){const x=ew?t:s[0]+cote*6.4,z=ew?s[1]+cote*6.4:t;if(libre(x,z,2)&&!rues.some(q=>q!==s&&Math.abs(x-q[0])<q[2]/2+3&&Math.abs(z-q[1])<q[3]/2+3))ar.push([x,z,rr(.8,1.15)])}});
- for(let i=0;i<260&&ar.length<185;i++){const a=rr(0,6.283),d=rr(120,330),x=CX+Math.cos(a)*d*1.15,z=CZ+Math.sin(a)*d;if(place(x,z,3))ar.push([x,z,rr(.95,1.6)])}
- inst(new THREE.CylinderGeometry(.14,.24,1,5),TRUNK,ar,o=>setM(o[0],1.5*o[2],o[1],0,o[2],3*o[2],o[2]),false);
- const bl=[];ar.forEach(o=>{const k=o[2];bl.push([o[0],4.5*k,o[1],2.3*k],[o[0]+rr(-1,1)*k,5.4*k,o[1]+rr(-1,1)*k,1.7*k])});
- const ia=inst(crownGeo,LEAF,bl,o=>{Q.setFromEuler(E.set(0,rr(0,6),0));M4.compose(V.set(o[0],o[1],o[2]),Q,SC.setScalar(o[3]))},false);bl.forEach((o,i)=>ia.setColorAt(i,pick(LCOL)));
-}
+// ---------- socle : seulement notre terrain, posé comme une maquette d'architecte ----------
+const SOCLE={x0:-40,x1:116,z0:-64,z1:114,h:2.2};
+const PLS=[new THREE.Plane(new THREE.Vector3(1,0,0),-SOCLE.x0),new THREE.Plane(new THREE.Vector3(-1,0,0),SOCLE.x1),new THREE.Plane(new THREE.Vector3(0,0,1),-SOCLE.z0),new THREE.Plane(new THREE.Vector3(0,0,-1),SOCLE.z1)];
+R.localClippingEnabled=true;
+{const s=SOCLE,b=new THREE.Mesh(new THREE.BoxGeometry(s.x1-s.x0,s.h,s.z1-s.z0),new THREE.MeshStandardMaterial({color:'#dcd8cf',roughness:.92}));
+ b.position.set((s.x0+s.x1)/2,-s.h/2-.03,(s.z0+s.z1)/2);b.castShadow=b.receiveShadow=true;b.userData.socle=1;S.add(b);
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#cfcbc3',roughness:1}));
+ f.position.set(48,-s.h-.03,27);f.receiveShadow=true;f.userData.socle=1;S.add(f)}
+// tout ce qui dépasse le socle est coupé net (route, trottoir, gazon…)
+function couper(){S.traverse(o=>{if(!o.material||o.userData.socle)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isShaderMaterial||m.clippingPlanes===PLS)return;m.clippingPlanes=PLS;m.clipShadows=true;m.needsUpdate=true})})}
+couper();
 // ---------- ciel et lumière ----------
 const sky=new Sky();   // sert seulement aux reflets ; le ciel visible est le dôme plus bas
 const sun=new THREE.DirectionalLight('#ffffff',3);S.add(sun,sun.target);sun.target.position.set(48,0,27);
@@ -443,7 +403,7 @@ function setMode(k){const m=MODES[k];modeCourant=k;
  sun.position.copy(sun.target.position).addScaledVector(sd,260);sun.color.set(m.sc);sun.intensity=m.sun;
  hemi.intensity=m.hemi;R.toneMappingExposure=m.exp;fog.color.set(m.fog).multiplyScalar(m.fk);HAZE.uniforms.c.value.copy(fog.color);HAZE.uniforms.top.value=m.top;HAZE.uniforms.ph.value=m.ph;HAZE.uniforms.z.value.set(m.zen).multiplyScalar(m.zk);HAZE.uniforms.sunD.value.copy(sunV).normalize();HAZE.uniforms.sunC.value.set(m.sc).multiplyScalar(m.glow);
  WATER.emissiveIntensity=m.pool;poolL.intensity=m.pool*45;GRADE.uniforms.warm.value=m.warm;GRADE.uniforms.vig.value=m.vig;
- WIN.value=m.win;HAZE.uniforms.ck.value=m.ck;HAZE.uniforms.cc.value.set(m.cc).multiplyScalar(m.cck);HAZE.uniforms.sb.value=m.sb;FAUX.forEach(f=>{f.emissiveIntensity=m.win*.9});
+ WIN.value=m.win;HAZE.uniforms.ck.value=m.ck;HAZE.uniforms.cc.value.set(m.cc).multiplyScalar(m.cck);HAZE.uniforms.sb.value=m.sb;
  LAMP.emissiveIntensity=m.lamp;lampLights.forEach(l=>l.intensity=m.lamp*60);
  ciel(k);
  R.shadowMap.needsUpdate=true;dirty=2;
