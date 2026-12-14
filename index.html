@@ -175,6 +175,17 @@ body.msopen{overflow:hidden}
 .jsk li>.jbuy{flex:none;min-width:96px;text-align:center}
 .jsk li>.jbuy[data-skdel]{min-width:84px}
 </style>
+<style id="planfab">
+/* la barre du haut avait le même nom que les barres de progression : elle sortait écrasée et coupée */
+.plv .ptop{flex:none;display:flex;align-items:center;min-height:44px;padding:max(8px,calc(env(safe-area-inset-top) + 4px)) 16px 8px;border-bottom:1px solid var(--q50);background:var(--q3);color:var(--q51);font:800 17px Figtree,sans-serif}
+.plv .psc{touch-action:pan-x pan-y;padding-bottom:96px}
+.plv .pfab{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:3;display:flex;gap:12px;transform-origin:100% 100%}
+.plv .pfab button{min-height:60px;min-width:128px;padding:0 26px;border-radius:18px;border:0;color:#fff;font:800 20px Figtree,sans-serif;letter-spacing:.2px;cursor:pointer;box-shadow:0 12px 28px -8px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.9)}
+.plv #plvz{background:linear-gradient(150deg,#19c3d8,#087a8a)}
+.plv #plvx{background:linear-gradient(150deg,#ff6474,#d42a3a)}
+.plv .pfab button:active{filter:brightness(.9)}
+@media(max-width:380px){.plv .pfab button{min-width:104px;padding:0 16px;font-size:18px}}
+</style>
 <style id="zoomios">
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #ninfot,#nani,#njrta{font-size:16px}
@@ -904,7 +915,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div class="fchips" id="nfilt"></div>
    <input class="nin" id="nsearch" placeholder="Chercher un logement ou un mot…" style="margin-top:10px">
    <div id="nlist"></div>
-   <div class="v3d" id="v3d" hidden><iframe id="v3di" title="Le bâtiment en 3D"></iframe><button type="button" id="v3dx">Fermer</button></div><div class="plv" id="plv" hidden><div class="pbar"><b id="plvt"></b><button type="button" id="plvz">Zoom</button><button type="button" id="plvx">Fermer</button></div><div class="psc" id="plvs"><img id="plvi" alt="Plan du logement"><p class="pmsg" id="plvm" hidden>Plan pas encore chargé. Ouvre-le une fois avec du réseau : il restera ensuite sur le téléphone.</p></div></div>
+   <div class="v3d" id="v3d" hidden><iframe id="v3di" title="Le bâtiment en 3D"></iframe><button type="button" id="v3dx">Fermer</button></div><div class="plv" id="plv" hidden><div class="ptop"><b id="plvt"></b></div><div class="psc" id="plvs"><img id="plvi" alt="Plan du logement"><p class="pmsg" id="plvm" hidden>Plan pas encore chargé. Ouvre-le une fois avec du réseau : il restera ensuite sur le téléphone.</p></div><div class="pfab" id="plvf"><button type="button" id="plvz">Zoom</button><button type="button" id="plvx">Fermer</button></div></div>
    <div class="phv" id="phv" hidden><p class="cap" id="phvc"></p><img id="phvi" alt="Photo du logement"><div class="bar"><button type="button" id="phvx">Fermer</button><button type="button" class="dz" id="phvd">Supprimer la photo</button></div></div>
 
    <div class="minis"><details class="more mini"><summary>Sauvegarde</summary><div class="in">
@@ -3001,13 +3012,26 @@ $('#nlist').addEventListener('change',async e=>{const inp=e.target.closest('inpu
   if(TEAM)phQset(phQ().concat(id));ntSave();ntRender();if(TEAM)phPush();syncMsg('Photo ajoutée',true)}
  catch(err){syncMsg('Impossible d\'ajouter cette photo.',false,true)}});
 let phCur=null,phArm=false;
-function plOpen(nid){const n=NT.find(x=>x.id===nid);if(!n)return;const u=planImg(n);if(!u)return;$('#plvt').textContent=`Plan · logement ${n.log}`;$('#plvs').classList.remove('z');$('#plvz').textContent='Zoom';$('#plvm').hidden=true;const im=$('#plvi');im.hidden=false;im.onerror=()=>{im.hidden=true;$('#plvm').hidden=false};im.src=u;$('#plv').hidden=false;$('#plvs').scrollTo(0,0)}
+function plOpen(nid){const n=NT.find(x=>x.id===nid);if(!n)return;const u=planImg(n);if(!u)return;$('#plvt').textContent=`Plan · logement ${n.log}`;$('#plvs').classList.remove('z');try{plvSet(1)}catch(e){}$('#plvm').hidden=true;const im=$('#plvi');im.hidden=false;im.onerror=()=>{im.hidden=true;$('#plvm').hidden=false};im.src=u;$('#plv').hidden=false;$('#plvs').scrollTo(0,0)}
 function phOpen(nid,pid){const n=NT.find(x=>x.id===nid);if(!n)return;phCur={nid,pid};phArm=false;$('#phvd').textContent='Supprimer la photo';
  const p=(n.ph||[]).find(x=>x.id===pid);$('#phvc').textContent=`Logement ${n.log}${p&&p.t?' · '+new Date(p.t).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'}):''}`;
  $('#phvi').removeAttribute('src');phSrc(pid).then(d=>{if(d&&phCur&&phCur.pid===pid)$('#phvi').src=d});$('#phv').hidden=false}
 $('#phvx').addEventListener('click',()=>{$('#phv').hidden=true;phCur=null});
 $('#plvx').addEventListener('click',()=>{$('#plv').hidden=true;$('#plvi').removeAttribute('src')});
-$('#plvz').addEventListener('click',()=>{const sc=$('#plvs'),on=sc.classList.toggle('z');$('#plvz').textContent=on?'Normal':'Zoom';if(on){sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/3}});
+let plvZ=1;
+function plvSet(z,fx,fy){const sc=$('#plvs'),im=$('#plvi'),r=sc.getBoundingClientRect();fx=fx==null?r.width/2:fx;fy=fy==null?r.height/2:fy;
+ const w0=im.clientWidth||1,h0=im.clientHeight||1,px=(sc.scrollLeft+fx)/w0,py=(sc.scrollTop+fy)/h0;plvZ=Math.min(6,Math.max(1,+z||1));
+ im.style.width=(plvZ*100)+'%';im.style.maxWidth='none';sc.scrollLeft=px*im.clientWidth-fx;sc.scrollTop=py*im.clientHeight-fy;$('#plvz').textContent=plvZ>1.05?'Normal':'Zoom'}
+$('#plvz').addEventListener('click',()=>plvSet(plvZ>1.05?1:2.3));
+(function(){const sc=$('#plvs');let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ sc.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=plvZ}},{passive:true});
+ sc.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const r=sc.getBoundingClientRect();plvSet(z0*dist(e.touches)/d0,(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,(e.touches[0].clientY+e.touches[1].clientY)/2-r.top)}},{passive:false});
+ sc.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0},{passive:true});sc.addEventListener('touchcancel',()=>{d0=0},{passive:true});
+ sc.addEventListener('gesturestart',e=>e.preventDefault());
+ // si la page elle-même est zoomée (vieux iPad) : les boutons suivent quand même l'écran
+ const fab=()=>{try{const f=$('#plvf'),vv=window.visualViewport;if(!vv||$('#plv').hidden)return;const s=vv.scale||1;if(s<=1.01){f.style.transform='';return}
+  const d=document.documentElement;f.style.transform=`translate(${Math.round(vv.offsetLeft+vv.width-d.clientWidth)}px,${Math.round(vv.offsetTop+vv.height-d.clientHeight)}px) scale(${1/s})`}catch(e){}};
+ if(window.visualViewport){visualViewport.addEventListener('resize',fab);visualViewport.addEventListener('scroll',fab)}})();
 $('#plvi').addEventListener('click',()=>$('#plvz').click());
 $('#phvd').addEventListener('click',async()=>{if(!phCur)return;if(!phArm){phArm=true;$('#phvd').textContent='Confirmer la suppression';return}
  const{nid,pid}=phCur,n=NT.find(x=>x.id===nid);if(n){n.ph=(n.ph||[]).filter(p=>p.id!==pid);if(!n.ph.length)delete n.ph;n.u=now();ntSave();ntRender()}
@@ -3134,7 +3158,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='203';const APPV='2026-12-14T17:15:14Z',APPN='203';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='204';const APPV='2026-12-14T17:22:49Z',APPN='204';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
