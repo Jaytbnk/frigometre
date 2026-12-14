@@ -175,6 +175,51 @@ body.msopen{overflow:hidden}
 .jsk li>.jbuy{flex:none;min-width:96px;text-align:center}
 .jsk li>.jbuy[data-skdel]{min-width:84px}
 </style>
+<style id="annonces">
+:root{--anb1:#4fd0ff;--anb2:#ff4db2}
+.picking #nan,.welcome #nan,.picking #anch,.welcome #anch{display:none!important}
+#p-nt #nani{display:block;width:100%;height:78px;min-height:78px;max-height:40vh;resize:vertical}
+.anr{display:flex;align-items:flex-end;gap:10px;margin-top:8px}
+.and{flex:1;min-width:0;display:grid;gap:4px;font:700 13px Figtree,sans-serif;color:var(--mute)}
+#p-nt .and input{width:100%;min-height:46px;font-size:16px}
+.anr .btn{flex:none;min-width:110px;min-height:46px;justify-content:center}
+.ani{padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);margin-top:8px}
+.ani p{margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px}.ani p b{font-weight:800;color:var(--ink)}.ani p small{font-size:12.5px;color:var(--mute)}
+.ant{margin-top:4px;font-size:15px;line-height:1.4;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.ani .jbuy{margin-top:8px;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font:700 13px Figtree,sans-serif;color:var(--mute)}
+.ani .jbuy.arm{border-color:var(--hi);color:var(--hi)}
+/* l'icône flottante de l'admin et sa bulle, comme une conversation */
+#p-nt .anch{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + var(--anbot,74px));z-index:95;display:flex;align-items:flex-end;justify-content:flex-end;gap:10px;width:min(400px,calc(100vw - 28px));pointer-events:none}
+#p-nt .anch[hidden]{display:none}
+.anch>*{pointer-events:auto}
+
+.anav{position:relative;flex:none;width:60px;height:60px;border-radius:50%;border:3px solid transparent;padding:0;cursor:pointer;display:grid;place-items:center;background:linear-gradient(150deg,var(--cu),var(--vio)) padding-box,linear-gradient(90deg,var(--anb1),var(--anb2),var(--anb1),var(--anb2),var(--anb1),var(--anb2),var(--anb1)) border-box;background-size:auto,300% 100%;color:#fff;font:800 21px Figtree,sans-serif;letter-spacing:.5px;box-shadow:0 12px 28px -8px var(--q19),0 0 20px -4px color-mix(in srgb,var(--anb1) 75%,transparent),0 0 34px -8px color-mix(in srgb,var(--anb2) 75%,transparent);animation:anpopin .5s cubic-bezier(.2,1.5,.4,1) both,anflow 3.2s linear infinite}
+.anav::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--anb2);opacity:0;pointer-events:none;animation:anring 2.4s ease-out .5s infinite}
+.anav[data-anclose]::before{display:none}
+.anav b{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hi);color:#fff;font:800 12px/22px Figtree,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--q17);animation:anpopin .4s cubic-bezier(.2,1.6,.4,1) .35s both}
+.anav i{position:absolute;bottom:-4px;left:-4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--q17);color:var(--cu);box-shadow:0 0 0 1px var(--q18)}.anav i svg{width:14px;height:14px}
+.anpv{position:relative;flex:0 1 auto;min-width:0;max-width:300px;margin-bottom:8px;padding:11px 40px 10px 14px;border-radius:18px 18px 5px 18px;border:2px solid transparent;background:linear-gradient(var(--q17),var(--q17)) padding-box,linear-gradient(90deg,var(--anb1),var(--anb2),var(--anb1),var(--anb2),var(--anb1),var(--anb2),var(--anb1)) border-box;background-size:auto,300% 100%;color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 14px 34px -14px var(--q19),0 0 20px -4px color-mix(in srgb,var(--anb1) 75%,transparent),0 0 34px -8px color-mix(in srgb,var(--anb2) 75%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transform-origin:100% 100%;animation:anbub .42s cubic-bezier(.2,1.25,.4,1) .16s both,anflow 3.2s linear infinite}
+.anpv b{display:block;font:800 13.5px Figtree,sans-serif;color:var(--cu)}
+.anpv span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font:500 15px/1.35 Figtree,sans-serif;overflow-wrap:anywhere}
+.anpv small{display:block;margin-top:3px;font-size:12px;color:var(--mute)}
+.anx{position:absolute;top:2px;right:2px;width:38px;height:38px;border-radius:50%;border:0;padding:0;background:transparent;color:var(--mute);font:600 22px/38px Figtree,sans-serif;cursor:pointer}
+.anpn{position:absolute;right:0;bottom:74px;width:100%;max-height:min(62vh,520px);display:flex;flex-direction:column;border-radius:20px;border:2px solid transparent;background:linear-gradient(var(--q17),var(--q17)) padding-box,linear-gradient(90deg,var(--anb1),var(--anb2),var(--anb1),var(--anb2),var(--anb1),var(--anb2),var(--anb1)) border-box;background-size:auto,300% 100%;box-shadow:0 24px 60px -18px var(--q19),0 0 20px -4px color-mix(in srgb,var(--anb1) 75%,transparent),0 0 34px -8px color-mix(in srgb,var(--anb2) 75%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);overflow:hidden;transform-origin:100% 100%;animation:anbub .26s cubic-bezier(.2,1.1,.4,1) both,anflow 3.2s linear infinite}
+.anph{display:flex;align-items:center;gap:10px;padding:12px 12px 10px;border-bottom:1px solid var(--q18)}
+.anph .av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,var(--cu),var(--vio));color:#fff;font:800 14px Figtree,sans-serif}
+.anph p{flex:1;min-width:0;margin:0}.anph p b{display:block;font:800 15.5px Figtree,sans-serif;color:var(--ink)}.anph p small{display:block;font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anph button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--mute);font:600 22px/36px Figtree,sans-serif;cursor:pointer;padding:0}
+.anms{flex:1;min-height:0;overflow:auto;padding:12px;display:grid;gap:12px}
+.anm small{display:block;margin:0 0 3px 4px;font-size:12px;color:var(--mute)}
+.anq{display:inline-block;max-width:92%;padding:9px 13px;border-radius:5px 18px 18px 18px;background:color-mix(in srgb,var(--anb1) 15%,transparent);border:1px solid color-mix(in srgb,var(--anb1) 40%,transparent);color:var(--ink);font:500 15.5px/1.4 Figtree,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.anm .anu{margin:3px 0 0 4px}
+.anpf{padding:10px 12px 12px;border-top:1px solid var(--q18)}.anpf .btn{width:100%;justify-content:center}.anpf small{display:block;margin-top:6px;text-align:center;font-size:12.5px;color:var(--mute)}
+#nbelll .bni.bnan{border:2px solid transparent;background:linear-gradient(var(--q117),var(--q117)) padding-box,linear-gradient(120deg,var(--anb1),var(--anb2)) border-box;box-shadow:0 0 16px -6px color-mix(in srgb,var(--anb2) 70%,transparent)}
+@keyframes anflow{from{background-position:0 0,0% 0}to{background-position:0 0,100% 0}}
+@keyframes anpopin{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes anbub{from{opacity:0;transform:translateX(14px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes anring{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.55)}}
+@media (prefers-reduced-motion:reduce){.anav,.anav b,.anav::before,.anpv,.anpn{animation:none}}
+</style>
 <style id="toast">
 .flash{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateY(12px);margin:0 auto;max-width:400px;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:var(--q17);border:1px solid var(--q18);color:var(--ink);font:600 14px/1.35 Figtree,sans-serif;box-shadow:0 12px 30px -12px var(--q19);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:96}
 .flash.on{opacity:1;transform:none}
@@ -711,6 +756,7 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
   </div>
  </section>
  <section class="pane" id="p-nt" hidden>
+    <div class="anch" id="anch" hidden></div>
   <style>
   .ntop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .ntop select{flex:1 1 200px}
@@ -816,7 +862,8 @@ textarea.nin{min-height:84px;padding:10px 12px;resize:vertical}
    <div id="npjf" hidden style="margin-top:10px"><input class="nin" id="npjname" placeholder="Nom du chantier (ex. Condos Rive-Sud)"><div class="nbtns"><button class="btn pri" type="button" id="npjok">Créer</button><button class="btn" type="button" id="npjno">Annuler</button></div></div>
    <div id="npjc" hidden style="margin-top:10px"><p class="nconf" style="margin:0" id="npjct"></p><div class="nbtns"><button class="btn dan" type="button" id="npjyes">Oui, supprimer le projet</button><button class="btn" type="button" id="npjnot">Non</button></div></div>
   </div>
-  <details class="card infoc tacard" id="nta" hidden><summary>Travaux du jour <small id="ntas"></small></summary><div class="ib" id="ntab"></div></details>
+  <details class="card infoc" id="nan" hidden><summary>Annonces <small id="nans"></small></summary><div class="ib"><div class="anw" id="nanw"><textarea class="nin" id="nani" rows="2" maxlength="300" placeholder="Message pour tout le chantier : pas d'accès au 3e demain, livraison à 7 h…" aria-label="Annonce pour tout le chantier"></textarea><div class="anr"><label class="and" for="nand">Afficher jusqu'au<input type="date" id="nand" class="nin"></label><button type="button" class="btn pri" id="nana">Envoyer</button></div><p class="tnote" style="margin:8px 0 0;font-size:13px">Tous les gens du chantier la voient. Elle reste dans leurs notifications jusqu'à cette date.</p></div><div id="nanl"></div></div></details>
+   <details class="card infoc tacard" id="nta" hidden><summary>Travaux du jour <small id="ntas"></small></summary><div class="ib" id="ntab"></div></details>
   
   <details class="card infoc" id="nsk" hidden><summary>Stock à prévoir / manquant <small id="nsks"></small></summary><div class="ib"><div class="skadd"><input class="nin" id="nski" maxlength="200" autocomplete="off" placeholder="Ce qui manque : tuyau 3/8, roulette de tape…"><button type="button" class="btn pri" id="nska">Ajouter</button></div><div id="nskl"></div><p class="tnote" id="nskh" hidden style="margin:6px 0 0">Un admin enlève les articles de la liste quand ils sont achetés.</p></div></details>
   <details class="card infoc" id="njr" hidden><summary>Journal du chantier <small id="njrs"></small></summary><div class="ib"><div class="jq" id="njrqw" hidden><input class="nin" id="njrq" type="text" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Chercher un logement : 212, Gym…" aria-label="Chercher un logement dans le journal"><button type="button" class="btn" id="njrqx" hidden>Effacer</button></div><div id="njrqr" hidden></div><div id="njrday"><div class="jnav"><button type="button" class="btn" id="njrp" aria-label="Jour précédent avec des changements">‹</button><input type="date" class="nin" id="njrd"><button type="button" class="btn" id="njrn" aria-label="Jour suivant avec des changements">›</button></div><div class="jadd" id="njradd"><div class="jmode" role="group" aria-label="Type d'ajout"><button type="button" data-jm="tx" aria-pressed="true">Note du jour</button></div><div class="jrow"><input class="nin" id="njri" maxlength="200" autocomplete="off" placeholder="Ex. débarqué la livraison, rangé le stock…"><button type="button" class="btn pri" id="njra">Ajouter</button></div><div id="njrmine"></div></div><div id="njrb"></div><div class="nbtns"><button type="button" class="btn pri" id="njrcp" hidden>Copier le résumé du jour</button></div><p class="nwarn" id="njrmsg" role="status"></p><textarea class="nin" id="njrta" rows="8" hidden readonly></textarea></div></div></details>
@@ -2105,7 +2152,7 @@ async function lectAsk(){if(!TEAM)return;if(!nomJ()){$('#teamd').open=true;$('#t
  b.disabled=false;b.textContent='Envoyer une demande pour modifier';lectUI();bellUI()}
 $('#nlectgo').addEventListener('click',lectAsk);
 // en lecture : on peut ouvrir, filtrer, chercher, voir les plans et les photos ; tout le reste est bloqué
-const LECT_OK='.ngrp,[data-jump],[data-foldall],[data-taf],[data-tafx],#n3d,#v3d,#v3dx,#teamd,#nlect,#nbell,#nbellp,.trh,[data-f],#nsearch,[data-plan],#plv,#phv,[data-pv],summary,#npjt,#npick,.pkc,#nset,#njrp,#njrn,#njrd,#njrcp,#tload';
+const LECT_OK='#anch,.ngrp,[data-jump],[data-foldall],[data-taf],[data-tafx],#n3d,#v3d,#v3dx,#teamd,#nlect,#nbell,#nbellp,.trh,[data-f],#nsearch,[data-plan],#plv,#phv,[data-pv],summary,#npjt,#npick,.pkc,#nset,#njrp,#njrn,#njrd,#njrcp,#tload';
 const lectBlock=e=>{if(!isLect())return;const t=e.target;if(!t.closest||!t.closest('#p-nt'))return;const c=t.closest('button,input,textarea,select,label,[contenteditable]');if(!c||c.closest(LECT_OK))return;
  e.preventDefault();e.stopPropagation();if(e.type==='focusin'&&c.blur)c.blur();flash(TEAM.demande?'Mode lecture : ta demande attend l\'accord de l\'admin.':'Mode lecture : demande l\'autorisation pour cocher ou modifier.',2400)};
 document.addEventListener('click',lectBlock,true);document.addEventListener('focusin',lectBlock,true);
@@ -2113,9 +2160,10 @@ function attUI(){try{lectUI()}catch(e){}const on=!!(TEAM&&TEAM.attente);document
 function bellUI(){const b=$('#nbell');if(!b)return;b.hidden=!TEAM;if(!TEAM){$('#nbellp').hidden=true;return}
  const items=[];if(TEAM.lecture)items.push(TEAM.demande?`<div class="bni"><p>Ta demande pour modifier attend l'accord de l'admin.<small>Tu peux déjà voir les chantiers.</small></p></div>`:`<div class="bni"><p>Tu es en mode lecture : tu vois les chantiers, mais tu ne peux pas cocher.</p><div class="row"><button type="button" class="btn" data-lask="1">Envoyer une demande pour modifier</button></div></div>`);if(TEAM.attente)items.push(`<div class="bni"><p>Ta demande pour rejoindre l'équipe attend l'accord de l'admin.<small>La page s'ouvrira toute seule quand il aura accepté.</small></p></div>`);
  try{if(taOn()){const sv=taSeen(),tn=Date.now();TA.filter(T=>taFor(T)&&taShow(T)&&!taDone(T)&&(!sv[T.id]||tn-sv[T.id]<6e5)).forEach(T=>items.push(`<div class="bni"><p><b>Travail${T.by?' de '+esc(nmC(T.by)):''}</b> : ${esc(taLab(T))}${taOu(T)?' · '+esc(taOu(T)):''}<small>${esc(pjName(T.p))} · ${taJours(T)}${T.nt?' · '+esc(T.nt):''}</small></p><div class="row"><button type="button" class="btn pri" data-tago="${T.id}">Voir</button></div></div>`))}}catch(e){}
+ try{const ap=realPj();if(ap&&TEAM)anOf(ap).reverse().forEach(x=>items.push(`<div class="bni bnan"><p><b>Annonce de ${esc(nmC(x.from)||'l\'admin')}</b> : ${esc(x.tx)}<small>${esc(pjName(ap))} · ${quandN(x.t)} · jusqu'au ${anJ(anFin(x))}</small></p></div>`))}catch(e){}
  ACCES.forEach(a=>items.push(`<div class="bni"><p><b>${esc(a.nom)}</b> demande l'autorisation de modifier.<small>${a.t?quandN(a.t):''}</small></p><div class="row"><button type="button" class="btn pri" data-acc="${esc(a.dev)}" data-oui="1">Accepter</button><button type="button" class="btn" data-acc="${esc(a.dev)}" data-oui="0">Refuser</button></div></div>`));
  $('#nbelll').innerHTML=items.length?items.join(''):'<p class="bnone">Aucune notification.</p>';
- const c=ACCES.length+(()=>{try{return taOn()?taNew().length:0}catch(e){return 0}})();$('#nbellc').hidden=!c;$('#nbellc').textContent=c>9?'9+':String(c);b.setAttribute('aria-label',c?`Notifications : ${c}`:'Notifications')}
+ const c=ACCES.length+(()=>{try{return taOn()?taNew().length:0}catch(e){return 0}})()+(()=>{try{return anNew().length}catch(e){return 0}})();$('#nbellc').hidden=!c;$('#nbellc').textContent=c>9?'9+':String(c);b.setAttribute('aria-label',c?`Notifications : ${c}`:'Notifications')}
 const quandN=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'à l\'instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:new Date(t).toLocaleDateString('fr-CA',{day:'numeric',month:'short'})};
 $('#nbell').addEventListener('click',e=>{e.stopPropagation();const p=$('#nbellp'),o=p.hidden;p.hidden=!o;$('#nbell').setAttribute('aria-expanded',String(o))});
 document.addEventListener('click',e=>{const p=$('#nbellp');if(p&&!p.hidden&&!e.target.closest('#nbellp')&&!e.target.closest('#nbell')){p.hidden=true;$('#nbell').setAttribute('aria-expanded','false')}});
@@ -2674,6 +2722,49 @@ const MSNOMS='ms_noms';
 const nk=v=>wk(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const nmHid=()=>{const x=MS.find(m=>m.id===MSNOMS);try{return new Set(JSON.parse(x&&x.tx||'[]'))}catch(e){return new Set()}};
 function nmSet(S){let x=MS.find(m=>m.id===MSNOMS);const tx=JSON.stringify([...S].slice(-60));if(!x){x=cleanMs({id:MSNOMS,k:'ms',t:now(),u:now(),from:'#',to:'#',tx});MS.push(x)}else{x.tx=tx;x.t=now();x.u=now()}ntSave();taUI(true)}
+// ---------- annonces : un admin écrit à tout un chantier ; les gens du chantier voient son icône flottante et sa bulle ----------
+// Une annonce est un message (k:'ms') dont l'id dit tout : « an_<chantier>_<dernier jour AAAAMMJJ>_<moment> ».
+// Pas de nouveau type de fiche ni de nouveau champ : les vieilles apps la gardent intacte sans la montrer.
+const AN_RE=/^an_(.+)_(\d{8})_[a-z0-9]+$/;
+function anPj(x){const m=AN_RE.exec(String(x&&x.id||''));return m?m[1]:''}
+function anFin(x){const m=AN_RE.exec(String(x&&x.id||''));return m?m[2].slice(0,4)+'-'+m[2].slice(4,6)+'-'+m[2].slice(6):''}
+// celles du chantier, encore affichées (jusqu'à la date choisie par l'admin), de la plus vieille à la plus récente
+function anOf(p){const j=today();return MS.filter(x=>x.tx&&anPj(x)===p&&anFin(x)>=j).sort((a,b)=>a.t-b.t)}
+function anMoi(){return ACC?ACC.nom:(MOI||'')}
+function anSeen(){return LSJ('frigoAnVu')||{}}
+// pas encore effacées par moi (et pas écrites par moi) : ce sont elles qui font sortir l'icône flottante
+function anNew(){const p=realPj();if(!p||!TEAM)return[];const sv=anSeen(),me=nk(anMoi());return anOf(p).filter(x=>!sv[x.id]&&nk(x.from)!==me)}
+function anSeeAll(){const sv=anSeen(),t=Date.now();anNew().forEach(x=>{sv[x.id]=t});Object.keys(sv).forEach(k=>{if(!MS.some(x=>x.id===k))delete sv[k]});LSJ('frigoAnVu',sv)}
+const anJ=d=>{const[y,m,j]=String(d).split('-').map(Number);return new Date(y,m-1,j).toLocaleDateString('fr-CA',{day:'numeric',month:'short'})};
+const anIni=v=>{const w=String(v||'').trim().split(/\s+/).filter(Boolean);return((w[0]||'A').charAt(0)+(w.length>1?w[w.length-1].charAt(0):'')).toUpperCase()};
+const anJour=n=>{const d=new Date();d.setDate(d.getDate()+n);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const AN_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+let anArm='',anArmT=0,anOpen=false,anCle='';
+function anPlace(el){let b=74;try{const nv=document.querySelector('nav');if(nv&&getComputedStyle(nv).position==='fixed'){const r=nv.getBoundingClientRect();if(r.top>innerHeight/2)b=Math.max(74,Math.round(innerHeight-r.top+12))}}catch(e){}el.style.setProperty('--anbot',b+'px')}
+function anPop(){const el=$('#anch');if(!el)return;const p=realPj(),N=anNew();if(!N.length){el.hidden=true;anOpen=false;anCle='';return}
+ anPlace(el);const x=N[N.length-1],cle=N.map(m=>m.id).join()+'|'+anOpen;if(cle===anCle&&!el.hidden)return;anCle=cle;const qui=nmC(x.from)||'Admin';
+ const head=`<button type="button" class="anav" ${anOpen?'data-anclose="1"':'data-anopen="1"'} aria-label="Annonce de ${esc(qui)}"><span>${esc(anIni(x.from))}</span><i>${AN_IC}</i>${anOpen?'':`<b>${N.length}</b>`}</button>`;
+ if(!anOpen){el.innerHTML=`<div class="anpv" data-anopen="1" role="button" tabindex="0"><b>${esc(qui)}</b><span>${esc(x.tx)}</span><small>${N.length>1?`et ${N.length-1} autre${N.length>2?'s':''} · `:''}${quandN(x.t)}</small><button type="button" class="anx" data-anvu="1" aria-label="Effacer">×</button></div>${head}`;el.hidden=false;return}
+ const L=anOf(p);
+ el.innerHTML=`<div class="anpn" role="dialog" aria-label="Annonces du chantier"><div class="anph"><span class="av">${esc(anIni(x.from))}</span><p><b>${esc(qui)}</b><small>Admin · ${esc(pjName(p))}</small></p><button type="button" data-anclose="1" aria-label="Fermer">×</button></div>`
+  +`<div class="anms">${L.map((m,i)=>`<div class="anm"><small>${nk(m.from)===nk(x.from)?'':esc(nmC(m.from)||'Admin')+' · '}${quandN(m.t)}</small><div class="anq">${esc(m.tx)}</div><small class="anu">Affichée jusqu'au ${anJ(anFin(m))}</small></div>`).join('')}</div>`
+  +`<div class="anpf"><button type="button" class="btn pri" data-anvu="1">Effacer</button><small>Ça reste dans la cloche jusqu'à la date.</small></div></div>${head}`;
+ el.hidden=false;const ms=el.querySelector('.anms');if(ms)ms.scrollTop=ms.scrollHeight}
+function anUI(){const el=$('#nan');if(!el)return;const p=realPj(),A=canAdm()&&!!TEAM;el.hidden=!p||!A;
+ if(!el.hidden){const d=$('#nand');d.min=today();d.max=anJour(60);if(!d.value||d.value<d.min)d.value=anJour(7);
+  const L=anOf(p).reverse();$('#nans').textContent=L.length?`${L.length} affichée${L.length>1?'s':''}`:'';
+  $('#nanl').innerHTML=L.length?L.map(x=>`<div class="ani"><p><b>${esc(nmC(x.from)||'Admin')}</b><small>${quandN(x.t)} · affichée jusqu'au ${anJ(anFin(x))}</small></p><div class="ant">${esc(x.tx)}</div><button type="button" class="jbuy${anArm===x.id?' arm':''}" data-andel="${esc(x.id)}">${anArm===x.id?'Toucher encore pour enlever':'Enlever'}</button></div>`).join(''):'<p class="tnote" style="margin:10px 0 0">Aucune annonce affichée sur ce chantier.</p>'}
+ anPop()}
+function anAdd(){const i=$('#nani'),v=i.value.trim();if(!v)return;if(!TEAM||!canAdm()){flash(ADMMSG);return}if(needMoi())return;const p=realPj();if(!p)return;
+ let f=$('#nand').value||anJour(7);if(!/^\d{4}-\d\d-\d\d$/.test(f)||f<today()){flash('Choisis une date à partir d\'aujourd\'hui.',2800);return}if(f>anJour(60))f=anJour(60);
+ MS.push(cleanMs({id:'an_'+p+'_'+f.replace(/-/g,'')+'_'+now().toString(36)+Math.random().toString(36).slice(2,6),k:'ms',t:now(),u:now(),from:anMoi(),to:'*',tx:v}));
+ i.value='';ntSave();anUI();try{bellUI()}catch(e){}flash(`Annonce envoyée. Affichée jusqu'au ${anJ(f)}.`,3000)}
+$('#nana').addEventListener('click',anAdd);
+$('#nanl').addEventListener('click',e=>{const b=e.target.closest('[data-andel]');if(!b)return;if(!canAdm()){flash(ADMMSG);return}const id=b.dataset.andel;
+ if(anArm!==id){anArm=id;clearTimeout(anArmT);anArmT=setTimeout(()=>{anArm='';anUI()},4000);anUI();return}
+ anArm='';clearTimeout(anArmT);MS=MS.filter(x=>x.id!==id);markDel(id);ntSave();anUI();try{bellUI()}catch(x){}});
+$('#anch').addEventListener('click',e=>{const t=e.target;if(t.closest('[data-anvu]')){e.stopPropagation();anSeeAll();anOpen=false;anUI();try{bellUI()}catch(x){}flash('Effacée. Elle reste dans la cloche jusqu\'à la date.',2800);return}
+ if(t.closest('[data-anclose]')){anOpen=false;anPop();return}if(t.closest('[data-anopen]')){anOpen=true;anPop()}});
 // les gens à qui assigner ou écrire : actifs depuis 3 semaines (cases cochées, app ouverte, travaux, messages) et les admins ; sans les noms cachés ni les doubles
 function taPeople(){const lim=Date.now()-21*864e5,m=new Map(),H=nmHid(),add=(v,t)=>{v=String(v||'').trim().replace(/\s+/g,' ');if(!v||v==='?'||v==='#'||(t!=null&&!(t>=lim)))return;const k=nk(v);if(H.has(k)||m.has(k))return;m.set(k,v)};
  JR.forEach(r=>add(r.who,r.u||r.t||0));NT.forEach(n=>(n.h||[]).forEach(e=>add(e[1],+e[0]||0)));TA.forEach(x=>{taWho(x).forEach(n=>add(n,x.t));add(x.by,x.t)});MS.forEach(x=>{if(x.id===MSNOMS)return;add(x.from,x.t);if(x.to!=='*')add(x.to,x.t)});
@@ -2718,7 +2809,7 @@ function taFormHTML(){const p=realPj(),N=taPeople().filter(n=>!isMe(n)),H=nmHid(
  <label class="lab" for="ta_nt">Note (optionnel)</label><input class="nin" id="ta_nt" maxlength="200" autocomplete="off" placeholder="ex. commence par le côté nord" value="${esc(taF.nt)}">
  <p class="tamsg" id="ta_msg" hidden></p><div class="rbtns"><button type="button" class="btn pri" data-tasend="1">Envoyer${who.length?' à '+esc(who.map(nmC).join(' + ')):''}</button><button type="button" class="btn" data-tacx="1">Annuler</button></div></div>`}
 function taPrune(){const d30=dstr(Date.now()-30*864e5),t60=Date.now()-60*864e5;let ch=false;
- TA=TA.filter(T=>{if(T.day&&taLast(T)<d30){markDel(T.id);ch=true;return false}return true});MS=MS.filter(x=>{if(x.id!==MSNOMS&&x.t&&x.t<t60){markDel(x.id);ch=true;return false}return true});if(ch)ntSave()}
+ TA=TA.filter(T=>{if(T.day&&taLast(T)<d30){markDel(T.id);ch=true;return false}return true});const hier=anJour(-1);MS=MS.filter(x=>{if(anPj(x)){if(anFin(x)<hier){markDel(x.id);ch=true;return false}return true}if(x.id!==MSNOMS&&x.t&&x.t<t60){markDel(x.id);ch=true;return false}return true});if(ch)ntSave()}
 function tafbUI(){const el=$('#ntafb');if(!el)return;const T=TF&&TA.find(x=>x.id===TF&&x.p===realPj());if(!T){TF='';el.hidden=true;return}const[a,b]=taProg(T);el.hidden=false;
  el.innerHTML=`<span><b>${esc(taLab(T))}</b>${taOu(T)?' · '+esc(taOu(T)):''}<small>${a} sur ${b} fait${a>1?'s':''} · travail de ${esc(taWho(T).map(nmC).join(' + '))}</small></span><button type="button" data-tafx="1">Tout voir</button>`}
 function taUI(force){const c=$('#nta');if(!c)return;const p=realPj();
@@ -2793,7 +2884,7 @@ st.ngc=st.ngc||{g4:true};
 st.nf=st.nf??'';if(st.nf==='A')st.nf='k:an';if(st.nf==='F')st.nf='k:fl';
 const byLog=(a,b)=>{const x=String(a.log).trim(),y=String(b.log).trim(),dx=/^\d/.test(x),dy=/^\d/.test(y);return dx!==dy?(dx?1:-1):x.localeCompare(y,'fr',{numeric:true,sensitivity:'base'})};
 function ntRender(){setTimeout(presence,800);try{attUI();bellUI()}catch(e){}
- pjUI();try{welUI()}catch(e){}try{persoUI()}catch(e){}try{pickUI()}catch(e){}try{skUI()}catch(e){}try{admUI()}catch(e){}try{$('#npjtn').textContent=st.pj==='_none'?'Sans projet':(pjName(st.pj)||'Choisir un chantier')}catch(e){}try{$('#n3d').hidden=!vue3d(pjName(st.pj))}catch(e){}
+ pjUI();try{welUI()}catch(e){}try{persoUI()}catch(e){}try{pickUI()}catch(e){}try{skUI()}catch(e){}try{anUI()}catch(e){}try{admUI()}catch(e){}try{$('#npjtn').textContent=st.pj==='_none'?'Sans projet':(pjName(st.pj)||'Choisir un chantier')}catch(e){}try{$('#n3d').hidden=!vue3d(pjName(st.pj))}catch(e){}
  $('#nnew').hidden=!canAdm()||!$('#nformc').hidden;try{planUI()}catch(e){}try{infoUI()}catch(e){}try{jrUI()}catch(e){}try{taUI()}catch(e){try{window.errShow(e,'travaux/messages')}catch(x){}}
  const q=$('#nsearch').value.trim().toLowerCase();
  const hay=n=>[...Object.values(n.by||{}),n.log,n.n,n.locd,n.eq||'',n.ty?'unité '+n.ty:'',n.sl?'sleeve '+n.sl:'',LOCS[n.loc]||'',floorOf(n.log),pjName(n.pj),...(n.pr?[n.pr.p,n.pr.ta]:[]),...(n.chk?[n.chk.p,n.chk.v,n.chk.n]:[])].join(' ').toLowerCase();
@@ -2962,11 +3053,11 @@ $('#nlist').addEventListener('click',e=>{const b=e.target.closest('button,[data-
  else if(b.dataset.np){ntAct={id:b.dataset.np,kind:'pr'};ntDel=null;ntRender();const el=$('#a_p');if(el)el.focus()}
  else if(b.dataset.nc){ntAct={id:b.dataset.nc,kind:'chk'};ntDel=null;ntRender();const el=$('#c_p');if(el)el.focus()}
  else if(b.dataset.cx){ntAct=null;ntRender()}
- else if(b.dataset.prs){const n=NT.find(x=>x.id===ntAct.id);const ad=$('#a_date').value,at=$('#a_time').value;let pt=null;if(ad){const[y,m,d]=ad.split('-').map(Number),[hh,mm]=(at||'').split(':').map(Number);pt=new Date(y,m-1,d,isFinite(hh)?hh:new Date().getHours(),isFinite(mm)?mm:0).getTime()}
+ else if(b.dataset.prs){const n=ntAct&&NT.find(x=>x.id===ntAct.id);if(!n){ntAct=null;ntRender();return}const ad=$('#a_date').value,at=$('#a_time').value;let pt=null;if(ad){const[y,m,d]=ad.split('-').map(Number),[hh,mm]=(at||'').split(':').map(Number);pt=new Date(y,m-1,d,isFinite(hh)?hh:new Date().getHours(),isFinite(mm)?mm:0).getTime()}
    if(ntAct.redo&&n.chk){const c0=n.chk,line=`Fuite constatée le ${fd(c0.date)||'?'}${c0.p?` (${c0.p} psig)`:''}${c0.n?' : '+c0.n:''}${n.by&&n.by.chk?' · '+n.by.chk:''} — réparée, remise sous pression le ${fd(ad)}.`;n.n=(n.n?n.n+'\n':'')+line.replace(' — réparée,',` — réparée par ${MOI||'?'},`);delete n.chk;delete n.mm;if(n.by){delete n.by.chk;delete n.by.mm}
      n.rep=[...(n.rep||[]),{k:'fuite',d:today(),by:MOI||'?',t:now()}];hPush(n,'repf',1)}
    n.pr={date:ad,p:$('#a_p').value.trim(),ta:$('#a_ta').value.trim(),...(pt?{t:pt}:{})};setBy(n,'pr',true);n.u=now();ntAct=null;ntSave();ntRender()}
- else if(b.dataset.cr){const n=NT.find(x=>x.id===ntAct.id);n.chk={date:$('#c_date').value,p:$('#c_p').value.trim(),v:$('#c_v').value.trim(),n:$('#c_n').value.trim(),r:b.dataset.cr};setBy(n,'chk',true);n.u=now();ntAct=null;ntSave();ntRender()}
+ else if(b.dataset.cr){const n=ntAct&&NT.find(x=>x.id===ntAct.id);if(!n){ntAct=null;ntRender();return}n.chk={date:$('#c_date').value,p:$('#c_p').value.trim(),v:$('#c_v').value.trim(),n:$('#c_n').value.trim(),r:b.dataset.cr};setBy(n,'chk',true);n.u=now();ntAct=null;ntSave();ntRender()}
  else if(b.dataset.nd){if(!canAdm()){flash(ADMMSG);return}ntDel=b.dataset.nd;ntAct=null;ntRender()}
  else if(b.dataset.ny){if(!canAdm())return;trashAdd(NT.find(x=>x.id===b.dataset.ny));NT=NT.filter(x=>x.id!==b.dataset.ny);markDel(b.dataset.ny);ntDel=null;ntSave();ntRender()}
  else if(b.dataset.nn){ntDel=null;ntRender()}});
@@ -3027,7 +3118,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='199';const APPV='2026-12-12T22:48:55Z',APPN='199';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='200';const APPV='2026-12-14T15:57:15Z',APPN='200';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
