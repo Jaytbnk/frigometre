@@ -175,6 +175,12 @@ body.msopen{overflow:hidden}
 .jsk li>.jbuy{flex:none;min-width:96px;text-align:center}
 .jsk li>.jbuy[data-skdel]{min-width:84px}
 </style>
+<style id="zoomios">
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#ninfot,#nani,#njrta{font-size:16px}
+/* iPhone et iPad seulement : un champ sous 16 px fait zoomer la page quand on y touche */
+@supports (-webkit-touch-callout:none){input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}}
+</style>
 <style id="annonces">
 #nsetp>#ninfo{margin-top:0;border-top:0}
 #nsetp>#ninfo>summary{padding-top:2px}
@@ -3128,7 +3134,7 @@ $('#teamd').open=!TEAM&&!JOIN&&!!(PJ.length||NT.length);
 // Mode hors ligne : l'app garde une copie d'elle-même (site GitHub seulement)
 if('serviceWorker' in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 // Version : si une plus récente est en ligne, une bande propose de mettre à jour (la copie hors ligne est remplacée tout de suite)
-window.__appn='202';const APPV='2026-12-14T17:10:13Z',APPN='202';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+window.__appn='203';const APPV='2026-12-14T17:15:14Z',APPN='203';try{const d=new Date(APPV);document.getElementById('appv').textContent='version '+APPN+' · '+d.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'})}catch(e){}
 (function(){if(!/^https?:/.test(location.protocol)||!/\.github\.io$|^localhost$/.test(location.hostname))return;let busy=false,shown=false;
  const check=async()=>{if(busy||shown||document.hidden)return;busy=true;try{const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APPV='([^']+)'/.exec(t);if(!m||m[1]<=APPV)return;
   shown=true;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');b.innerHTML='<span>Nouvelle version de l\'app</span><button type="button">Mettre à jour</button>';
@@ -3199,6 +3205,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-s]')
  const nv=(isFinite(v)?v:0)+stp*(+b.dataset.d);inp.value=fmt(nv,isP?PD[st.P]:1).replace(/,0+$/,'');inp.dispatchEvent(new Event('input'))});
 tdBuild();all();
 }
+</script>
+<script>
+// À l'ouverture ou au retour dans l'app : si la page est restée zoomée, on la remet à sa taille normale.
+// (Pendant l'utilisation, on peut toujours zoomer avec deux doigts.)
+(function(){try{var m=document.querySelector('meta[name=viewport]'),vv=window.visualViewport;if(!m||!vv)return;var base=m.getAttribute('content'),t=0;
+ function fix(){try{if(!(vv.scale>1.01))return;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(document.querySelector('#plv:not([hidden]),#v3d:not([hidden])'))return;
+  m.setAttribute('content',base+', maximum-scale=1');clearTimeout(t);t=setTimeout(function(){m.setAttribute('content',base)},500)}catch(e){}}
+ window.addEventListener('pageshow',function(){setTimeout(fix,80)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(fix,80)});
+ window.addEventListener('orientationchange',function(){setTimeout(fix,350)})}catch(e){}})();
 </script>
 </body>
 </html>
